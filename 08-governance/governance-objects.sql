@@ -1,0 +1,60 @@
+-- ORLEN Governance Objects
+-- Deploy after databases and tables are created
+
+-- ====== TAGS ======
+-- Raw output from SHOW TAGS IN DATABASE ORLEN_DEMO:
+/*
+6 row(s) returned.
+
+created_on,name,database_name,schema_name,owner,comment,allowed_values,owner_role_type,propagate
+
+"""2026-04-01 10:54:43.840 -0700""",COST_CENTER_TAG,ORLEN_DEMO,RFP,ACCOUNTADMIN,Centrum kosztow / wlasciciel biznesowy use case,"[""DOWNSTREAM"",""FINANCE"",""TREASURY"",""UPSTREAM_EP"",""ENERGY_RENEWABLES"",""RETAIL_CONSUMERS"",""CONSUMERS_PRODUCTS"",""COMPLIANCE_CYBER"",""AI_KNOWLEDGE"",""PLATFORM"",""GEO_SPATIAL""]",ROLE,NONE
+"""2026-04-14 13:00:24.201 -0700""",DATA_PRODUCT_TAG,ORLEN_DEMO,RFP,ACCOUNTADMIN,Internal Marketplace data product listing name (14 products),"[""ORLEN_PETROLEUM_MARKET"",""ORLEN_WHOLESALE_SALES"",""ORLEN_SUPPLY_CHAIN"",""ORLEN_IFRS_REVENUE"",""ORLEN_FX_REFERENCE"",""ORLEN_COST_REPORT"",""ORLEN_FINOPS"",""ORLEN_WIND_FARM"",""ORLEN_CSIRE"",""ORLEN_UPSTREAM_EP"",""ORLEN_RETAIL_NETWORK"",""ORLEN_EV_PLANNING"",""ORLEN_NIS2_POSTURE"",""ORLEN_KNOWLEDGE_BASE""]",ROLE,NONE
+"""2026-04-14 13:00:23.878 -0700""",DOMAIN_TAG,ORLEN_DEMO,RFP,ACCOUNTADMIN,Data mesh domain ownership per Strategy 2035 segments,"[""DOWNSTREAM"",""FINANCE"",""ENERGY"",""UPSTREAM"",""CONSUMERS_PRODUCTS"",""COMPLIANCE"",""AI"",""PLATFORM"",""GEO""]",ROLE,NONE
+"""2026-04-14 13:00:23.878 -0700""",PROVENANCE_TAG,ORLEN_DEMO,RFP,ACCOUNTADMIN,"Data provenance: LIVE (external API), SYNTHETIC (generated), HYBRID (mix)","[""LIVE"",""SYNTHETIC"",""HYBRID""]",ROLE,NONE
+"""2026-04-14 13:00:23.878 -0700""",REFRESH_CADENCE_TAG,ORLEN_DEMO,RFP,ACCOUNTADMIN,Data refresh cadence / SLA expectation,"[""REAL_TIME"",""HOURLY"",""DAILY"",""WEEKLY"",""MONTHLY"",""QUARTERLY"",""STATIC""]",ROLE,NONE
+"""2026-04-01 10:54:43.380 -0700""",UC_TAG,ORLEN_DEMO,RFP,ACCOUNTADMIN,Identyfikator Use Case RFP ORLEN (UC1-UC8),"[""UC1"",""UC2"",""UC3"",""UC4"",""UC5"",""UC6"",""UC7"",""UC8"",""UC9"",""UC0"",""UC10"",""UC11"",""UC12"",""UC13""]",ROLE,NONE
+*/
+
+-- ====== MASKING POLICIES ======
+/*
+14 row(s) returned.
+
+created_on,name,database_name,schema_name,kind,owner,comment,owner_role_type,options
+
+"""2026-05-07 06:59:12.577 -0700""",MASK_FINANCIAL_AMOUNT,NESTLE,FINANCIAL_DATA,MASKING_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-17 04:24:28.107 -0700""",MASK_CLIENT_NAME,ORLEN_DEMO,RFP,MASKING_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-17 04:24:28.108 -0700""",MASK_FINANCIAL_AMOUNT,ORLEN_DEMO,RFP,MASKING_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-17 05:37:37.317 -0700""",MASK_FINANCIAL_AMOUNT_FLOAT,ORLEN_DEMO,RFP,MASKING_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-17 05:37:03.068 -0700""",MASK_TRADING_AMOUNT,ORLEN_DEMO,RFP,MASKING_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-17 04:24:28.118 -0700""",MASK_VENDOR_NAME,ORLEN_DEMO,RFP,MASKING_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-15 01:25:19.923 -0700""",MASK_EMAIL,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,Masks email local-part to first 2 chars + *** while preserving domain. Applied to all email columns with PII_MEDIUM or higher sensitivity.,ROLE,
+"""2026-04-15 01:25:32.011 -0700""",MASK_FINANCIAL_NUMBER,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,"Nullifies financial values for non-finance roles. Protects revenue, margin, cost, and position data. Applied to FINANCIAL_SENSITIVE NUMBER columns.",ROLE,
+"""2026-04-15 01:25:44.263 -0700""",MASK_FINANCIAL_STRING,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,"String variant of financial masking. Applied to account codes, counterparty references, deal IDs outside finance roles.",ROLE,
+"""2026-04-15 01:25:00.973 -0700""",MASK_PII_HIGH,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,"Full redaction for PII_HIGH columns (names, NIP, PESEL, ID numbers). Only DATA_STEWARD and DPO_ROLE see clear values. Applied automatically when SENSITIVITY_LEVEL tag = PII_HIGH.",ROLE,
+"""2026-04-15 01:25:10.249 -0700""",MASK_PII_MEDIUM,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,Partial mask: analysts see first 2 chars + last char only. Full value for stewards/DPO. Applied when SENSITIVITY_LEVEL = PII_MEDIUM.,ROLE,
+"""2026-04-15 01:25:55.747 -0700""",MASK_STRATEGIC,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,"Full redaction for STRATEGIC-classified columns. Covers exploration prospects, M&A targets, strategic asset valuations. Requires Governance Council approval for any access grant.",ROLE,
+"""2026-04-15 01:37:12.567 -0700""",MASK_STRATEGIC_NUMBER,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,Redacts numeric strategic values — only EXEC_ROLE and STRATEGY_ROLE see real figures,ROLE,
+"""2026-04-15 01:26:05.792 -0700""",MASK_TRADING_POSITION,ORLEN_GOVERNANCE,POLICIES,MASKING_POLICY,ACCOUNTADMIN,"Nullifies trading position values (notional, MTM P&L, VaR, Greeks) outside trading-authorised roles. Zone B data — additionally enforced via dedicated account network policy.",ROLE,
+*/
+
+-- ====== ROW ACCESS POLICIES ======
+/*
+5 row(s) returned.
+
+created_on,name,database_name,schema_name,kind,owner,comment,owner_role_type,options
+
+"""2026-05-07 06:59:27.278 -0700""",RLS_ARTIFACT_VISIBILITY,NESTLE,FINANCIAL_DATA,ROW_ACCESS_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-05-07 06:59:19.966 -0700""",RLS_ZONE_FILTER,NESTLE,FINANCIAL_DATA,ROW_ACCESS_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-17 04:25:09.086 -0700""",RLS_FINANCE_DOMAIN,ORLEN_DEMO,RFP,ROW_ACCESS_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-17 04:25:09.083 -0700""",RLS_TRADING_DOMAIN,ORLEN_DEMO,RFP,ROW_ACCESS_POLICY,ACCOUNTADMIN,,ROLE,
+"""2026-04-16 06:06:32.076 -0700""",RAP_TRADING_ZONE_B,ORLEN_GOVERNANCE,POLICIES,ROW_ACCESS_POLICY,ACCOUNTADMIN,Zone B row-level security: restricts HEDGING_OVERVIEW_V1 rows to ORLEN_TRADING_CONSUMER role only. General consumers (ORLEN_DATA_CONSUMER) see zero rows.,ROLE,
+*/
+
+-- ====== DATA METRIC FUNCTIONS ======
+/*
+-- No DMF view available; use SHOW DATA METRIC FUNCTIONS IN DATABASE ORLEN_DEMO
+*/
+
+-- Note: Use GET_DDL('MASKING_POLICY', 'policy_name') to extract full DDL for each policy
+-- Note: Use GET_DDL('ROW_ACCESS_POLICY', 'policy_name') for RLS policies
