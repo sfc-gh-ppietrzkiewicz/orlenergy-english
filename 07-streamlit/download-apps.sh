@@ -1,42 +1,56 @@
 #!/bin/bash
-# Download all Orlen Streamlit apps from Snowflake stages
-# Run with: snow sql -c ORLEN_UAE (or your connection)
-# Then execute GET commands below
+# Download all Orlen Streamlit apps from Snowflake internal stage
+# Prerequisites: snow CLI installed + connection configured
+# Usage: ./download-apps.sh [connection_name]
 
-set -e
+CONNECTION="${1:-NESTLE_UAE}"
+BASE_DIR="$(dirname "$0")"
+STAGE="@ORLEN_DEMO.RFP.RFP_STAGE"
 
 echo "=== Downloading Orlen Streamlit Apps ==="
-echo "Note: Run these commands via snow sql or Snowsight"
+echo "Connection: $CONNECTION"
+echo "Stage: $STAGE"
+echo ""
 
-# Each app's files are on internal stages
-# Use GET to download to local directories
+# App directories on stage → local directories
+declare -A APPS=(
+    ["landing"]="landing"
+    ["uc0-agent"]="uc0_orlen_agent"
+    ["uc1-mods"]="uc1_mods"
+    ["uc2-wholesale"]="uc2_wholesale"
+    ["uc3-revenue"]="uc3_revenue"
+    ["uc4-fx"]="uc4_fx"
+    ["uc5-costs"]="uc5_costs"
+    ["uc6-upstream"]="uc6_upstream"
+    ["uc7-wind-farm"]="uc7_wind_farm"
+    ["uc8-retail"]="uc8_retail_hld"
+    ["uc9-ev"]="uc9_ev_planning"
+    ["uc10-supply"]="uc10_supply_chain"
+    ["uc11-nis2"]="uc11_nis2"
+    ["uc12-csire"]="uc12_csire"
+    ["uc13-finops"]="uc13_finops"
+    ["dq-dashboard"]="dq_dashboard"
+)
 
-cat << 'SQL'
--- Landing / Hub
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/LANDING/ file:///tmp/orlen-apps/landing/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/ORLEN_HUB/ file:///tmp/orlen-apps/landing/;
+for LOCAL_DIR in "${!APPS[@]}"; do
+    STAGE_DIR="${APPS[$LOCAL_DIR]}"
+    TARGET="$BASE_DIR/$LOCAL_DIR"
+    mkdir -p "$TARGET"
+    
+    echo "Downloading: $STAGE_DIR → $TARGET"
+    snow sql -c "$CONNECTION" -q "GET ${STAGE}/${STAGE_DIR}/ file://${TARGET}/" 2>/dev/null || \
+        echo "  WARNING: Failed to download $STAGE_DIR (try manually)"
+done
 
--- UC0 Agent
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC0_ORLEN_AGENT/ file:///tmp/orlen-apps/uc0-agent/;
-
--- UC1-UC13
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC1_MODS/ file:///tmp/orlen-apps/uc1-mods/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC2_WHOLESALE/ file:///tmp/orlen-apps/uc2-wholesale/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC3_REVENUE/ file:///tmp/orlen-apps/uc3-revenue/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC4_FX/ file:///tmp/orlen-apps/uc4-fx/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC5_COSTS/ file:///tmp/orlen-apps/uc5-costs/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC6_UPSTREAM/ file:///tmp/orlen-apps/uc6-upstream/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC7_WIND_FARM/ file:///tmp/orlen-apps/uc7-wind-farm/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC8_RETAIL_HLD/ file:///tmp/orlen-apps/uc8-retail/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC9_EV_PLANNING/ file:///tmp/orlen-apps/uc9-ev/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC10_SUPPLY_CHAIN/ file:///tmp/orlen-apps/uc10-supply/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC11_NIS2/ file:///tmp/orlen-apps/uc11-nis2/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC12_CSIRE/ file:///tmp/orlen-apps/uc12-csire/;
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/UC13_FINOPS/ file:///tmp/orlen-apps/uc13-finops/;
-
--- DQ Dashboard
-GET @ORLEN_DEMO.RFP.STREAMLIT_STAGE/DQ_DASHBOARD/ file:///tmp/orlen-apps/dq-dashboard/;
-SQL
+# Also download shared utils (orlen_theme.py, orlen_logo.py)
+echo ""
+echo "=== Downloading shared utils ==="
+mkdir -p "$BASE_DIR/shared-utils"
+snow sql -c "$CONNECTION" -q "GET ${STAGE}/landing/utils/ file://${BASE_DIR}/shared-utils/" 2>/dev/null
 
 echo ""
-echo "After downloading, copy files to 07-streamlit/ subdirectories"
+echo "=== Done ==="
+echo "Total apps: ${#APPS[@]}"
+echo ""
+echo "To deploy an app:"
+echo "  snow sql -q \"PUT file://./uc1-mods/* ${STAGE}/uc1_mods/ OVERWRITE=TRUE AUTO_COMPRESS=FALSE\""
