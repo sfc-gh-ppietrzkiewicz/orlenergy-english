@@ -1,14 +1,12 @@
-"""
-UC8 — Sieć C&P i architektura HLD
-Przegląd architektury — 5 źródeł ERP, wdrożenie SPCS, 2FA, współbieżność 2 000 użytkowników.
-Interesariusz: Wiceprezes ds. Konsumentów (transformacja sieci C&P).
-"""
+"""UC8 - C&P network and HLD architecture
+Architecture overview - 5 ERP sources, SPCS implementation, 2FA, 2,000 user concurrency.
+Stakeholder: Vice President for Consumer Affairs (transformation of the C&P network)."""
 
 import streamlit as st
 from snowflake.snowpark.context import get_active_session
 from utils.orlen_theme import apply_theme, render_sidebar_logo, page_header, section, info_tip, sidebar_manual
 
-st.set_page_config(page_title="UC8 — Sieć C&P i architektura HLD", page_icon="O", layout="wide")
+st.set_page_config(page_title="UC8 - C&P network and HLD architecture", page_icon="O", layout="wide")
 apply_theme()
 
 # ── Sidebar ────────────────────────────────────────────────────────────────────
@@ -23,28 +21,28 @@ with st.sidebar:
         "Architektura bezpieczeństwa",
         "Architektura skalowalności",
         "Źródła danych i integracja",
-        "Pokrycie UC i zgodność z wymaganiami",
+        "Pokrycie UC i compliance z wymaganiami",
     ])
     st.markdown("---")
-    st.caption("Właściciel architektury: Snowflake EMEA")
+    st.caption("Owner architektury: Snowflake EMEA")
     st.caption("Platforma: Snowflake SPCS · SiS")
 
     sidebar_manual([
-        {"heading": "Cel dashboardu",
+        {"heading": "Target dashboardu",
          "body": "<p>Architektura platformy danych dla sieci ~2000 stacji C&P ORLEN. "
-                 "Prezentuje <b>projekt wysokopoziomowy (HLD)</b> integracji 5 źródeł danych.</p>"},
+                 "Presents <b>high-level design (HLD)</b> for integrating 5 date sources.</p>"},
         {"heading": "Metryki (KPI)",
          "body": "<ul>"
-                 "<li><b>Stacje aktywne</b> — liczba stacji raportujących dane</li>"
-                 "<li><b>Wolumen paliwowy</b> — sprzedaż dziennna/miesięczna (litry)</li>"
+                 "<li><b>Stacje aktywne</b> — liczba stacji reportujących data</li>"
+                 "<li><b>Volume fuelwy</b> — sales daynna/miesięczna (litry)</li>"
                  "<li><b>Transakcje</b> — liczba transakcji POS</li>"
-                 "<li><b>Uptime</b> — dostępność systemów stacyjnych</li>"
+                 "<li><b>Uptime</b> — accessność systemów stacyjnych</li>"
                  "</ul>"},
-        {"heading": "Jak czytać wykresy",
+        {"heading": "How to read charts",
          "body": "<ul>"
                  "<li><b>Architektura</b> — diagram przepływu danych EPS → Snowflake</li>"
-                 "<li><b>Bezpieczeństwo</b> — model 2FA/MFA dla operatorów stacji</li>"
-                 "<li><b>Skalowalność</b> — projekt współbieżności 2000 użytkowników</li>"
+                 "<li><b>Security</b> — model 2FA/MFA dla operatorów stacji</li>"
+                 "<li><b>Scalability</b> — projekt współbieżności 2000 userów</li>"
                  "</ul>"},
         {"heading": "Filtry",
          "body": "<p>Wybierz <b>region</b>, <b>typ stacji</b> i <b>zakres dat</b>.</p>"},
@@ -58,14 +56,14 @@ with st.sidebar:
 
 # ── Header ────────────────────────────────────────────────────────────────────
 page_header("UC8 — Dashboard C&P i architektura HLD",
-            "Architektura aplikacji natywnej Snowflake dla platformy analitycznej Grupy ORLEN")
+            "Architektura aplikacji natywnej Snowflake dla platformy analitycznej ORLEN Group")
 
 # Stakeholder badge
 st.markdown(
     "<div style='background:#1a1a1a;border:1px solid #333;border-left:4px solid #E30613;"
     "border-radius:0 8px 8px 0;padding:8px 18px;display:inline-block;margin-bottom:20px;'>"
-    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Główny interesariusz</span><br>"
-    "<span style='color:#888;font-size:12px;'>Wiceprezes ds. Konsumentów · Transformacja sieci C&P i lojalnościowej</span>"
+    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Key stakeholder</span><br>"
+    "<span style='color:#888;font-size:12px;'>Vice President for Consumer Affairs · Transformacja sieci C&P i lojalnościowej</span>"
     "</div>",
     unsafe_allow_html=True,
 )
@@ -76,7 +74,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 if view == "Przegląd rozwiązania":
 # ═══════════════════════════════════════════════════════════════════
     section("Platforma Analityczna ORLEN — Zakres projektu")
-    info_tip("Trzy kluczowe liczby: 5 systemów źródłowych, 8 use case'ów, 2000 użytkowników szczytowo.")
+    info_tip("Trzy kluczowe liczby: 5 systemów źródłowych, 8 use case'ów, 2000 userów szczytowo.")
 
     c1, c2, c3 = st.columns(3, gap="large")
     for col, title, value, sub, color in [
@@ -97,18 +95,18 @@ if view == "Przegląd rozwiązania":
 
     section("Pokrycie domen biznesowych")
     info_tip("Zielony = Live, pomarańczowy = HLD — każdy UC mapuje się na konkretny system źródłowy.")
-    uc_data = [
-        ("UC1","Raport IEA MODS",           "Downstream","Wiceprezes Downstream", "Pliki płaskie IEA MODS","Live"),
-        ("UC2","Sprzedaż hurtowa",           "Downstream","Wiceprezes Downstream", "SAP ERP / dzienne zasilanie","Live"),
-        ("UC3","Segmentacja przychodów",     "Finanse",   "Wiceprezes Finansów",   "SAP FI / HFM","Live"),
-        ("UC4","Różnice kursowe",            "Finanse",   "Wiceprezes Finansów",   "SAP Skarbowość / NBP","Live"),
-        ("UC5","Zarządzanie kosztami","Finanse","Wiceprezes Finansów",   "SAP PL/CZ/DE · Oracle EBS","Live"),
-        ("UC6","Upstream operacyjny",        "Upstream",  "Wiceprezes Upstream",   "ORLEN Upstream SCADA","Live"),
-        ("UC7","Prognoza farmy wiatrowej",   "Energetyka","Wiceprezes Energetyki", "AVEVA PI · PSE · TGE","Live"),
-        ("UC8","Sieć C&P HLD",      "Konsumenci","Wiceprezes Konsumentów","EPS · ZASP","HLD"),
-        ("UC9","Planowanie stacji EV",       "Downstream","Wiceprezes Downstream", "EV_SITE_FINDER (OSM+H3)","Live"),
+    uc_date = [
+        ("UC1","Report IEA MODS",           "Downstream","VP Downstream", "IEA MODS flat files","Live"),
+        ("UC2","Wholesale",           "Downstream","VP Downstream", "SAP ERP / dayne zasilanie","Live"),
+        ("UC3","Revenue segmentation",     "Finanse",   "Vice President of Finance",   "SAP FI / HFM","Live"),
+        ("UC4","Exchange rate differences",            "Finanse",   "Vice President of Finance",   "SAP Treasury / National Bank of Poland","Live"),
+        ("UC5","Cost management","Finanse","Vice President of Finance",   "SAP PL/CZ/DE · Oracle EBS","Live"),
+        ("UC6","Upstream operacyjny",        "Upstream",  "VP Upstream",   "ORLEN Upstream SCADA","Live"),
+        ("UC7","Forecast farmy wiatrowej",   "Energetyka","VP Energetyki", "AVEVA PI · PSE · TGE","Live"),
+        ("UC8","C&P HLD network",      "Konsumenci","Vice President of Consumers","EPS · ZASP","HLD"),
+        ("UC9","Planowanie stacji EV",       "Downstream","VP Downstream", "EV_SITE_FINDER (OSM+H3)","Live"),
     ]
-    for uc, name, domain, owner, sources, status in uc_data:
+    for uc, name, domain, owner, sources, status in uc_date:
         color = "#90EE90" if status == "Live" else "#F5A623"
         st.markdown(
             f"<div style='background:#111;border:1px solid #222;border-left:3px solid {color};"
@@ -125,12 +123,12 @@ if view == "Przegląd rozwiązania":
 elif view == "Architektura HLD":
 # ═══════════════════════════════════════════════════════════════════
     section("Diagram architektury wysokopoziomowej")
-    info_tip("Przepływ danych: 5 systemów ERP → ZASP/CDC → Snowflake (Raw → Mart → SiS) → 2000 użytkowników.")
+    info_tip("Przepływ danych: 5 ERP systems → ZASP/CDC → Snowflake (Raw → Mart → SiS) → 2000 userów.")
 
     st.markdown("""
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                     WARSTWA ŹRÓDŁOWA (5 SYSTEMÓW)                        │
+│ SOURCE LAYER (5 SYSTEMS) │
 │                                                                          │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
 │  │ SAP_PL   │  │ SAP_CZ   │  │ SAP_DE   │  │ Oracle   │  │ EPS      │  │
@@ -149,7 +147,7 @@ elif view == "Architektura HLD":
 │                                                                          │
 │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐         │
 │  │  WARSTWA RAW    │  │  WARSTWA MART   │  │  FEATURE STORE  │         │
-│  │  (ORLEN_DEMO    │  │ Tabele UC1..UC8 │  │  UC7 pogoda +   │         │
+│  │  (ORLEN_ENGLISH_DEMO    │  │ Tabele UC1..UC8 │  │  UC7 pogoda +   │         │
 │  │   .RFP)         │  │ + widoki        │  │  cechy MODS     │         │
 │  └─────────────────┘  └─────────────────┘  └─────────────────┘         │
 │                                                                          │
@@ -167,7 +165,7 @@ elif view == "Architektura HLD":
               ┌───────────────┼────────────────┐
               │               │                │
         ┌─────▼───┐    ┌──────▼──┐    ┌───────▼─────┐
-        │ Użytk.  │    │ Partnerzy│    │  Narzędzia  │
+        │ User  │ │ Partners │ │ Tools │
         │  ORLEN  │    │ zewn.   │    │  BI (Tableau)│
         │ (2 000  │    │ (API)    │    └─────────────┘
         │  szczyt)│    └─────────┘
@@ -176,29 +174,29 @@ elif view == "Architektura HLD":
     """)
 
     st.markdown("""
-### Uwagi do komponentów
+### Component notes
 
-| Warstwa | Technologia | Szczegóły |
+| Layer | Technology | Details |
 |---|---|---|
-| Zasilanie ERP | Snowpipe / ZASP CDC | Przyrostowe ładowanie CDC z 5 systemów źródłowych |
+| ERP Power | Snowpipe / ZASP CDC | Incremental load of CDC from 5 source systems |
 | Hurtownia danych | Snowflake VPS (Warszawa) | 3 warstwy: Raw → Refined → Mart |
 | Feature Store | Tabele Snowflake | Cechy pogodowe UC7 + cechy MODS do trenowania ML |
-| ML / AI | Cortex ML FORECAST | Prognoza godzinowa + dzienna generacji energii wiatrowej |
+| ML / AI | Cortex ML FORECAST | Forecast godzinowa + dayna generacji energii wiatrowej |
 | Aplikacja | Streamlit in Snowflake (SiS) | 9 aplikacji, Python 3.11, pakiet utils |
-| Wdrożenie | SPCS + SiS | Automatyczne skalowanie podów dla współbieżnego obciążenia |
-| Kontrola dostępu | Snowflake RBAC + SSO | Hierarchia ról: ORLEN_VIEWER → ORLEN_ANALYST → ADMIN |
+| Implementation | SPCS + SiS | Auto-scaling pods for concurrent workload |
+| Access control | Snowflake RBAC + SSO | Role hierarchy: ORLEN_VIEWER → ORLEN_ANALYST → ADMIN |
     """)
 
 # ═══════════════════════════════════════════════════════════════════
 elif view == "Architektura bezpieczeństwa":
 # ═══════════════════════════════════════════════════════════════════
     section("Architektura bezpieczeństwa — Projekt 2FA / MFA")
-    info_tip("Każda rola wymaga MFA — konta serwisowe używają uwierzytelniania kluczem (bez MFA).")
+    info_tip("Każda role wymaga MFA — konta serwisowe używają uwierzytelniania kluczem (bez MFA).")
 
     st.markdown("""
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│               ZARZĄDZANIE TOŻSAMOŚCIĄ I DOSTĘPEM                 │
+│ IDENTITY AND ACCESS MANAGEMENT │
 │                                                                 │
 │  ┌───────────────┐     ┌───────────────┐    ┌───────────────┐  │
 │  │  ORLEN AD /   │────▶│   Okta (IdP)  │───▶│  Snowflake    │  │
@@ -211,12 +209,12 @@ elif view == "Architektura bezpieczeństwa":
 │                         └───────────────┘                      │
 └─────────────────────────────────────────────────────────────────┘
 
-PRZEPŁYW UWIERZYTELNIANIA:
-  1. Użytkownik uwierzytelnia się przez ORLEN Azure AD (korporacyjne SSO)
+AUTHENTICATION FLOW:
+  1. The user authenticates via ORLEN Azure AD (corporate SSO)
   2. Wyzwanie MFA przez Okta Verify (TOTP) lub MS Authenticator push
   3. Asercja SAML 2.0 przekazywana do endpointu OAuth Snowflake
   4. Sesja Snowflake tworzona z przypisaniem warehouse wg roli
-  5. Odświeżanie tokenu: 8h sesja, 30 dni odświeżanie (konfigurowalne per rola)
+  5. Odświeżanie tokenu: 8h sesja, 30 dni odświeżanie (konfigurowalne per role)
 
 WYMUSZANIE POLITYKI MFA:
   ┌─────────────────────────────────────────────────┐
@@ -231,182 +229,178 @@ WYMUSZANIE POLITYKI MFA:
 
     col_s1, col_s2 = st.columns(2, gap="large")
     with col_s1:
-        st.markdown("""
-#### Ochrona danych
+        st.markdown("""#### Date protection
 
-| Zabezpieczenie | Implementacja |
+| Security | Implementation |
 |---|---|
-| Szyfrowanie w spoczynku | AES-256 (zarządzane przez Snowflake) |
-| Szyfrowanie w tranzycie | TLS 1.3 |
-| Maskowanie kolumn | Dynamic Data Masking (pola RODO) |
-| Bezpieczeństwo wierszy | Row Access Policies wg jednostki biznesowej |
-| Ścieżka audytu | ACCESS_HISTORY + QUERY_HISTORY (365 dni) |
-| Rezydencja danych | VPS Warszawa — suwerenność danych UE |
-        """)
+| Encryption at rest | AES-256 (managed by Snowflake) |
+| Encryption in transit | TLS 1.3 |
+| Column masking | Dynamic Date Masking (GDPR fields) |
+| Row security | Row Access Policies by Business Unit |
+| Audit trail | ACCESS_HISTORY + QUERY_HISTORY (365 days) |
+| Date Mansion | VPS Warszawa - EU date sovereignty |""")
     with col_s2:
-        st.markdown("""
-#### Bezpieczeństwo sieci
+        st.markdown("""#### Network security
 
-| Warstwa | Zabezpieczenie |
+| Layer | Zabezpieczenie |
 |---|---|
 | Network Policy | Lista dozwolonych IP — zakresy korporacyjne ORLEN |
 | Private Link | Azure Private Link (Snowflake VPS) |
-| SPCS | Wstrzykiwanie VNet — brak publicznego ruchu wychodzącego |
-| Brama API | APIM + WAF przed ZASP |
-| Zarządzanie sekretami | Azure Key Vault — brak haseł jawnym tekstem |
-| Zarządzanie podatnościami | Snowflake Trust Center — ciągłe skanowanie |
-        """)
+| SPCS | VNet Injection - No Public Outbound |
+| API Gateway | APIM + WAF before ZASP |
+| Secrets management | Azure Key Vault - no clear text passwords |
+| Vulnerability management | Snowflake Trust Center - Continuous Scanning |""")
 
     st.markdown("""
-#### Zabezpieczenia RODO / Zgodność regulacyjna
+#### GDPR Security / Regulatory Compliance
 
-- **Dane osobowe w programie lojalnościowym (UC8):** Dynamic Data Masking zastosowany na kolumnach `CUSTOMER_ID`, `EMAIL`, `PHONE`  
+- **Personal date in the loyalty program (UC8):** Dynamic Date Masking applied to the `CUSTOMER_ID`, `EMAIL`, `PHONE` columns  
   dla roli `ORLEN_VIEWER`. `ORLEN_ANALYST` widzi tylko zahaszowane identyfikatory.
 - **Retencja danych:** Konfigurowalny Time Travel (90 dni) + Fail-Safe.  
-- **Prawo do usunięcia:** Workflow `DELETE + TRUNCATE` ze ścieżką audytu Access History.
-- **Dostęp IOD:** Dedykowana rola `ORLEN_DPO` z prawem odczytu ACCESS_HISTORY + nadpisanie maskowania.
+- **Right to delete:** Workflow `DELETE + TRUNCATE` with Access History audit trail.
+- **IOD access:** Dedicated role `ORLEN_DPO` with read access ACCESS_HISTORY + masking override.
     """)
 
 # ═══════════════════════════════════════════════════════════════════
 elif view == "Architektura skalowalności":
 # ═══════════════════════════════════════════════════════════════════
-    section("Architektura skalowalności — 2 000 współbieżnych użytkowników")
-    info_tip("VIEWER warehouse skaluje się do 8 klastrów — polityka ECONOMY minimalizuje koszty.")
+    section("Architektura skalowalności — 2 000 współbieżnych userów")
+    info_tip("VIEWER warehouse skaluje się do 8 klastrów — policy ECONOMY minimalizuje costs.")
 
     st.markdown("""
 ```
-MODEL DYSTRYBUCJI OBCIĄŻENIA — 2 000 SZCZYTOWYCH WSPÓŁBIEŻNYCH UŻYTKOWNIKÓW
+LOAD DISTRIBUTION MODEL - 2,000 PEAK CONCURRENT USERS
 
   ┌───────────────────────────────────────────────────────┐
-  │         WARSTWY UŻYTKOWNIKÓW (szacunkowy rozkład)     │
+  │ USER LAYERS (estimated distribution) │
   │                                                       │
-  │  Power Users (50)     → Bezpośredni SQL przez Snowsight│
+  │ Power Users (50) → Direct SQL via Snowsight│
   │  Analitycy (450)      → Aplikacje SiS ciężkie zapyt.  │
   │  Standardowi (1 200)  → Aplikacje SiS odczyt/filtr    │
-  │  Konsumenci dashb.    → Landing / odświeżanie KPI     │
+  │  Konsumenci dashb.    → Landing / KPI refresh │
   │     (300)                                             │
   └───────────────────────────────────────────────────────┘
 
 STRATEGIA WYMIAROWANIA WAREHOUSE:
 
-  ORLEN_DEV       XS  →  Rozwój (1 klaster)
-  ORLEN_VIEWER    S   →  Konsumenci SiS tylko-odczyt (2-8 klastrów)
-  ORLEN_ANALYST   M   →  Obciążenia analityczne (1-4 klastrów)
-  ORLEN_ADMIN     L   →  Admin / pipeline ETL (1-2 klastrów)
-  ORLEN_CORTEX    M   →  ML FORECAST + wywołania Cortex AI (1-3 klastrów)
+  ORLEN_DEV XS → Development (1 cluster)
+  ORLEN_VIEWER S → SiS consumers read-only (2-8 clusters)
+  ORLEN_ANALYST M → Analytical loads (1-4 clusters)
+  ORLEN_ADMIN L → Admin / ETL pipeline (1-2 clusters)
+  ORLEN_CORTEX M → ML FORECAST + Cortex AI calls (1-3 clusters)
 
 PARAMETRY AUTO-SKALOWANIA (ORLEN_VIEWER):
   MIN_CLUSTER_COUNT = 2   (zawsze aktywna baza)
-  MAX_CLUSTER_COUNT = 8   (obsługa 2 000 szczytowych)
-  AUTO_SUSPEND      = 60s (optymalizacja kosztów)
+  MAX_CLUSTER_COUNT = 8 (2,000 peaks supported)
+  AUTO_SUSPEND = 60s (cost optimization)
   SCALING_POLICY    = 'ECONOMY'  (skalowanie na podstawie kolejki)
 
-USŁUGA AKCELERACJI ZAPYTAŃ (QAS):
-  Włączona na: ORLEN_ANALYST, ORLEN_VIEWER
-  Kwalifikujące się zapytania: UC2 dzienne skany (92k wierszy), UC4 dzienne złączenia (5.8k wierszy)
-  Oczekiwane przyspieszenie: 2-4× na dużych agregacjach
+QUERY ACCELERATION SERVICE (QAS):
+  Enabled on: ORLEN_ANALYST, ORLEN_VIEWER
+  Eligible queries: UC2 daily scans (92k rows), UC4 daily joins (5.8k rows)
+  Expected speedup: 2-4× on large aggregations
 
-WYKORZYSTANIE CACHE WYNIKÓW:
-  Wszystkie aplikacje SiS używają @st.cache_data(ttl=300) w warstwie Python.
-  Cache wyników Snowflake pokrywa powtórzone identyczne zapytania (24h).
-  Oczekiwany współczynnik trafień cache: ~70% dla standardowych obciążeń.
+USING THE RESULT CACHE:
+  Wszystkie aplikacje SiS używają @st.cache_date(ttl=300) w warstwie Python.
+  The Snowflake results cache covers repeated identical queries (24 hours).
+  Expected cache hit rate: ~70% for standard workloads.
 ```
     """)
 
     st.markdown("""
-#### Planowanie pojemności — sesje współbieżne
+#### Capacity planning - concurrent sessions
 
-| Scenariusz | Użytkownicy | Warehouse | Klastry | Kredyty/h |
+| Spricerio | Users | Warehouse | Clusters | Credits/hour |
 |---|---|---|---|---|
 | Poza szczytem | 100 | VIEWER(XS) | 1 | 1 |
 | Normalna praca | 500 | VIEWER(S)/ANALYST(M) | 3 | 12 |
-| Szczyt (cykl budżetowy) | 2 000 | VIEWER(S) × 8 klastrów | 8 | 64 |
+| Peak (budget cycle) | 2,000 | VIEWER(S) × 8 clusters | 8 | 64 |
 | Awaryjne skalowanie | 2 000+ | Multi-cluster + QAS | 10 | 80 |
 
-#### Cele SLA
+#### Targets SLA
 
-| Metryka | Cel | Mechanizm |
+| Metryka | Target | Mechanizm |
 |---|---|---|
-| Czas ładowania aplikacji SiS | < 3s | Cache wyników + optymalizacja zapytań |
-| Odświeżanie KPI | < 5s | Zapytania z cache warehouse |
+| SiS application loading time | < 3s | Results cache + query optimization |
+| Refreshing KPIs | < 5s | Cache warehouse queries |
 | ML FORECAST (72h) | < 30s | Pula obliczeniowa SPCS |
-| Świeżość danych (ERP) | 15 min | Snowpipe + CDC z ZASP |
-| Dostępność | 99,9% | SLA Snowflake + HA multi-cluster |
+| Date freshness (ERP) | 15 min | Snowpipe + CDC from ZASP |
+| Availability | 99.9% | SLA Snowflake + HA multi-cluster |
     """)
 
 # ═══════════════════════════════════════════════════════════════════
 elif view == "Źródła danych i integracja":
 # ═══════════════════════════════════════════════════════════════════
-    section("Mapa integracji systemów źródłowych")
-    info_tip("12 źródeł danych — EPS i ZASP to kluczowe systemy dla UC8 (sieć C&P).")
+    section("Map integracji systemów źródłowych")
+    info_tip("12 źródeł danych — EPS i ZASP to kluczowe systemy dla UC8 (network C&P).")
 
     st.markdown("""
-| # | Źródło | System | Podmiot | Pokrycie UC | Wzorzec ładowania |
+| # | Source | System | Entity | UC coverage | Loading pattern |
 |---|---|---|---|---|---|
 | 1 | SAP_PL | SAP S/4HANA | ORLEN SA (Polska) | UC2,UC3,UC4,UC5 | CDC przez ZASP → Snowpipe |
 | 2 | SAP_CZ | SAP ECC | Unipetrol (Czechy) | UC5,UC6 | CDC przez ZASP → Snowpipe |
 | 3 | SAP_DE | SAP ECC | ORLEN Deutschland | UC5 | Batch → Azure Blob → Snowpipe |
 | 4 | Oracle EBS | Oracle E-Business Suite | ORLEN Upstream | UC5,UC6 | Nifi extract → Stage |
-| 5 | EPS | SQL Server (legacy) | POS C&P / Lojalność | UC8 | ODBC extract → Stage |
+| 5 | EPS | SQL Server (legacy) | POS C&P / Loyalty | UC8 | ODBC extract → Stage |
 | 6 | ZASP | SAP BTP (Integracja) | Magistrala integracji Grupy | UC2-UC8 | Hub orkiestracji CDC |
-| 7 | AVEVA PI | Historian | Dane czujników UC7 | UC7 | PI SDK → SPCS → Snowpipe |
-| 8 | PSE S.A. | REST API | Rynek dnia następnego | UC7 | Godzinowy pull API → Snowpipe |
-| 9 | TGE | REST API | Rynek spot/bilansowy | UC7 | Godzinowy pull API → Snowpipe |
-| 10 | IEA MODS | SFTP pliki płaskie | Globalna podaż/popyt ropy | UC1 | Miesięczny ETL → Stage |
-| 11 | NBP | REST API | Kursy średnie FX | UC4 | Dzienny pull API → Snowpipe |
-| 12 | IMGW/Open-Meteo | API | Prognoza pogody NWP | UC7 | Co 6h → Stage |
+| 7 | AVEVA PI | Historyn | UC7 sensor date | UC7 | PI SDK → SPCS → Snowpipe |
+| 8 | PSE S.A. | REST API | Day Ahead Market | UC7 | Hourly API pull → Snowpipe |
+| 9 | TGE | REST API | Rynek spot/balanceowy | UC7 | Godzinowy pull API → Snowpipe |
+| 10 | IEA MODS | SFTP flat files | Global oil supply/demand | UC1 | Monthly ETL → Stage |
+| 11 | NBP | REST API | Average FX rates | UC4 | Daily API pull → Snowpipe |
+| 12 | IMGW/Open-Meteo | API | Forecast pogody NWP | UC7 | Co 6h → Stage |
     """)
 
     st.markdown("""
-#### Szczegóły integracji EPS
+#### EPS integration details
 
 **EPS** (Enterprise Point-of-Sale System) to starszy system transakcyjny SQL Server
-obsługujący sieć C&P ORLEN:
+serving the C&P ORLEN network:
 - **Zakres:** 1 900+ stacji w Polsce, Czechach, Niemczech, Austrii
-- **Dane:** Dzienne transakcje POS, mix produktowy, zdarzenia programu lojalnościowego, wolumen paliwa per stacja
-- **Ekstrakcja:** Planowane wyciągi ODBC przez SSIS → Azure Blob Storage → Snowpipe
-- **Opóźnienie:** T+1 zamknięcie dzienne (agregaty na koniec dnia roboczego)
+- **Date:** Daily POS transactions, product mix, loyalty program events, fuel volume per station
+- **Extraction:** Scheduled ODBC extracts via SSIS → Azure Blob Storage → Snowpipe
+- **Delay:** T+1 daily close (aggregates at the end of the business day)
 - **Tabele docelowe:** `UC8_RETAIL_STATIONS`, `UC8_LOYALTY_EVENTS` (planowane w fazie 2 UC8)
 
-#### Szczegóły integracji ZASP
+#### ZASP integration details
 
-**ZASP** (Platforma Integracji ORLEN — oparta na SAP BTP) pełni rolę magistrali integracji:
+**ZASP** (ORLEN Integration Platform - based on SAP BTP) serves as an integration bus:
 - Orkiestruje CDC z SAP_PL, SAP_CZ, SAP_DE
-- Zapewnia transformację do kanonicznego modelu danych
+- Provides transformation to the canonical date model
 - Routing do Azure Blob → Snowpipe dla zasilania Snowflake
-- Architektura zdarzeniowa: SLA 15 minut od commitu w źródle do dostępności w Snowflake
+- Event architecture: SLA 15 minutes from commit in source to availability in Snowflake
     """)
 
 # ═══════════════════════════════════════════════════════════════════
-elif view == "Pokrycie UC i zgodność z wymaganiami":
+elif view == "Pokrycie UC i compliance z wymaganiami":
 # ═══════════════════════════════════════════════════════════════════
     section("Macierz zgodności")
-    info_tip("Wszystkie 8 UC pokryte — kluczowe osiągnięcia: multi-ERP, granulacja dzienna, ML forecast.")
+    info_tip("Wszystkie 8 UC pokryte — kluczowe osiągnięcia: multi-ERP, granulacja dayna, ML forecast.")
 
     st.markdown("""
-| UC | Przypadek użycia | Wymaganie | Dostarczona funkcjonalność | Status |
+| UC | Use case | Requirement | Functionality delivered | Status |
 |---|---|---|---|---|
-| UC1 | IEA MODS | Globalna analiza podaży/popytu ropy | Zasilanie plików MODS + 8 typów wykresów + 35 lat głębokości | Tak |
-| UC2 | Sprzedaż hurtowa | Realizacja produktów rafineryjnych vs plan | Granulacja dzienna (2019-2025), alerty odchyleń, eksport CSV | Tak |
-| UC3 | Przychody | Ujmowanie wg IFRS 15 / MSSF 15 | Kwartalnie + miesięcznie, waterfall sald kontraktowych | Tak |
-| UC4 | Różnice kursowe | Dzienny monitoring ekspozycji FX | Podział RECEIVABLE/LIABILITY, kursy NBP, dzienny trend P&L | Tak |
-| UC5 | Koszty | Konsolidacja OPEX na poziomie Grupy | Mix źródeł ERP (4 systemy) | Tak |
-| UC6 | Upstream | Finanse E&P wielowalutowe | Przełącznik FC/PLN/USD, filtr linii biznesowej | Tak |
-| UC7 | Farma wiatrowa | Prognoza generacji + rynek | 18T, Cortex ML, perspektywa 10-dniowa, zakładka rynku PSE/TGE | Tak |
-| UC8 | Stacje HLD | Przegląd architektury | Źródła EPS+ZASP, 2FA, współbieżność 2 000 użytkowników | Tak |
+| UC1 | IEA MODS | Global Oil Supply/Demand Analysis | Powered by MODS files + 8 types of charts + 35 years of depth | Yes |
+| UC2 | Wholesale | Refinery products implementation vs. plan | Daily granularity (2019-2025), deviation alerts, CSV export | Yes |
+| UC3 | Revenue | Accounting according to IFRS 15 / IFRS 15 | Quarterly + monthly, waterfall of contract balances | Yes |
+| UC4 | Exchange rate differences | Daily FX exposure monitoring | RECEIVABLE/LIABILITY division, NBP rates, daily P&L trend | Yes |
+| UC5 | Costs | OPEX consolidation at the Group level | Mix of ERP sources (4 systems) | Yes |
+| UC6 | Upstream | Multi-currency E&P Finance | Przełącznik FC/PLN/USD, filtr business line | Yes |
+| UC7 | Wind farm | Generation forecast + market | 18T, Cortex ML, 10-day perspective, PSE/TGE market tab | Yes |
+| UC8 | Stacje HLD | Przegląd architektury | Sources EPS+ZASP, 2FA, concurrency 2,000 users | Yes |
 
-#### Kluczowe osiągnięcia
+#### Key achievements
 
-- **Konsolidacja multi-ERP:** UC5 śledzi wydatki z SAP_PL, SAP_CZ, SAP_DE, Oracle_EBS  
-  z filtrem ERP_SOURCE — bezpośrednio odpowiada na wymaganie integracji kosztów operacyjnych GK ORLEN.
-- **Analiza historyczna o granulacji dziennej:** UC2 dostarcza 7-letni zbiór danych dziennych (~92k wierszy) vs  
-  pierwotne dane miesięczne. Wspiera 90-dniowy rolling monitoring realizacji.
-- **Podział należności/zobowiązań FX:** Wymiar POSITION_TYPE w UC4 umożliwia monitorowanie  
-  ekspozycji netto wg kontrahenta — kluczowe dla testów efektywności zabezpieczeń.
-- **Waluta funkcjonalna E&P:** UC6 wspiera CZK (aktywa czeskie), EUR (Estonia Pakri), PLN  
-  (aktywa polskie) — odpowiada rzeczywistej strukturze raportowania ORLEN Upstream.
-- **Kontekst rynku energii:** Zakładka 3 UC7 łączy przychody z generacji wiatrowej z ceną dnia następnego PSE,  
-  umożliwiając biurku handlowemu Orlen Energia optymalizację pozycji bilansowej.
-- **Bezpieczeństwo i skala:** Slajdy architektoniczne demonstrują 2FA/MFA przez Okta + Azure AD SAML,  
-  oraz horyzontalne auto-skalowanie do 2 000 współbieżnych użytkowników na SPCS.
+- **Multi-ERP Consolidation:** UC5 tracks expenses from SAP_PL, SAP_CZ, SAP_DE, Oracle_EBS  
+  with the ERP_SOURCE filter - directly responds to the requirement to integrate the operating costs of the ORLEN Group.
+- **Daily granular historical analysis:** UC2 provides 7 years of daily date set (~92k rows) vs  
+  original monthly date. Supports 90-day rolling monitoring of implementation.
+- **Breakdown of receivables/payables FX:** The POSITION_TYPE dimension in UC4 enables monitoring  
+  net exposure by counterparty - crucial for security effectiveness tests.
+- **Currency funkcjonalna E&P:** UC6 wspiera CZK (aktywa czeskie), EUR (Estonia Pakri), PLN  
+  (aktywa polskie) — odpowiada rzeczywistej strukturze reportowania ORLEN Upstream.
+- **Energy market context:** Tab 3 of UC7 combines revenues from wind generation with the PSE day-ahead price,  
+  enabling the Orlen Energy trading desk to optimize its balance sheet position.
+- **Security and Scale:** Architectural slides demonstrate 2FA/MFA over Okta + Azure AD SAML,  
+  and horizontal auto-scaling to 2,000 concurrent users per SPCS.
     """)

@@ -1,19 +1,17 @@
-"""
-UC0 — ORLEN Analyst — Cortex Agent
-Agent AI do zapytań w języku naturalnym po danych ORLEN
+"""UC0 - ORLEN Analyst - Cortex Agent
+AI agent for natural language queries on ORLEN date
 
-Version : 2.0.0
-Created : 2026-04-01
-Updated : 2026-04-12
-Deployed: ORLEN_DEMO.RFP.UC0_ORLEN_AGENT
-Stage   : @ORLEN_DEMO.RFP.RFP_STAGE/uc0_orlen_agent/
-Data    : All UC tables via Cortex Agent + RFP_KNOWLEDGE_BASE
+Version: 2.0.0
+Created: 2026-04-01
+Updated: 2026-04-12
+Deployed: ORLEN_ENGLISH_DEMO.RFP.UC0_ORLEN_AGENT
+Stage: @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc0_orlen_agent/
+Date: All UC tables via Cortex Agent + RFP_KNOWLEDGE_BASE
 
-Change log
+Changelog
 ----------
-2026-04-01  v1.0  Initial release.
-2026-04-12  v2.0  sidebar_manual + info_tip. Polish translations. Performance caching.
-"""
+2026-04-01 v1.0 Initial release.
+2026-04-12 v2.0 sidebar_manual + info_tip. Polish translations. Performance caching."""
 
 import streamlit as st
 import json
@@ -109,18 +107,18 @@ def get_session():
 
 session = get_session()
 
-AGENT_FQN = "ORLEN_DEMO.RFP.ORLEN_ANALYST"
-AGENT_ENDPOINT = "/api/v2/databases/ORLEN_DEMO/schemas/RFP/agents/ORLEN_ANALYST:run"
+AGENT_FQN = "ORLEN_ENGLISH_DEMO.RFP.ORLEN_ANALYST"
+AGENT_ENDPOINT = "/api/v2/datebases/ORLEN_ENGLISH_DEMO/schemas/RFP/agents/ORLEN_ANALYST:run"
 
 # ── UC Navigation Links ────────────────────────────────────────────────────
 UC_LINKS = {
-    "UC1": ("Raport MODS", "UC1_MODS"),
-    "UC2": ("Wolumen Hurtowy", "UC2_WHOLESALE"),
+    "UC1": ("MODS Report", "UC1_MODS"),
+    "UC2": ("Volume Hurtowy", "UC2_WHOLESALE"),
     "UC3": ("Przychody MSSF 15", "UC3_REVENUE"),
-    "UC4": ("Różnice Kursowe FX", "UC4_FX"),
-    "UC5": ("Raport Kosztów", "UC5_COSTS"),
+    "UC4": ("FX Differences", "UC4_FX"),
+    "UC5": ("Cost Report", "UC5_COSTS"),
     "UC6": ("Upstream EP", "UC6_UPSTREAM"),
-    "UC7": ("Farma Wiatrowa", "UC7_WIND_FARM"),
+    "UC7": ("Farm Wiatrowa", "UC7_WIND_FARM"),
     "UC8": ("C&P i Architektura", "UC8_RETAIL_HLD"),
     "UC9": ("Planowanie EV", "UC9_EV_PLANNING"),
     "UC10": ("Supply Chain", "UC10_SUPPLY_CHAIN"),
@@ -129,13 +127,13 @@ UC_LINKS = {
     "UC13": ("FinOps", "UC13_FINOPS"),
 }
 
-@st.cache_data(ttl=3600)
+@st.cache_date(ttl=3600)
 def get_base_url(_session):
     try:
         info = _session.sql(
             "SELECT LOWER(CURRENT_ORGANIZATION_NAME()) AS org, LOWER(CURRENT_ACCOUNT_NAME()) AS acct"
         ).to_pandas().iloc[0]
-        return f"https://app.snowflake.com/{info['org']}/{info['acct']}/#/streamlit-apps/ORLEN_DEMO.RFP"
+        return f"https://app.snowflake.com/{info['org']}/{info['acct']}/#/streamlit-apps/ORLEN_ENGLISH_DEMO.RFP"
     except Exception:
         return None
 
@@ -149,7 +147,7 @@ if "messages" not in st.session_state:
 MAX_HISTORY_TURNS = 10
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def call_agent(user_text: str) -> dict:
     """Call ORLEN_ANALYST agent via REST API (_snowflake.send_snow_api_request).
 
@@ -196,15 +194,15 @@ def call_agent(user_text: str) -> dict:
 
         for event in events:
             event_type = event.get("event", "")
-            data = event.get("data", {})
+            date = event.get("date", {})
 
             # Streaming text deltas
             if event_type == "response.text.delta":
-                result["text"] += data.get("text", "")
+                result["text"] += date.get("text", "")
 
             # Full text block — only use if no deltas were collected
             elif event_type == "response.text":
-                text_obj = data.get("text", {})
+                text_obj = date.get("text", {})
                 if isinstance(text_obj, dict):
                     full_text = text_obj.get("text", "")
                 else:
@@ -214,13 +212,13 @@ def call_agent(user_text: str) -> dict:
 
             # Tool usage — capture tool name
             elif event_type == "response.tool_use":
-                name = data.get("name", "")
+                name = date.get("name", "")
                 if name and name not in result["tool_names"]:
                     result["tool_names"].append(name)
 
             # Tool result — extract SQL and citations
             elif event_type == "response.tool_result":
-                tr_content = data.get("content", [])
+                tr_content = date.get("content", [])
                 if not isinstance(tr_content, list):
                     tr_content = [tr_content]
                 for entry in tr_content:
@@ -231,7 +229,7 @@ def call_agent(user_text: str) -> dict:
                         sql_text = j.get("sql", "")
                         if sql_text:
                             result["sql_queries"].append(sql_text)
-                        # data_to_chart returns chart spec inside json content
+                        # date_to_chart returns chart spec inside json content
                         chart_s = j.get("chart_spec", "")
                         if chart_s:
                             result["charts"].append(chart_s)
@@ -243,7 +241,7 @@ def call_agent(user_text: str) -> dict:
             # Non-streaming: full response block (fallback)
             # Only extract from this block if streaming events didn't already populate
             elif event_type == "response":
-                content_list = data.get("content", [])
+                content_list = date.get("content", [])
                 for item in content_list:
                     itype = item.get("type", "")
                     if itype == "text":
@@ -284,14 +282,14 @@ def call_agent(user_text: str) -> dict:
 
             # Chart event (SSE streaming)
             elif event_type == "response.chart":
-                cs = data.get("chart_spec", "")
+                cs = date.get("chart_spec", "")
                 if cs:
                     result["charts"].append(cs)
 
             # Error event
             elif event_type == "error":
-                err = data.get("error", {})
-                result["error"] = err.get("message", str(data))
+                err = date.get("error", {})
+                result["error"] = err.get("message", str(date))
 
     except Exception as e:
         result["error"] = f"Wyjątek: {e}"
@@ -305,7 +303,7 @@ st.markdown("""
   <div style="font-size:36px;color:#E30613;font-weight:bold;">O</div>
   <div style="flex:1">
     <div style="font-size:22px; font-weight:700; letter-spacing:-0.5px">ORLEN Analyst</div>
-    <div style="font-size:13px; opacity:0.85; margin-top:2px">Polskojęzyczny asystent analityczny Grupy ORLEN</div>
+    <div style="font-size:13px; opacity:0.85; margin-top:2px">Polish-speaking analytical assistant of the ORLEN Group</div>
   </div>
   <div>
     <span class="orlen-badge">Agent Cortex</span>&nbsp;
@@ -333,25 +331,25 @@ with st.sidebar:
     st.markdown("**Briefing dla zarządu:**")
     exec_questions = [
         "Jestem CFO, jakie ryzyka widzisz dzisiaj? Opowiedz mi o najważniejszych KPI z ostatniego dnia.",
-        "Jestem CIO, jak dziś wygląda moja infrastruktura? Podaj koszty i ew. obszary do analizy.",
+        "Jestem CIO, jak dziś wygląda moja infrastruktura? Podaj costs i ew. areay do analizy.",
     ]
     for q in exec_questions:
         if st.button(q, key=f"eq_{q[:20]}", use_container_width=True):
             st.session_state["pending_question"] = q
 
-    st.markdown("**Przykładowe pytania:**")
+    st.markdown("**Sample questions:**")
     sample_questions = [
-        "Jaki był wolumen sprzedaży oleju napędowego w 2024?",
+        "Jaki był sales volume oleju napędowego w 2024?",
         "Ile wynosiły przychody hurtowe wg segmentu klienta?",
-        "Jakie są różnice kursowe na EUR w ostatnim kwartale?",
-        "Jaki jest łączny budżet vs realizacja kosztów?",
-        "Jaka była produkcja EP Czech w tonach boe?",
+        "Jakie są różnice rateowe na EUR w ostatnim kwartale?",
+        "Jaki jest łączny budżet vs realizacja costów?",
+        "Jaka była production EP Czech w tonach boe?",
         "Jaka jest dyspozycyjność farmy Kobylnica?",
-        "Porównaj EBITDA upstream dla złóż ropy i gazu.",
-        "Jakie są aktualne ceny energii PSE?",
+        "Porównaj EBITDA upstream dla fields ropy i gasu.",
+        "Jakie są aktualne prices energii PSE?",
         "Jaki jest status compliance NIS2 dla ORLEN?",
         "Jakie są KPI kompletności danych CSIRE?",
-        "Jaki jest koszt Cortex AI w ostatnim miesiącu?",
+        "Jaki jest cost Cortex AI w ostatnim monthu?",
     ]
     for q in sample_questions:
         if st.button(q, key=f"sq_{q[:20]}", use_container_width=True):
@@ -372,13 +370,13 @@ with st.sidebar:
         st.info(
             "**ORLEN Analyst** to agentowy system AI oparty na Snowflake Cortex.\n\n"
             "**Narzędzia:**\n"
-            "- UC1 — raport MODS (IEA)\n"
-            "- UC2 — sprzedaż hurtowa\n"
+            "- UC1 — MODS report (IEA)\n"
+            "- UC2 — wholesale sales\n"
             "- UC3 — przychody MSSF 15\n"
-            "- UC4 — różnice kursowe FX\n"
-            "- UC5 — koszty operacyjne\n"
+            "- UC4 — różnice rateowe FX\n"
+            "- UC5 — costs operacyjne\n"
             "- UC6 — upstream EP\n"
-            "- UC7 — farma wiatrowa\n"
+            "- UC7 — farm wiatrowa\n"
             "- UC8 — C&P i architektura\n"
             "- UC9 — planowanie EV\n"
             "- UC10 — supply chain\n"
@@ -388,35 +386,35 @@ with st.sidebar:
             "- Baza wiedzy ORLEN\n"
             "- Wyszukiwarka internetowa\n\n"
             f"Model: claude-sonnet-4-6\n"
-            f"Budżet: 600s / 128k tokenów\n"
+            f"Budget: 600s / 128k tokenów\n"
             f"Agent: `{AGENT_FQN}`"
         )
 
     sidebar_manual([
-        {"heading": "Cel dashboardu",
-         "body": "<p>Polskojęzyczny asystent AI z dostępem do wszystkich zbiorów danych ORLEN. "
-                 "Odpowiada na pytania dotyczące sprzedaży, kosztów, upstream, energetyki i rynku.</p>"},
-        {"heading": "Możliwości",
+        {"heading": "Target dashboardu",
+         "body": "<p>Polish-speaking AI assistant with access to all ORLEN date sets."
+                 "Answers questions about sales, costs, upstream, energy and market.</p>"},
+        {"heading": "Possibilities",
          "body": "<ul>"
                  "<li><b>RAG</b> — przeszukiwanie bazy wiedzy ORLEN (dokumenty, procedury)</li>"
                  "<li><b>SQL</b> — bezpośrednie zapytania do tabel UC1–UC13</li>"
                  "<li><b>Web</b> — wyszukiwanie aktualnych informacji w internecie</li>"
                  "<li><b>Polski NLP</b> — pełna obsługa języka polskiego</li>"
                  "</ul>"},
-        {"heading": "Jak korzystać",
-         "body": "<p>Wpisz pytanie w języku polskim w polu czatu. Agent automatycznie wybierze "
-                 "odpowiednie źródło danych i wygeneruje odpowiedź z kontekstem.</p>"},
-        {"heading": "Przykładowe pytania",
+        {"heading": "How to use",
+         "body": "<p>Enter your question in Polish in the chat box. The agent will automatically select"
+                 "appropriate date source and generate a response with context.</p>"},
+        {"heading": "Sample questions",
          "body": "<ul>"
-                 "<li>Jaka była sprzedaż hurtowa w Q4 2024?</li>"
-                 "<li>Pokaż trend kosztów upstream za ostatni rok</li>"
+                 "<li>Jaka była wholesale sales w Q4 2024?</li>"
+                 "<li>Pokaż trend costów upstream za ostatni year</li>"
                  "<li>Jakie są prognozy wiatru dla farmy Kobylnica?</li>"
                  "</ul>"},
         {"heading": "Ograniczenia",
          "body": "<ul>"
-                 "<li>Dane testowe — nie używać do decyzji produkcyjnych</li>"
+                 "<li>Data testowe — nie używać do decyzji produkcyjnych</li>"
                  "<li>Model llama3.1-70b — możliwe halucynacje</li>"
-                 "<li>Brak dostępu do systemów zewnętrznych (SAP, AVEVA)</li>"
+                 "<li>Brak accessu do systemów zewnętrznych (SAP, AVEVA)</li>"
                  "</ul>"},
     ])
 
@@ -482,7 +480,7 @@ pending = st.session_state.pop("pending_question", None)
 # ── Chat Input (compatible with all SiS runtimes) ─────────────────────────
 if _HAS_CHAT_INPUT:
     user_input = st.chat_input(
-        "Zapytaj o dane ORLEN po polsku...",
+        "Zapytaj o data ORLEN po polsku...",
         key="chat_input",
     )
 else:
@@ -491,7 +489,7 @@ else:
         with _cols[0]:
             user_input = st.text_input(
                 "Pytanie",
-                placeholder="Zapytaj o dane ORLEN po polsku...",
+                placeholder="Zapytaj o data ORLEN po polsku...",
                 label_visibility="collapsed",
                 key="chat_input",
             )
@@ -520,7 +518,7 @@ if query:
     _render_message("user", query)
 
     # Call agent
-    with st.spinner("Analizuję dane ORLEN..."):
+    with st.spinner("Analizuję data ORLEN..."):
         response = call_agent(query)
 
     answer_text = response["text"]
@@ -534,7 +532,7 @@ if query:
         answer_text = f"Błąd agenta: {error}"
 
     if not answer_text:
-        answer_text = "_Nie udało się uzyskać odpowiedzi od agenta. Spróbuj ponownie._"
+        answer_text = "_Nie udało się uprofitać odpowiedzi od agenta. Spróbuj ponownie._"
 
     # Append assistant response to history and render inline
     st.session_state.messages.append({

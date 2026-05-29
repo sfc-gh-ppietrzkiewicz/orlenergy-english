@@ -2,7 +2,7 @@
 
 **Prepared by**: Chief Data Officer, GK ORLEN Data Platform Engineering  
 **Platform**: Snowflake — `SFSEEUROPE_ME_DEMO_603` (account `GE80144`, Azure UAE North)  
-**Databases**: `ORLEN_DEMO` · `UC7_MOBILE` · `SNOWFLAKE_PUBLIC_DATA_FREE`  
+**Databases**: `ORLEN_ENGLISH_DEMO` · `UC7_MOBILE` · `SNOWFLAKE_PUBLIC_DATA_FREE`  
 **Warehouse**: `ORLEN_DEV`  
 **Last full audit**: 2026-04-17  
 **Wiki version**: 3.0 (clean rebuild)
@@ -56,7 +56,7 @@ This document is the single authoritative reference for every dataset, pipeline,
 
 | Metric | Count |
 |--------|-------|
-| Databases | 3 (`ORLEN_DEMO`, `UC7_MOBILE`, `SNOWFLAKE_PUBLIC_DATA_FREE`) |
+| Databases | 3 (`ORLEN_ENGLISH_DEMO`, `UC7_MOBILE`, `SNOWFLAKE_PUBLIC_DATA_FREE`) |
 | Schemas (user) | 6 (`RFP`, `SAP_LANDING`, `CSIRE`, `EV_SITE_FINDER`, `APP`, `UC7_MOBILE.APP`) |
 | Base tables | 62 (31 RFP + 10 SAP + 6 CSIRE + 11 EV + 4 APP) |
 | Views | 19 (RFP) |
@@ -221,7 +221,7 @@ Snapshot taken 2026-04-17. Age = days since latest record relative to today.
 │  │  FAGLFLEXA · COEP  │   │   └────────────┬───────────────────┘ │
 │  │  + 6 mapping tbls  │   │                │                     │
 │  └────────┬──────────┘   │   ┌─────────────▼─────────────────┐  │
-│           │               │   │  ORLEN_DEMO.RFP               │  │
+│           │               │   │  ORLEN_ENGLISH_DEMO.RFP               │  │
 │           │               │   │  31 tables · 19 views          │  │
 │  ┌────────▼──────────┐   │   │  4 Dynamic Tables (1h lag)     │  │
 │  │  Dynamic Tables    │   │   │  20 stored procedures          │  │
@@ -256,7 +256,7 @@ Snapshot taken 2026-04-17. Age = days since latest record relative to today.
 
 3. **Marketplace → Shared Database → Curated View** (OWID, FX, FRED, Climate Watch, ECB indicators)
    - `SNOWFLAKE_PUBLIC_DATA_FREE` installed from listing `GZTSZ290BV255`
-   - 5 curated views in `ORLEN_DEMO.RFP` filter to ORLEN-relevant subsets
+   - 5 curated views in `ORLEN_ENGLISH_DEMO.RFP` filter to ORLEN-relevant subsets
 
 4. **Synthetic Generator → Table → Streamlit** (UC1, UC6, UC7 sensor, UC10)
    - Daily Tasks insert random-walk rows calibrated to public financials
@@ -266,7 +266,7 @@ Snapshot taken 2026-04-17. Age = days since latest record relative to today.
 
 ## 5. Schema Inventory
 
-### ORLEN_DEMO.RFP — Primary Analytics Schema
+### ORLEN_ENGLISH_DEMO.RFP — Primary Analytics Schema
 
 **31 base tables** (694K+ rows total):
 
@@ -337,7 +337,7 @@ Snapshot taken 2026-04-17. Age = days since latest record relative to today.
 | UC4_FX_DT | SAP_ACDOCA_FX → SAP_UC4_MAPPING → DT | 5,904 | ACDOCA (universal journal) |
 | UC5_COSTS_DT | SAP_COEP → SAP_UC5_MAPPING → DT | 4,724 | COEP (CO line items) |
 
-### ORLEN_DEMO.SAP_LANDING — CDC Simulation Layer
+### ORLEN_ENGLISH_DEMO.SAP_LANDING — CDC Simulation Layer
 
 **10 tables** (432K+ rows total):
 
@@ -356,7 +356,7 @@ Snapshot taken 2026-04-17. Age = days since latest record relative to today.
 
 All SAP tables follow a CDC simulation pattern: daily Tasks INSERT new rows with `CDC_OPERATION='I'` and `CDC_TIMESTAMP=CURRENT_TIMESTAMP()`. Dynamic Tables filter `WHERE CDC_OPERATION != 'D'`.
 
-### ORLEN_DEMO.CSIRE — Energy Market Regulation
+### ORLEN_ENGLISH_DEMO.CSIRE — Energy Market Regulation
 
 **6 tables** (64.9K rows total):
 
@@ -369,7 +369,7 @@ All SAP tables follow a CDC simulation pattern: daily Tasks INSERT new rows with
 | DATA_REQUESTS | 2,060 | Data request SLA compliance records (CSIRE process 7.2) |
 | PROCESS_MESSAGES | 3,090 | SWI message flow monitor |
 
-### ORLEN_DEMO.EV_SITE_FINDER — EV Charging Site Selection
+### ORLEN_ENGLISH_DEMO.EV_SITE_FINDER — EV Charging Site Selection
 
 **11 tables** (33.5K rows total):
 
@@ -389,7 +389,7 @@ All SAP tables follow a CDC simulation pattern: daily Tasks INSERT new rows with
 
 Scoring model: max 90 points. Tier thresholds: HIGH >= 65, MEDIUM >= 40, LOW < 40. Auto-exclusion: conservation, water, protected forest.
 
-### ORLEN_DEMO.APP — Supporting Data
+### ORLEN_ENGLISH_DEMO.APP — Supporting Data
 
 **4 tables**: `H3_PLOT_NUMBERS` (571), `PROTECTED_AREAS_GEOJSON` (5,092), `SESSION_HEX` (3), `VOIVODSHIP_METRICS` (16).
 
@@ -488,7 +488,7 @@ SAP_LANDING.SAP_VBRP (CDC)
              ──▶ UC2_WHOLESALE Streamlit app
 
 e-petrol.pl HTML
-  ──▶ LOAD_ORLEN_WHOLESALE_PRICES() [EAI: ORLEN_DEMO_LIVEDATA_EAI]
+  ──▶ LOAD_ORLEN_WHOLESALE_PRICES() [EAI: ORLEN_ENGLISH_DEMO_LIVEDATA_EAI]
        ──▶ UC2_WHOLESALE_PRICES
 ```
 
@@ -497,7 +497,7 @@ e-petrol.pl HTML
 - **Source**: www.e-petrol.pl HTML table scrape
 - **Products**: Pb95, Pb98, ON Ekodiesel, ON Arktyczny 2, Ekoterm Plus
 - **Schedule**: Mon-Fri 10:00 Warsaw (`TASK_ORLEN_WHOLESALE_DAILY`)
-- **EAI**: `ORLEN_DEMO_LIVEDATA_EAI`
+- **EAI**: `ORLEN_ENGLISH_DEMO_LIVEDATA_EAI`
 - **Auth**: None (public page)
 
 ### DT Definition
@@ -571,7 +571,7 @@ SAP_LANDING.SAP_ACDOCA_FX (treasury FX entries)
         ──▶ UC4_FX (view)
 
 api.nbp.pl/api/exchangerates/
-  ──▶ UC4_REFRESH_NBP_RATES(from_date, to_date) [EAI: ORLEN_DEMO_NBP_EAI]
+  ──▶ UC4_REFRESH_NBP_RATES(from_date, to_date) [EAI: ORLEN_ENGLISH_DEMO_NBP_EAI]
        ──▶ NBP_FX_RATES
 ```
 
@@ -685,9 +685,9 @@ Latest `QUARTER_DATE`: 2024-10-01 (563 days stale). Quarterly generator only run
 
 | Source | Table | Schedule | EAI |
 |--------|-------|----------|-----|
-| api.raporty.pse.pl | PSE_MARKET_LIVE + UC7_MARKET | Daily 08:00 | ORLEN_DEMO_PSE_EAI |
-| transparency.entsoe.eu | ENTSOE_DA_PRICES | Daily 13:30 | ORLEN_DEMO_ENTSOE_EAI |
-| api.open-meteo.com | UC7_WEATHER + UC7_WEATHER_FORECAST | Daily 06:30 | ORLEN_DEMO_OPENMETEO_EAI |
+| api.raporty.pse.pl | PSE_MARKET_LIVE + UC7_MARKET | Daily 08:00 | ORLEN_ENGLISH_DEMO_PSE_EAI |
+| transparency.entsoe.eu | ENTSOE_DA_PRICES | Daily 13:30 | ORLEN_ENGLISH_DEMO_ENTSOE_EAI |
+| api.open-meteo.com | UC7_WEATHER + UC7_WEATHER_FORECAST | Daily 06:30 | ORLEN_ENGLISH_DEMO_OPENMETEO_EAI |
 
 ### ML Models
 
@@ -761,7 +761,7 @@ Retail station analytics (fuel sales, convenience store performance). Data gener
 
 ### Data Assets
 
-All tables in `ORLEN_DEMO.EV_SITE_FINDER` (11 tables, 33.5K rows). See [Schema Inventory](#orlen_demoev_site_finder--ev-charging-site-selection) for full listing.
+All tables in `ORLEN_ENGLISH_DEMO.EV_SITE_FINDER` (11 tables, 33.5K rows). See [Schema Inventory](#orlen_demoev_site_finder--ev-charging-site-selection) for full listing.
 
 ### Lineage
 
@@ -788,8 +788,8 @@ H3 resolution 8 hexagons. Auto-exclusion for conservation areas, water bodies, p
 
 ### Supporting Apps
 
-- `BDOT10K_EXPLORER` (ORLEN_DEMO.APP) — map viewer for geoportal data
-- `NIS2_COMMAND_CENTRE` (ORLEN_DEMO.APP) — separate use case, shares the APP schema
+- `BDOT10K_EXPLORER` (ORLEN_ENGLISH_DEMO.APP) — map viewer for geoportal data
+- `NIS2_COMMAND_CENTRE` (ORLEN_ENGLISH_DEMO.APP) — separate use case, shares the APP schema
 
 ---
 
@@ -814,7 +814,7 @@ H3 resolution 8 hexagons. Auto-exclusion for conservation areas, water bodies, p
 
 ```
 GDELT API (api.gdeltproject.org)
-  ──▶ LOAD_GDELT_EVENTS() [EAI: ORLEN_DEMO_LIVEDATA_EAI]
+  ──▶ LOAD_GDELT_EVENTS() [EAI: ORLEN_ENGLISH_DEMO_LIVEDATA_EAI]
        ──▶ GDELT_SUPPLY_EVENTS
             + UC10_SUPPLY_DISRUPTIONS
             + EIA petroleum data
@@ -847,7 +847,7 @@ NIS2 Directive (EU 2022/2555) compliance command centre. Visualizes cybersecurit
 
 ### Data Assets
 
-All tables in `ORLEN_DEMO.CSIRE` (6 tables, 64.9K rows). See [Schema Inventory](#orlen_democsire--energy-market-regulation).
+All tables in `ORLEN_ENGLISH_DEMO.CSIRE` (6 tables, 64.9K rows). See [Schema Inventory](#orlen_democsire--energy-market-regulation).
 
 ### Lineage
 
@@ -913,7 +913,7 @@ The UC13 Streamlit app displays alert state and execution history from `ALERT_HI
 ## 20. ORLEN Hub Landing Page
 
 **App**: `LANDING` (title: "ORLEN Hub")  
-**Deploy**: `@ORLEN_DEMO.RFP.RFP_STAGE/landing/streamlit_app.py`
+**Deploy**: `@ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/landing/streamlit_app.py`
 
 ### Pulse KPI Tiles (6)
 
@@ -938,7 +938,7 @@ The landing page pulse function `pulse_stock()` queries `ORLEN_STOCK_PRICE` and 
 | Role | Visible KPIs |
 |------|-------------|
 | `ORLEN_FINANCE_CONSUMER` | UC4 (FX), GPW (Stock) |
-| `ORLEN_TRADING_CONSUMER` | UC2 (Wholesale) |
+| `ORLEN_ENGLISH_TRADING_CONSUMER` | UC2 (Wholesale) |
 | Default (all other roles) | All 6 tiles |
 
 ---
@@ -955,7 +955,7 @@ Installed 2026-04-17. Legal terms accepted via `SYSTEM$ACCEPT_LEGAL_TERMS('DATA_
 
 This is the consolidated successor to the former Cybersyn Foundations listing (Cybersyn shut down Q4 2024). All data now published by Snowflake under the "Snowflake Public Data (Free)" listing.
 
-### Curated Views in ORLEN_DEMO.RFP
+### Curated Views in ORLEN_ENGLISH_DEMO.RFP
 
 | View | Source Dataset | Rows | Date Range | ORLEN Relevance |
 |------|---------------|------|-----------|-----------------|
@@ -991,14 +991,14 @@ This enrichment pattern follows zero-ETL — no pipeline needed for Marketplace 
 
 | EAI | Purpose | Network Rule | Secrets |
 |-----|---------|-------------|---------|
-| `ORLEN_DEMO_LIVEDATA_EAI` | EIA, ECB, GDELT, Sodir, e-petrol, Yahoo Finance | `LIVEDATA_NETWORK_RULE` | `EIA_API_KEY` |
-| `ORLEN_DEMO_NBP_EAI` | NBP FX rates | `NBP_API_NETWORK_RULE` | None |
-| `ORLEN_DEMO_PSE_EAI` | PSE electricity market | `PSE_NETWORK_RULE` | None |
-| `ORLEN_DEMO_ENTSOE_EAI` | ENTSO-E day-ahead prices | `ENTSOE_NETWORK_RULE` | `ENTSOE_API_TOKEN` |
-| `ORLEN_DEMO_OPENMETEO_EAI` | Open-Meteo weather | `OPENMETEO_NETWORK_RULE` | None |
-| `ORLEN_DEMO_OSM_EAI` | OpenStreetMap Overpass API | — | None |
-| `ORLEN_DEMO_GUGIK_EAI` | GUGiK ULDK parcel API | — | None |
-| `ORLEN_DEMO_GEOPORTAL_EAI` | Polish Geoportal services | — | None |
+| `ORLEN_ENGLISH_DEMO_LIVEDATA_EAI` | EIA, ECB, GDELT, Sodir, e-petrol, Yahoo Finance | `LIVEDATA_NETWORK_RULE` | `EIA_API_KEY` |
+| `ORLEN_ENGLISH_DEMO_NBP_EAI` | NBP FX rates | `NBP_API_NETWORK_RULE` | None |
+| `ORLEN_ENGLISH_DEMO_PSE_EAI` | PSE electricity market | `PSE_NETWORK_RULE` | None |
+| `ORLEN_ENGLISH_DEMO_ENTSOE_EAI` | ENTSO-E day-ahead prices | `ENTSOE_NETWORK_RULE` | `ENTSOE_API_TOKEN` |
+| `ORLEN_ENGLISH_DEMO_OPENMETEO_EAI` | Open-Meteo weather | `OPENMETEO_NETWORK_RULE` | None |
+| `ORLEN_ENGLISH_DEMO_OSM_EAI` | OpenStreetMap Overpass API | — | None |
+| `ORLEN_ENGLISH_DEMO_GUGIK_EAI` | GUGiK ULDK parcel API | — | None |
+| `ORLEN_ENGLISH_DEMO_GEOPORTAL_EAI` | Polish Geoportal services | — | None |
 | `OSM_TILES_EAI` | OSM tile server (Leaflet maps) | — | None |
 | `EV_EXPLORER_EAI` | EV Explorer: Snowflake API + OSM | — | None |
 | `UC7_MOBILE_SNOWFLAKE_EAI` | Mobile app Snowflake access | — | None |
@@ -1130,11 +1130,11 @@ Simulates SCADA sensor data stream — 18 turbines, 1-minute resolution. Creates
 | `ORLEN_APP_ROLE` | Read-only | Streamlit app access | 2 |
 | `ORLEN_DATA_CONSUMER` | Consumer | READ on all CERTIFIED/PUBLIC data products | 0 (3 child roles) |
 | `ORLEN_FINANCE_CONSUMER` | Elevated | CONFIDENTIAL financial KPIs | 0 (inherits DATA_CONSUMER) |
-| `ORLEN_TRADING_CONSUMER` | Elevated | CONFIDENTIAL trading data | 0 (inherits DATA_CONSUMER) |
+| `ORLEN_ENGLISH_TRADING_CONSUMER` | Elevated | CONFIDENTIAL trading data | 0 (inherits DATA_CONSUMER) |
 
 ### Classification Results
 
-`COLUMN_CLASSIFICATIONS` table contains 84 classification results from `SYSTEM$CLASSIFY` across ORLEN_DEMO tables. PII/sensitive column identification for governance compliance.
+`COLUMN_CLASSIFICATIONS` table contains 84 classification results from `SYSTEM$CLASSIFY` across ORLEN_ENGLISH_DEMO tables. PII/sensitive column identification for governance compliance.
 
 ### Masking Policies (5)
 
@@ -1144,7 +1144,7 @@ Simulates SCADA sensor data stream — 18 turbines, 1-minute resolution. Creates
 | `MASK_VENDOR_NAME` | VARCHAR | ACCOUNTADMIN, ORLEN_FINANCE_CONSUMER | UC5_COSTS → VENDOR_NAME |
 | `MASK_FINANCIAL_AMOUNT` | NUMBER(27,2) | ACCOUNTADMIN, ORLEN_FINANCE_CONSUMER | UC3_REVENUE (4 cols), UC4_FX (3 cols), UC5_COSTS (3 cols), UC6_UPSTREAM (2 cols) |
 | `MASK_FINANCIAL_AMOUNT_FLOAT` | FLOAT | ACCOUNTADMIN, ORLEN_FINANCE_CONSUMER | UC6_UPSTREAM → REVENUE_MUSD, EBITDA_MUSD |
-| `MASK_TRADING_AMOUNT` | NUMBER(27,2) | ACCOUNTADMIN, ORLEN_TRADING_CONSUMER, ORLEN_FINANCE_CONSUMER | UC2_WHOLESALE → PRICE_PLN_T, MARGIN_PLN_T, REVENUE_PLN |
+| `MASK_TRADING_AMOUNT` | NUMBER(27,2) | ACCOUNTADMIN, ORLEN_ENGLISH_TRADING_CONSUMER, ORLEN_FINANCE_CONSUMER | UC2_WHOLESALE → PRICE_PLN_T, MARGIN_PLN_T, REVENUE_PLN |
 
 **Total masked columns**: 18 across 5 use-case tables (UC2–UC6).
 
@@ -1274,7 +1274,7 @@ Current log: 9 entries (since 2026-04-14).
 
 ## Appendix B: Streamlit Application Registry
 
-### ORLEN Hub Apps (18 in ORLEN_DEMO)
+### ORLEN Hub Apps (18 in ORLEN_ENGLISH_DEMO)
 
 | App | Schema | Title | UC | Notes |
 |-----|--------|-------|----|-------|
@@ -1302,14 +1302,14 @@ Current log: 9 entries (since 2026-04-14).
 | App | Database | Title |
 |-----|----------|-------|
 | `UC7_WIND_FARM` | UC7_MOBILE | Mobile wind farm monitoring |
-| `CSIRE_MONITOR` | ORLEN_DEMO.CSIRE | CSIRE Monitor (direct) |
-| `BDOT10K_EXPLORER` | ORLEN_DEMO.APP | BDOT10k geoportal viewer |
-| `NIS2_COMMAND_CENTRE` | ORLEN_DEMO.APP | NIS2 standalone |
+| `CSIRE_MONITOR` | ORLEN_ENGLISH_DEMO.CSIRE | CSIRE Monitor (direct) |
+| `BDOT10K_EXPLORER` | ORLEN_ENGLISH_DEMO.APP | BDOT10k geoportal viewer |
+| `NIS2_COMMAND_CENTRE` | ORLEN_ENGLISH_DEMO.APP | NIS2 standalone |
 | `DBK_FLEET_PORTAL` | DBK.APP | Fleet intelligence |
 | `DBK_LANDING` | DBK.APP | DBK hub |
 | `DRILLING_OPS_DASHBOARD` | DRILLING_OPS_DB | Drilling operations |
 | `IPA_DEMO` | IPA.APP | Intelligent Production Assistant |
-| `PV2X0R2BXTMWD3XO` | ORLEN_DEMO.DEV | Overture test (dev) |
+| `PV2X0R2BXTMWD3XO` | ORLEN_ENGLISH_DEMO.DEV | Overture test (dev) |
 
 ---
 

@@ -1,12 +1,10 @@
-"""
-ORLEN Data Platform — Hub demonstracyjny RFP
-Strona główna z odnośnikami do wszystkich 14 przypadków użycia (UC0–UC13).
+"""ORLEN Date Platform - RFP Demonstration Hub
+Home page with links to all 14 use cases (UC0–UC13).
 
-Change log:
-  2026-04-13  Dodano 6 pulsujących kafelków KPI z danymi na żywo (Wholesale, FX, Farma,
-              NIS2, CSIRE, FinOps) oraz pasek statusu pipeline'ów. Landing stał się centrum
-              dowodzenia z automatycznym odświeżaniem co 60 sekund.
-"""
+Changelog:
+  2026-04-13 Added 6 pulsating KPI tiles with live date (Wholesale, FX, Farm,
+              NIS2, CSIRE, FinOps) and pipeline status bar. The Landing became the center
+              command with automatic refresh every 60 seconds."""
 
 import streamlit as st
 from snowflake.snowpark.context import get_active_session
@@ -14,7 +12,7 @@ from snowflake.snowpark.context import get_active_session
 from utils.orlen_theme import apply_theme, render_sidebar_logo, ORLEN_LOGO_B64
 
 st.set_page_config(
-    page_title="ORLEN Data Platform",
+    page_title="ORLEN Date Platform",
     page_icon="O",
     layout="wide",
 )
@@ -30,7 +28,7 @@ session = get_active_session()
 
 _ROLE_APP_MAP = {
     "ORLEN_FINANCE_CONSUMER":  {"LANDING", "UC3_REVENUE", "UC4_FX", "UC5_COSTS", "UC13_FINOPS"},
-    "ORLEN_TRADING_CONSUMER":  {"LANDING", "UC1_MODS", "UC2_WHOLESALE", "UC9_EV_PLANNING", "UC10_SUPPLY_CHAIN"},
+    "ORLEN_ENGLISH_TRADING_CONSUMER":  {"LANDING", "UC1_MODS", "UC2_WHOLESALE", "UC9_EV_PLANNING", "UC10_SUPPLY_CHAIN"},
 }
 
 _ROLE_CHECK_ORDER = [
@@ -38,7 +36,7 @@ _ROLE_CHECK_ORDER = [
     "SYSADMIN",
     "ORLEN_APP_ROLE",
     "ORLEN_FINANCE_CONSUMER",
-    "ORLEN_TRADING_CONSUMER",
+    "ORLEN_ENGLISH_TRADING_CONSUMER",
 ]
 
 
@@ -61,17 +59,17 @@ def _detect_role(_session) -> str:
 _invoker_role = _detect_role(session)
 
 # ── Derive Snowsight base URL from session ─────────────────────────────────────
-_FALLBACK_BASE = "https://app.snowflake.com/sfseeurope/me_demo_603/#/streamlit-apps/ORLEN_DEMO.RFP"
+_FALLBACK_BASE = "https://app.snowflake.com/sfseeurope/me_demo_603/#/streamlit-apps/ORLEN_ENGLISH_DEMO.RFP"
 
 
-@st.cache_data(ttl=3600)
+@st.cache_date(ttl=3600)
 def get_app_base_url(_session):
     try:
         info = _session.sql(
             "SELECT LOWER(CURRENT_ORGANIZATION_NAME()) AS org, "
             "LOWER(CURRENT_ACCOUNT_NAME()) AS acct"
         ).to_pandas().iloc[0]
-        return f"https://app.snowflake.com/{info['org']}/{info['acct']}/#/streamlit-apps/ORLEN_DEMO.RFP"
+        return f"https://app.snowflake.com/{info['org']}/{info['acct']}/#/streamlit-apps/ORLEN_ENGLISH_DEMO.RFP"
     except Exception:
         return _FALLBACK_BASE
 
@@ -79,41 +77,41 @@ def get_app_base_url(_session):
 app_base = get_app_base_url(session) or _FALLBACK_BASE
 
 
-def app_url(app_name: str, schema: str = "ORLEN_DEMO.RFP") -> str:
-    """Build Snowsight URL. Supports cross-database apps via schema override."""
-    base = app_base.replace("ORLEN_DEMO.RFP", schema) if schema != "ORLEN_DEMO.RFP" else app_base
+def app_url(app_name: str, schema: str = "ORLEN_ENGLISH_DEMO.RFP") -> str:
+    """Build Snowsight URL. Supports cross-datebase apps via schema override."""
+    base = app_base.replace("ORLEN_ENGLISH_DEMO.RFP", schema) if schema != "ORLEN_ENGLISH_DEMO.RFP" else app_base
     return f"{base}.{app_name}"
 
 
-# ── Pulse KPI Data Layer ─────────────────────────────────────────────────────────
+# ── Pulse KPI Date Layer ─────────────────────────────────────────────────────────
 # Each function returns a dict: value, label, sublabel, status (green/yellow/red/gray), uc_id
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def pulse_wholesale(_session):
-    """UC2 — Realizacja planu sprzedaży hurtowej (30 dni)."""
+    """UC2 - Wholesale plan implementation (30 days)."""
     try:
         row = _session.sql("""
             SELECT
                 ROUND(SUM(VOLUME_ACTUAL_T) / NULLIF(SUM(VOLUME_PLAN_OPS_T), 0) * 100, 1) AS PCT,
                 ROUND(SUM(REVENUE_PLN) / 1e9, 2) AS REV_BN
-            FROM ORLEN_DEMO.RFP.UC2_WHOLESALE
+            FROM ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE
             WHERE REPORT_DATE >= DATEADD('day', -30, CURRENT_DATE())
         """).to_pandas().iloc[0]
         pct = float(row["PCT"]) if row["PCT"] is not None else 0
         status = "green" if pct >= 95 else "yellow" if pct >= 85 else "red"
         return {
             "value": f"{pct:.1f}%",
-            "label": "Realizacja planu",
-            "sublabel": f"Przychód: {row['REV_BN']} mld PLN · 30d",
+            "label": "Plan execution",
+            "sublabel": f"Revenue: {row['REV_BN']} PLN billion · 30d",
             "status": status,
             "uc_id": "UC2",
         }
     except Exception:
-        return {"value": "—", "label": "Realizacja planu", "sublabel": "Brak danych",
+        return {"value": "—", "label": "Plan execution", "sublabel": "Brak danych",
                 "status": "gray", "uc_id": "UC2"}
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def pulse_fx(_session):
     """UC4 — Ekspozycja walutowa netto (30 dni)."""
     try:
@@ -123,7 +121,7 @@ def pulse_fx(_session):
                       - SUM(CASE WHEN POSITION_TYPE='LIABILITY' THEN EXPOSURE_PLN ELSE 0 END))
                       / 1e9, 2) AS NET_BN,
                 ROUND((SUM(REALIZED_PLN) + SUM(UNREALIZED_PLN)) / 1e6, 1) AS PNL_M
-            FROM ORLEN_DEMO.RFP.UC4_FX
+            FROM ORLEN_ENGLISH_DEMO.RFP.UC4_FX
             WHERE POSITION_DATE >= DATEADD('day', -30, CURRENT_DATE())
         """).to_pandas().iloc[0]
         net = float(row["NET_BN"]) if row["NET_BN"] is not None else 0
@@ -131,7 +129,7 @@ def pulse_fx(_session):
         return {
             "value": f"{net:.1f} mld",
             "label": "Ekspozycja FX netto",
-            "sublabel": f"Wynik FX: {row['PNL_M']} M PLN · 30d",
+            "sublabel": f"Result FX: {row['PNL_M']} M PLN · 30d",
             "status": status,
             "uc_id": "UC4",
         }
@@ -140,40 +138,40 @@ def pulse_fx(_session):
                 "status": "gray", "uc_id": "UC4"}
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def pulse_wind(_session):
-    """UC7 — Współczynnik mocy farmy wiatrowej (4h)."""
+    """UC7 - Wind farm power factor (4h)."""
     try:
         row = _session.sql("""
             SELECT
                 ROUND(AVG(POWER_OUTPUT_KW) / 2000 * 100, 1) AS CF,
                 SUM(CASE WHEN STATUS = 'OK' THEN 1 ELSE 0 END) AS OK_COUNT,
                 COUNT(DISTINCT TURBINE_ID) AS TOTAL
-            FROM ORLEN_DEMO.RFP.UC7_REALTIME_SENSOR
+            FROM ORLEN_ENGLISH_DEMO.RFP.UC7_REALTIME_SENSOR
             WHERE TS >= DATEADD('hour', -4, CURRENT_TIMESTAMP())
         """).to_pandas().iloc[0]
         cf = float(row["CF"]) if row["CF"] is not None else 0
         status = "green" if cf >= 25 else "yellow" if cf >= 10 else "red"
         return {
             "value": f"{cf:.1f}%",
-            "label": "Farma wiatrowa CF",
-            "sublabel": f"Turbiny OK: {int(row['OK_COUNT'])}/{int(row['TOTAL'])} · 4h",
+            "label": "Farm wiatrowa CF",
+            "sublabel": f"Turbiney OK: {int(row['OK_COUNT'])}/{int(row['TOTAL'])} · 4h",
             "status": status,
             "uc_id": "UC7",
         }
     except Exception:
-        return {"value": "—", "label": "Farma wiatrowa CF", "sublabel": "Brak danych",
+        return {"value": "—", "label": "Farm wiatrowa CF", "sublabel": "Brak danych",
                 "status": "gray", "uc_id": "UC7"}
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def pulse_nis2(_session):
-    """UC11 — Ocena postawy NIS2 Art. 21 (30 dni)."""
+    """UC11 — Oprice postawy NIS2 Art. 21 (30 dni)."""
     try:
         policies = _session.sql("""
             SELECT COUNT(*) AS CNT
             FROM SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES
-            WHERE REF_DATABASE_NAME = 'ORLEN_DEMO' AND POLICY_STATUS = 'ACTIVE'
+            WHERE REF_DATABASE_NAME = 'ORLEN_ENGLISH_DEMO' AND POLICY_STATUS = 'ACTIVE'
         """).to_pandas().iloc[0]["CNT"]
         mfa_bypass = _session.sql("""
             SELECT COUNT(*) AS CNT
@@ -202,13 +200,13 @@ def pulse_nis2(_session):
                 "status": "gray", "uc_id": "UC11"}
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def pulse_csire(_session):
-    """UC12 — Kompletność CSIRE (7 dni)."""
+    """UC12 - CSIRE Completeness (7 days)."""
     try:
         row = _session.sql("""
             SELECT ROUND(AVG(KPI_VALUE), 1) AS AVG_KPI
-            FROM ORLEN_DEMO.CSIRE.KPI_DAILY
+            FROM ORLEN_ENGLISH_DEMO.CSIRE.KPI_DAILY
             WHERE KPI_TYPE = 'COMPLETENESS'
               AND CALC_DATE >= DATEADD('day', -7, CURRENT_DATE())
         """).to_pandas().iloc[0]
@@ -216,17 +214,17 @@ def pulse_csire(_session):
         status = "green" if val >= 95 else "yellow" if val >= 90 else "red"
         return {
             "value": f"{val:.1f}%",
-            "label": "CSIRE kompletność",
-            "sublabel": "Średnia Wkp · 7d",
+            "label": "CSIRE completeness",
+            "sublabel": "Average Wkp · 7d",
             "status": status,
             "uc_id": "UC12",
         }
     except Exception:
-        return {"value": "—", "label": "CSIRE kompletność", "sublabel": "Brak danych",
+        return {"value": "—", "label": "CSIRE completeness", "sublabel": "Brak danych",
                 "status": "gray", "uc_id": "UC12"}
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def spot_commodities(_session):
     """Spot commodity prices relevant to ORLEN — Brent, fuel, electricity, FX."""
     items = []
@@ -234,8 +232,8 @@ def spot_commodities(_session):
         # Brent, WTI, Natural Gas from COMMODITY_SPOT_PRICES
         commod_rows = _session.sql("""
             SELECT COMMODITY_LABEL, PRICE_USD, CHANGE_PCT, UNIT
-            FROM ORLEN_DEMO.RFP.COMMODITY_SPOT_PRICES
-            WHERE PRICE_DATE = (SELECT MAX(PRICE_DATE) FROM ORLEN_DEMO.RFP.COMMODITY_SPOT_PRICES)
+            FROM ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_PRICES
+            WHERE PRICE_DATE = (SELECT MAX(PRICE_DATE) FROM ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_PRICES)
             ORDER BY COMMODITY
         """).to_pandas()
         for _, r in commod_rows.iterrows():
@@ -255,7 +253,7 @@ def spot_commodities(_session):
                 SELECT PRODUCT_NAME, PRICE_PLN_L,
                        LAG(PRICE_PLN_L) OVER (PARTITION BY PRODUCT_CODE ORDER BY PRICE_DATE) AS PREV_PRICE,
                        ROW_NUMBER() OVER (PARTITION BY PRODUCT_CODE ORDER BY PRICE_DATE DESC) AS rn
-                FROM ORLEN_DEMO.RFP.UC2_WHOLESALE_PRICES
+                FROM ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE_PRICES
                 WHERE PRODUCT_CODE IN ('PB95','ON_EKODIESEL')
             )
             SELECT PRODUCT_NAME, PRICE_PLN_L,
@@ -264,7 +262,7 @@ def spot_commodities(_session):
         """).to_pandas()
         for _, r in fuel_rows.iterrows():
             items.append({
-                "label": str(r["PRODUCT_NAME"]).replace("Benzyna bezołowiowa ", "").replace("Olej napędowy ", ""),
+                "label": str(r["PRODUCT_NAME"]).replace("Unleaded Gasoline ", "").replace("Diesel oil ", ""),
                 "value": f'{r["PRICE_PLN_L"]:.3f}',
                 "unit": "PLN/L",
                 "change": float(r["CHG"]) if r["CHG"] is not None else None,
@@ -277,14 +275,14 @@ def spot_commodities(_session):
         pse_row = _session.sql("""
             SELECT PSE_RCE_PLN_MWH,
                    LAG(PSE_RCE_PLN_MWH) OVER (ORDER BY TS) AS PREV
-            FROM ORLEN_DEMO.RFP.PSE_MARKET_LIVE
+            FROM ORLEN_ENGLISH_DEMO.RFP.PSE_MARKET_LIVE
             ORDER BY TS DESC LIMIT 1
         """).to_pandas().iloc[0]
         pse = float(pse_row["PSE_RCE_PLN_MWH"])
         prev = float(pse_row["PREV"]) if pse_row["PREV"] is not None else None
         chg = round((pse - prev) / prev * 100, 2) if prev else None
         items.append({
-            "label": "Energia PSE",
+            "label": "Energy PSE",
             "value": f"{pse:.0f}",
             "unit": "PLN/MWh",
             "change": chg,
@@ -299,7 +297,7 @@ def spot_commodities(_session):
                 SELECT CURRENCY, MID_RATE,
                        LAG(MID_RATE) OVER (PARTITION BY CURRENCY ORDER BY RATE_DATE) AS PREV,
                        ROW_NUMBER() OVER (PARTITION BY CURRENCY ORDER BY RATE_DATE DESC) AS rn
-                FROM ORLEN_DEMO.RFP.NBP_FX_RATES
+                FROM ORLEN_ENGLISH_DEMO.RFP.NBP_FX_RATES
                 WHERE CURRENCY IN ('EUR','USD')
             )
             SELECT CURRENCY, MID_RATE, ROUND((MID_RATE - PREV)/NULLIF(PREV,0)*100, 2) AS CHG
@@ -319,13 +317,13 @@ def spot_commodities(_session):
     return items
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def pulse_stock(_session):
-    """Kurs akcji ORLEN SA (PKN.WA) — ostatnia sesja GPW."""
+    """Rate akcji ORLEN SA (PKN.WA) — ostatnia sesja GPW."""
     try:
         row = _session.sql("""
             SELECT CLOSE_PLN, CHANGE_PCT, MARKET_CAP_BN_PLN, TRADE_DATE
-            FROM ORLEN_DEMO.RFP.ORLEN_STOCK_PRICE
+            FROM ORLEN_ENGLISH_DEMO.RFP.ORLEN_STOCK_PRICE
             ORDER BY TRADE_DATE DESC
             LIMIT 1
         """).to_pandas().iloc[0]
@@ -381,16 +379,16 @@ def render_pulse_tile(kpi: dict):
 
 # ── Pipeline Status Bar ─────────────────────────────────────────────────────────
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def pipeline_status(_session):
-    """Check Dynamic Table health and data freshness."""
+    """Check Dynamic Table health and date freshness."""
     try:
         row = _session.sql("""
             SELECT
-                (SELECT MAX(REPORT_DATE)::VARCHAR FROM ORLEN_DEMO.RFP.UC2_WHOLESALE) AS UC2_LATEST,
+                (SELECT MAX(REPORT_DATE)::VARCHAR FROM ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE) AS UC2_LATEST,
                 (SELECT DATEDIFF('minute', MAX(TS),
                         CONVERT_TIMEZONE('UTC','Europe/Warsaw', SYSDATE())::TIMESTAMP_NTZ)
-                 FROM ORLEN_DEMO.RFP.UC7_REALTIME_SENSOR) AS SENSOR_AGE_MIN
+                 FROM ORLEN_ENGLISH_DEMO.RFP.UC7_REALTIME_SENSOR) AS SENSOR_AGE_MIN
         """).to_pandas().iloc[0]
         return {
             "dt_active": 4,
@@ -405,29 +403,29 @@ def pipeline_status(_session):
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     render_sidebar_logo()
-    st.markdown("### ORLEN Data Platform")
+    st.markdown("### ORLEN Date Platform")
     st.caption("Centrum dowodzenia")
     st.markdown("---")
     st.markdown(
-        "<div class='sidebar-kpi'>Środowisko: <b>Snowflake SiS</b></div>"
+        "<div class='sidebar-kpi'>Environment: <b>Snowflake SiS</b></div>"
         "<div class='sidebar-kpi'>Region: <b>Azure UAE North</b></div>"
         "<div class='sidebar-kpi'>Platforma: <b>ORLEN Hub</b></div>",
         unsafe_allow_html=True,
     )
     st.markdown("---")
-    st.caption("Zasilane przez Snowflake Cortex · Dane na żywo")
+    st.caption("Powered by Snowflake Cortex · Live Data")
 
 # ── Header ────────────────────────────────────────────────────────────────────
 col_logo, col_title = st.columns([1, 6])
 with col_logo:
     st.markdown(
-        f'<img src="data:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:90px; margin-top:8px;">',
+        f'<img src="date:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:90px; margin-top:8px;">',
         unsafe_allow_html=True,
     )
 with col_title:
     st.markdown(
-        "<h1 style='color:#E30613; margin:0; font-size:32px;'>ORLEN Data Platform</h1>"
-        "<p style='color:#888; margin:0; font-size:15px;'>Centrum dowodzenia — 14 przypadków użycia · Dane na żywo z 5 systemów ERP</p>",
+        "<h1 style='color:#E30613; margin:0; font-size:32px;'>ORLEN Date Platform</h1>"
+        "<p style='color:#888; margin:0; font-size:15px;'>Command Center — 14 use cases · Live data from 5 ERP systems</p>",
         unsafe_allow_html=True,
     )
 
@@ -458,7 +456,7 @@ _PULSE_FN = {
 # Map domain roles → which pulse KPIs they should see (by UC id)
 _ROLE_PULSE_MAP = {
     "ORLEN_FINANCE_CONSUMER":  {"UC4", "GPW"},
-    "ORLEN_TRADING_CONSUMER":  {"UC2"},
+    "ORLEN_ENGLISH_TRADING_CONSUMER":  {"UC2"},
 }
 
 # Select KPIs for this role
@@ -469,12 +467,12 @@ else:
 
 if _pulse_keys:
     st.markdown(
-        "<div class='section-title' style='margin-bottom:10px;'>PULS PLATFORMY — DANE NA ŻYWO</div>",
+        "<div class='section-title' style='margin-bottom:10px;'>PLATFORM PULSE — LIVE DATA</div>",
         unsafe_allow_html=True,
     )
-    kpi_data = [_PULSE_FN[k](session) for k, _ in _pulse_keys]
-    kpi_cols = st.columns(len(kpi_data), gap="small")
-    for col, kpi in zip(kpi_cols, kpi_data):
+    kpi_date = [_PULSE_FN[k](session) for k, _ in _pulse_keys]
+    kpi_cols = st.columns(len(kpi_date), gap="small")
+    for col, kpi in zip(kpi_cols, kpi_date):
         with col:
             render_pulse_tile(kpi)
 
@@ -524,8 +522,8 @@ if _invoker_role in ("ACCOUNTADMIN", "SYSADMIN", "ORLEN_APP_ROLE", "PUBLIC"):
     ps = pipeline_status(session)
     sensor_label = f"{ps['sensor_age']} min temu" if ps["sensor_age"] < 999 else "—"
     dt_ok = ps["dt_active"] == ps["dt_total"]
-    data_fresh = ps["sensor_age"] < 60
-    bar_color = "#4CAF50" if (dt_ok and data_fresh) else "#F5A623" if dt_ok else "#E30613"
+    date_fresh = ps["sensor_age"] < 60
+    bar_color = "#4CAF50" if (dt_ok and date_fresh) else "#F5A623" if dt_ok else "#E30613"
     bar_dot = f'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{bar_color};margin-right:6px;"></span>'
 
     st.markdown(
@@ -540,13 +538,13 @@ if _invoker_role in ("ACCOUNTADMIN", "SYSADMIN", "ORLEN_APP_ROLE", "PUBLIC"):
                 {bar_dot}<b style="color:#ccc;">Pipeline'y:</b> {ps['dt_active']}/{ps['dt_total']} Dynamic Tables aktywne
             </span>
             <span style="color:#888;font-size:11px;">
-                <b style="color:#ccc;">Dane hurtowe:</b> {ps['uc2_latest']}
+                <b style="color:#ccc;">Data hurtowe:</b> {ps['uc2_latest']}
             </span>
             <span style="color:#888;font-size:11px;">
                 <b style="color:#ccc;">Sensory farmy:</b> {sensor_label}
             </span>
             <span style="color:#555;font-size:10px;">
-                Odświeżanie: co 60s
+                Refreshing: every 60s
             </span>
         </div>
         """,
@@ -558,9 +556,9 @@ st.markdown(
     """
     <div style='background:#111; border-left:4px solid #E30613; padding:12px 20px; border-radius:0 8px 8px 0; margin-bottom:24px;'>
         <span style='color:#aaa; font-size:13px;'>
-        14 przypadków użycia (UC0–UC13) zaimplementowanych end-to-end na platformie Snowflake.
-        Kliknij dowolny kafelek poniżej, aby otworzyć aplikację.
-        Widoczność jest ograniczona do aplikacji dostępnych dla Twojej roli.
+        14 use cases (UC0–UC13) implemented end-to-end on the Snowflake platform.
+        Click on any tile below to open the app.
+        Visibility is limited to the apps available to your role.
         </span>
     </div>
     """,
@@ -570,10 +568,10 @@ st.markdown(
 # ── Use Case Cards ─────────────────────────────────────────────────────────────
 USE_CASES = [
     {
-        "id": "UC0", "title": "Analityk ORLEN",
+        "id": "UC0", "title": "Analyst ORLEN",
         "domain": "D7 — AI & Knowledge",
         "subtitle": "Cortex Agent — Asystent AI",
-        "desc": "Polskojęzyczny asystent AI z dostępem do wszystkich zbiorów danych, bazy wiedzy ORLEN i wyszukiwania w internecie. Oparty na Cortex Agent + llama3.1-70b.",
+        "desc": "Polish-speaking AI assistant with access to all date sets, ORLEN knowledge base and internet search. Based on Cortex Agent + llama3.1-70b.",
         "tags": ["Cortex Agent", "AI Chat", "Polski NLP", "RAG"],
         "status": "LIVE",
         "color": "#9B59B6",
@@ -581,144 +579,144 @@ USE_CASES = [
         "app": "UC0_ORLEN_AGENT",
     },
     {
-        "id": "UC1", "title": "Raport MODS",
+        "id": "UC1", "title": "MODS Report",
         "domain": "D1 — Downstream & Trading",
-        "subtitle": "Miesięczne dane naftowe",
-        "desc": "Globalne trendy podaży/popytu na produkty naftowe i bilanse energetyczne OECD wspierające strategiczne decyzje handlowe i logistyczne.",
-        "tags": ["Analityka energetyczna", "OECD", "Szeregi czasowe"],
+        "subtitle": "Monthly oil date",
+        "desc": "Global supply/demand trends for OECD petroleum products and energy balances supporting strategic trade and logistics decisions.",
+        "tags": ["Analysta energetyczna", "OECD", "Szeregi czasowe"],
         "status": "LIVE",
         "color": "#E30613",
-        "stakeholder": "Wiceprezes Downstream",
+        "stakeholder": "VP Downstream",
         "app": "UC1_MODS",
     },
     {
-        "id": "UC2", "title": "Raport sprzedaży hurtowej",
+        "id": "UC2", "title": "Wholesale report",
         "domain": "D1 — Downstream & Trading",
-        "subtitle": "Realizacja sprzedaży rafineryjnej — Dziennie",
-        "desc": "Monitoruje dzienną realizację sprzedaży vs plany operacyjny i finansowy (2019–2025). Alerty odchyleń, eksport CSV, granulacja 7-letnia.",
-        "tags": ["Rafineria", "Analityka sprzedaży", "Plan vs Wykonanie"],
+        "subtitle": "Refinery Sales Execution - Daily",
+        "desc": "Monitors daily sales execution vs. operational and financial plans (2019–2025). Deviation alerts, CSV export, 7-year granulation.",
+        "tags": ["Rafineria", "Sales analytics", "Plan vs Wykonanie"],
         "status": "LIVE",
         "color": "#E30613",
-        "stakeholder": "Wiceprezes Downstream",
+        "stakeholder": "VP Downstream",
         "app": "UC2_WHOLESALE",
     },
     {
-        "id": "UC3", "title": "Segmentacja przychodów",
+        "id": "UC3", "title": "Revenue segmentation",
         "domain": "D2 — Finance & Consolidation",
-        "subtitle": "Zgodność IFRS 15 / MSSF 15",
-        "desc": "Monitoring wartości sprzedaży wg segmentów dla zgodności z IFRS 15 i poprawy jakości raportowania giełdowego.",
-        "tags": ["Finanse", "IFRS 15", "Raportowanie segmentowe"],
+        "subtitle": "IFRS 15 / IFRS 15 compliance",
+        "desc": "Monitoring sales value by segment for compliance with IFRS 15 and improving the quality of stock exchange reporting.",
+        "tags": ["Finanse", "IFRS 15", "Reportowanie segmentowe"],
         "status": "LIVE",
         "color": "#E30613",
-        "stakeholder": "Wiceprezes Finansów",
+        "stakeholder": "Vice President of Finance",
         "app": "UC3_REVENUE",
     },
     {
-        "id": "UC4", "title": "Raport różnic kursowych",
+        "id": "UC4", "title": "Exchange rate differences report",
         "domain": "D2 — Finance & Consolidation",
-        "subtitle": "Dzienny zarządzanie ryzykiem skarbowym",
-        "desc": "Śledzi dzienne należności i zobowiązania wg POSITION_TYPE, monitorując wynik FX na klienta i walutę. Kurs średni NBP.",
-        "tags": ["Ryzyko FX", "Kursy NBP", "Skarbowość"],
+        "subtitle": "Daily Treasury Risk Management",
+        "desc": "Tracks daily receivables and payables by POSITION_TYPE, monitoring FX result per client and currency. Average NBP exchange rate.",
+        "tags": ["Ryzyko FX", "Ratey NBP", "Treasury"],
         "status": "LIVE",
         "color": "#E30613",
-        "stakeholder": "Wiceprezes Finansów",
+        "stakeholder": "Vice President of Finance",
         "app": "UC4_FX",
     },
     {
-        "id": "UC5", "title": "Raport kosztów",
+        "id": "UC5", "title": "Cost report",
         "domain": "D2 — Finance & Consolidation",
         "subtitle": "Multi-ERP",
-        "desc": "Konsolidacja OPEX/CAPEX dla doradztwa, prawa, marketingu, sponsoringu i PR z 4 źródeł ERP: SAP PL/CZ/DE + Oracle EBS.",
-        "tags": ["Zarządzanie kosztami", "Multi-ERP"],
+        "desc": "OPEX/CAPEX consolidation for consulting, law, marketing, sponsoring and PR from 4 ERP sources: SAP PL/CZ/DE + Oracle EBS.",
+        "tags": ["Cost management", "Multi-ERP"],
         "status": "LIVE",
         "color": "#E30613",
-        "stakeholder": "Wiceprezes Finansów",
+        "stakeholder": "Vice President of Finance",
         "app": "UC5_COSTS",
     },
     {
         "id": "UC6", "title": "Upstream operacyjny",
         "domain": "D4 — Upstream & Gas",
         "subtitle": "Finanse E&P wielowalutowe",
-        "desc": "Wydobycie E&P, zasoby, CAPEX/OPEX z przełączaniem waluty funkcjonalnej (USD / PLN / lokalna FC) i filtrem linii biznesowej.",
-        "tags": ["Upstream", "E&P", "Wielowalutowość"],
+        "desc": "E&P mining, resources, CAPEX/OPEX with functional currency switching (USD / PLN / local FC) and business line filter.",
+        "tags": ["Upstream", "E&P", "Multi-currency"],
         "status": "LIVE",
         "color": "#E30613",
-        "stakeholder": "Wiceprezes Upstream",
+        "stakeholder": "VP Upstream",
         "app": "UC6_UPSTREAM",
     },
     {
-        "id": "UC7", "title": "Farma wiatrowa",
+        "id": "UC7", "title": "Farm wiatrowa",
         "domain": "D3 — Energy & Renewables",
         "subtitle": "Prognoza ML + Rynek PSE/TGE + Akcelerometr SPCS",
-        "desc": "18-turbinowa farma Kobylnica: Cortex ML prognoza 72h, pogoda IMGW, rynek energii PSE/TGE. Czujnik mobilny (akcelerometr) via Snowpark Container Services.",
+        "desc": "18-turbineowa farm Kobylnica: Cortex ML prognoza 72h, pogoda IMGW, rynek energii PSE/TGE. Sensor mobilny (akcelerometr) via Snowpark Container Services.",
         "tags": ["Cortex ML", "SPCS", "PSE/TGE", "Akcelerometr", "IoT"],
         "status": "LIVE",
         "color": "#29B5E8",
-        "stakeholder": "Wiceprezes Energetyki",
+        "stakeholder": "VP Energetyki",
         "app": "UC7_WIND_FARM",
         "schema": "UC7_MOBILE.APP",
     },
     {
-        "id": "UC8", "title": "Sieć C&P i architektura",
+        "id": "UC8", "title": "C&P network and architecture",
         "domain": "D5 — C&P & Mobility",
-        "subtitle": "Architektura HLD — 5 źródeł",
-        "desc": "Architektura platformy dla ~2000 operatorów stacji. Źródła EPS (SQL Server) + ZASP, zabezpieczenia 2FA/MFA, projekt współbieżności 2000 użytkowników.",
-        "tags": ["HLD", "Architektura", "Bezpieczeństwo", "Skalowalność"],
+        "subtitle": "HLD Architecture - 5 Sources",
+        "desc": "Platform architecture for ~2,000 station operators. EPS sources (SQL Server) + ZASP, 2FA/MFA security, 2000 user concurrency project.",
+        "tags": ["HLD", "Architektura", "Security", "Scalability"],
         "status": "HLD",
         "color": "#F5A623",
-        "stakeholder": "Wiceprezes ds. Konsumentów",
+        "stakeholder": "Vice President for Consumer Affairs",
         "app": "UC8_RETAIL_HLD",
     },
     {
         "id": "UC9", "title": "Planowanie stacji EV",
         "domain": "D5 — C&P & Mobility",
-        "subtitle": "Infrastruktura ładowania — Szczecin powiat",
-        "desc": "Analiza lokalizacji stacji ładowania EV: siatka H3 res-8, scoring wieloczynnikowy (popyt/sieć/konkurencja/zagospodarowanie), 2 154 lokalizacji kandydackich.",
+        "subtitle": "Charging infrastructure - Szczecin district",
+        "desc": "Analysis of EV charging station locations: H3 res-8 grid, multi-factor scoring (demand/network/competition/development), 2,154 candidate locations.",
         "tags": ["Stacje EV", "Geospatial", "H3", "Scoring"],
         "status": "LIVE",
         "color": "#29B5E8",
-        "stakeholder": "Wiceprezes Downstream",
+        "stakeholder": "VP Downstream",
         "app": "UC9_EV_PLANNING",
     },
     {
         "id": "UC10", "title": "Supply Chain Resilience",
         "domain": "D1 — Downstream & Trading",
-        "subtitle": "Dywersyfikacja dostaw surowców",
-        "desc": "Analiza ryzyka łańcucha dostaw: koncentracja dostawców, trasy morskie, alternatywni dostawcy z Snowflake Marketplace, scenariusze disruption (Bliski Wschód).",
-        "tags": ["Supply Chain", "Marketplace", "Risk", "Geopolityka"],
+        "subtitle": "Diversification of raw material supplies",
+        "desc": "Supply chain risk analysis: supplier concentration, sea routes, alternative suppliers from Snowflake Marketplace, disruption spricerios (Middle East).",
+        "tags": ["Supply Chain", "Marketplace", "Risk", "Geopolicy"],
         "status": "LIVE",
         "color": "#29B5E8",
-        "stakeholder": "Dyrektor ds. Łańcucha Dostaw",
+        "stakeholder": "Supply Chain Director",
         "app": "UC10_SUPPLY_CHAIN",
     },
     {
         "id": "UC11", "title": "NIS2 Compliance Command Centre",
         "domain": "D6 — Cybersecurity & Compliance",
-        "subtitle": "Cyberbezpieczeństwo · Art. 21 · 72h Incident Drill",
-        "desc": "Centrum zarządzania zgodnością NIS2: scoring Art. 21, ćwiczenie 72h z automatycznym draftem CSIRT via Cortex AI, audyt pokrycia polityk, resilience RPO/RTO.",
+        "subtitle": "Cybersecurity · Art. 21 · 72h Incident Drill",
+        "desc": "NIS2 Compliance Management Center: scoring Art. 21, exercise 72h with automatic CSIRT draft via Cortex AI, policy coverage audit, RPO/RTO resilience.",
         "tags": ["NIS2", "Cybersecurity", "CSIRE", "Cortex AI", "Compliance"],
         "status": "LIVE",
         "color": "#E30613",
-        "stakeholder": "CISO / CIO — Zarząd Grupy ORLEN",
+        "stakeholder": "CISO / CIO - Management Board of the ORLEN Group",
         "app": "UC11_NIS2",
     },
     {
         "id": "UC12", "title": "CSIRE Monitor",
         "domain": "D3 — Energy & Renewables",
         "subtitle": "Centralny System Informacji Rynku Energii",
-        "desc": "Monitoring zgodności procesów CSIRE: KPI jakości danych OSD (ENEA, TAURON, PGE), terminowość komunikatów SWI, profile dobowe, żądania danych.",
+        "desc": "CSIRE process compliance monitoring: OSD date quality KPIs (ENEA, TAURON, PGE), timeliness of SWI messages, daily profiles, date requests.",
         "tags": ["CSIRE", "Rynek energii", "KPI", "SWI", "URE"],
         "status": "LIVE",
         "color": "#27AE60",
-        "stakeholder": "Dyrektor ds. Rynku Energii",
+        "stakeholder": "Director ds. Rynku Energii",
         "app": "UC12_CSIRE",
     },
     {
-        "id": "UC13", "title": "FinOps — Analiza kosztów",
+        "id": "UC13", "title": "FinOps - Cost Analysis",
         "domain": "D2 — Finance & Consolidation",
-        "subtitle": "Kredyty warehouse · Tokeny AI · Alokacja kosztów",
-        "desc": "Monitoruje wydatki Snowflake: kredyty warehouse, tokeny Cortex AI, najdrożsi użytkownicy oraz alokacja kosztów wg COST_CENTER_TAG na jednostki biznesowe.",
-        "tags": ["Analiza kosztów", "Alokacja", "ACCOUNT_USAGE", "FinOps"],
+        "subtitle": "Warehouse Credits · AI Tokens · Cost Allocation",
+        "desc": "Monitors Snowflake expenses: warehouse credits, Cortex AI tokens, most expensive users and cost allocation according to COST_CENTER_TAG to business units.",
+        "tags": ["Cost analysis", "Alokacja", "ACCOUNT_USAGE", "FinOps"],
         "status": "LIVE",
         "color": "#27AE60",
         "stakeholder": "CFO",
@@ -755,7 +753,7 @@ with st.sidebar:
     st.markdown(
         f"<div style='background:#1a1a1a;border:1px solid #333;border-radius:4px;"
         f"padding:6px 12px;margin-top:8px;font-size:11px;'>"
-        f"<span style='color:#888;'>Rola:</span> "
+        f"<span style='color:#888;'>Role:</span> "
         f"<span style='color:#29B5E8;font-weight:bold;'>{_invoker_role}</span> "
         f"<span style='color:#555;'>· {len(VISIBLE_CASES)} apps</span>"
         f"</div>",
@@ -791,7 +789,7 @@ for domain in _seen_domains:
                 f'padding:2px 8px;font-size:11px;margin-right:4px;">{t}</span>'
                 for t in uc["tags"]
             )
-            url = app_url(uc["app"], uc.get("schema", "ORLEN_DEMO.RFP"))
+            url = app_url(uc["app"], uc.get("schema", "ORLEN_ENGLISH_DEMO.RFP"))
 
             with col:
                 st.markdown(
@@ -821,8 +819,8 @@ for domain in _seen_domains:
                     """,
                     unsafe_allow_html=True,
                 )
-                st.link_button(f"Otwórz {uc['id']} — {uc['title']} →", url=url, use_container_width=True)
+                st.link_button(f"Open {uc['id']} — {uc['title']} →", url=url, use_container_width=True)
                 st.markdown("<div style='margin-bottom:8px;'></div>", unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
-st.caption("ORLEN Data Platform · Zbudowane na Snowflake · Cortex AI + Streamlit in Snowflake")
+st.caption("ORLEN Date Platform · Zbudowane na Snowflake · Cortex AI + Streamlit in Snowflake")

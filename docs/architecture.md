@@ -3,8 +3,8 @@
 ## Design Principles
 
 1. **Domain-Driven Databases** — Each business domain (Refining, Retail, Trading, Upstream, Corporate) has its own database with CURATED + PRESENTATION schemas
-2. **Central Governance** — ORLEN_GOVERNANCE database holds tags, policies, and DQ metrics centrally
-3. **Internal Marketplace** — ORLEN_MARKETPLACE provides cross-domain data products with SLA and versioning
+2. **Central Governance** — ORLEN_ENGLISH_GOVERNANCE database holds tags, policies, and DQ metrics centrally
+3. **Internal Marketplace** — ORLEN_ENGLISH_MARKETPLACE provides cross-domain data products with SLA and versioning
 4. **Live External Data** — 12 External Access Integrations pull from 8+ public APIs (no vendor lock-in)
 5. **SAP CDC Simulation** — Realistic Change Data Capture from SAP ERP modules (FAGLFLEXA, VBRP, ACDOCA_FX, COEP)
 6. **ML Native** — Anomaly detection models retrained weekly on Snowflake ML
@@ -16,17 +16,17 @@
 EXTERNAL APIs (8+)          SAP CDC SIMULATOR          SYNTHETIC GENERATORS
     │                            │                          │
     ▼                            ▼                          ▼
-ORLEN_DEMO.RFP.*          ORLEN_DEMO.SAP_LANDING.*   ORLEN_DEMO.RFP.UC*
+ORLEN_ENGLISH_DEMO.RFP.*          ORLEN_ENGLISH_DEMO.SAP_LANDING.*   ORLEN_ENGLISH_DEMO.RFP.UC*
 (live prices, FX,          (FAGLFLEXA, VBRP,          (daily generated
  events, weather)           ACDOCA_FX, COEP)           domain data)
     │                            │                          │
     └────────────────────────────┼──────────────────────────┘
                                  ▼
                     DOMAIN DATABASES (CURATED → PRESENTATION)
-                    ORLEN_CORPORATE, _REFINING, _RETAIL, _TRADING, _UPSTREAM
+                    ORLEN_ENGLISH_CORPORATE, _REFINING, _RETAIL, _TRADING, _UPSTREAM
                                  │
                                  ▼
-                    ORLEN_MARKETPLACE.PRODUCTS.* (certified data products)
+                    ORLEN_ENGLISH_MARKETPLACE.PRODUCTS.* (certified data products)
                                  │
                                  ▼
                     STREAMLIT APPS (UC0-UC13 + Landing + DQ Dashboard)
@@ -76,7 +76,7 @@ Monthly — NPD Production (3rd)
 
 ## Security Model
 
-- 5 domain-specific roles (ORLEN_REFINING_CONSUMER, etc.)
+- 5 domain-specific roles (ORLEN_ENGLISH_REFINING_CONSUMER, etc.)
 - Row-level security on domain databases
 - Column masking on PII and financial amounts
 - Object tags for classification (SENSITIVITY, DOMAIN, REFRESH_FREQUENCY)

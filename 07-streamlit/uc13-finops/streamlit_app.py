@@ -1,20 +1,20 @@
 """
 UC13 — FinOps Cost Intelligence
-Zarządzanie kosztami Snowflake — kredyty, tokeny Cortex AI, chargeback
+Snowflake cost management - credits, Cortex AI tokens, chargeback
 
 Version : 2.0.0
 Created : 2026-04-01
 Updated : 2026-04-12
-Deployed: ORLEN_DEMO.RFP.UC13_FINOPS
-Stage   : @ORLEN_DEMO.RFP.RFP_STAGE/uc13_finops/
-Data    : SNOWFLAKE.ACCOUNT_USAGE (WAREHOUSE_METERING_HISTORY, QUERY_HISTORY, CORTEX_AI_FUNCTIONS_USAGE_HISTORY, METERING_DAILY_HISTORY)
+Deployed: ORLEN_ENGLISH_DEMO.RFP.UC13_FINOPS
+Stage   : @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc13_finops/
+Date    : SNOWFLAKE.ACCOUNT_USAGE (WAREHOUSE_METERING_HISTORY, QUERY_HISTORY, CORTEX_AI_FUNCTIONS_USAGE_HISTORY, METERING_DAILY_HISTORY)
 
 Change log
 ----------
 2026-04-01  v1.0  Initial release.
 2026-04-12  v2.0  sidebar_manual + info_tip. Polish translations. Performance caching.
-2026-04-13  v2.1  Konfigurowalna cena kredytu. Prognoza 30-dniowa (regresja liniowa). Wskaźnik commitment vs rzeczywiste zużycie.
-2026-04-17  v2.2  Snowflake ALERT backend (FINOPS_COST_SPIKE_ALERT) — rzeczywisty notifyback z cron 08:00 Warsaw, próg 10 kredytów/dzień/warehouse. Panel statusu alertu w dashboardzie.
+2026-04-13  v2.1  Konfigurowalna price kredytu. Forecast 30-dniowa (regresja liniowa). Wskaźnik commitment vs rzeczywiste zużycie.
+2026-04-17 v2.2 Snowflake ALERT backend (FINOPS_COST_SPIKE_ALERT) - real notificationback from cron 08:00 Warsaw, threshold 10 credits/day/warehouse. Alert status panel in the dashboard.
 """
 
 import streamlit as st
@@ -23,7 +23,7 @@ from snowflake.snowpark.context import get_active_session
 from utils.orlen_theme import apply_theme, render_sidebar_logo, ORLEN_LOGO_B64, info_tip, sidebar_manual
 
 st.set_page_config(
-    page_title="ORLEN FinOps — Analiza kosztów",
+    page_title="ORLEN FinOps - Cost Analysis",
     page_icon="O",
     layout="wide",
 )
@@ -56,94 +56,94 @@ st.markdown("""
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     render_sidebar_logo()
-    st.markdown("### Kontrola FinOps")
+    st.markdown("### Kontrole FinOps")
     st.markdown("---")
 
     days_back = st.selectbox("Okno retrospektywne", [7, 14, 30, 90], index=2)
     cost_center_filter = st.selectbox(
-        "Centrum kosztów", ["WSZYSTKIE", "DOWNSTREAM", "FINANCE", "UPSTREAM", "ENERGY", "CORPORATE"]
+        "Cost center", ["WSZYSTKIE", "DOWNSTREAM", "FINANCE", "UPSTREAM", "ENERGY", "CORPORATE"]
     )
     st.markdown("---")
     st.markdown(
         "<div class='sidebar-kpi'>Tag: <b>COST_CENTER_TAG</b></div>"
         "<div class='sidebar-kpi'>Platforma: <b>ORLEN Hub</b></div>"
-        "<div class='sidebar-kpi'>Źródło: <b>ACCOUNT_USAGE</b></div>",
+        "<div class='sidebar-kpi'>Source: <b>ACCOUNT_USAGE</b></div>",
         unsafe_allow_html=True,
     )
     st.markdown("---")
-    budget_threshold = st.number_input("Próg alertu (kredyty/dzień)", value=10.0, step=1.0)
-    st.caption("Notifyback uruchamiany gdy dzienny wydatek przekroczy próg")
-    credit_price = st.number_input("Cena kredytu (USD)", min_value=0.5, max_value=10.0,
+    budget_threshold = st.number_input("Próg alertu (credits/day)", value=10.0, step=1.0)
+    st.caption("Notifyback uruchamiany gdy daily wydatek przekroczy próg")
+    credit_price = st.number_input("Price kredytu (USD)", min_value=0.5, max_value=10.0,
                                    value=3.0, step=0.25,
-                                   help="Cena rynkowa kredytu Snowflake — domyślnie $3/kredyt")
-    commitment_credits = st.number_input("Commitment (kredyty/miesiąc)", min_value=0.0,
+                                   help="Price rynkowa kredytu Snowflake — domyślnie $3/kredyt")
+    commitment_credits = st.number_input("Commitment (credits/month)", min_value=0.0,
                                          value=5000.0, step=500.0,
-                                         help="Miesięczny wolumen commitment dla gauge wykorzystania")
+                                         help="Monthly volume commitment dla gauge wykorzystania")
 
     sidebar_manual([
-        {"heading": "Cel dashboardu",
-         "body": "<p>Monitoring i alokacja kosztów platformy Snowflake. "
+        {"heading": "Target dashboardu",
+         "body": "<p>Monitoring and allocation of costs of the Snowflake platform."
                  "Odpowiada: <b>kto ile wydaje i na jakie zasoby?</b></p>"},
         {"heading": "Metryki (KPI)",
          "body": "<ul>"
-                 "<li><b>Kredyty warehouse</b> — zużycie compute credits wg warehouse</li>"
-                 "<li><b>Tokeny Cortex AI</b> — koszt usług AI (modele LLM, funkcje)</li>"
+                 "<li><b>Credits warehouse</b> — zużycie compute credits wg warehouse</li>"
+                 "<li><b>Tokens Cortex AI</b> — cost usług AI (modele LLM, funkcje)</li>"
                  "<li><b>Top użytkownicy</b> — najdrożsi konsumenci zasobów</li>"
-                 "<li><b>Alokacja kosztów</b> — rozkład wg COST_CENTER_TAG</li>"
-                 "<li><b>Prognoza 30d</b> — ekstrapolacja liniowa zużycia; <b>Commitment gauge</b> — % planu</li>"
+                 "<li><b>Cost allocation</b> — rozkład wg COST_CENTER_TAG</li>"
+                 "<li><b>Forecast 30d</b> — ekstrapolacja liniowa zużycia; <b>Commitment gauge</b> — % planu</li>"
                  "</ul>"},
-        {"heading": "Jak czytać wykresy",
+        {"heading": "How to read charts",
          "body": "<ul>"
-                 "<li><b>Trend kredytów</b> — dzienna/tygodniowa ewolucja zużycia</li>"
-                 "<li><b>Alokacja</b> — pie chart kosztów wg centrum kosztów</li>"
-                 "<li><b>Top spenders</b> — ranking użytkowników i warehouse'ów</li>"
+                 "<li><b>Trend kredytów</b> — dayna/tygodniowa ewolucja zużycia</li>"
+                 "<li><b>Allocation</b> — pie chart costów wg centrum costów</li>"
+                 "<li><b>Top spenders</b> — ranking userów i warehouse'ów</li>"
                  "</ul>"},
         {"heading": "Filtry",
-         "body": "<p>Wybierz <b>okno retrospektywne</b> (7/14/30/90 dni) i <b>centrum kosztów</b>. Skonfiguruj <b>cenę kredytu</b> i <b>commitment miesięczny</b> w panelu poniżej filtrów.</p>"},
+         "body": "<p>Wybierz <b>okno retrospektywne</b> (7/14/30/90 dni) i <b>centrum costów</b>. Skonfiguruj <b>cenę kredytu</b> i <b>commitment monthly</b> w panelu poniżej filtrów.</p>"},
         {"heading": "Decyzje biznesowe",
          "body": "<ul>"
                  "<li>Optymalizacja warehouse sizing (right-sizing)</li>"
-                 "<li>Alokacja kosztów Snowflake do jednostek biznesowych</li>"
+                 "<li>Cost allocation Snowflake do jednostek biznesowych</li>"
                  "<li>Identyfikacja anomalii zużycia (spike detection)</li>"
                  "</ul>"},
     ])
     st.markdown("---")
-    st.warning("Dane ACCOUNT_USAGE pochodzą z konta demo SFSE (GE80144), nie z produkcji ORLEN.")
+    st.warning("Data ACCOUNT_USAGE pochodzą z konta demo SFSE (GE80144), nie z produkcji ORLEN.")
 
 # ── Header ────────────────────────────────────────────────────────────────────
 col_logo, col_title = st.columns([1, 8])
 with col_logo:
     st.markdown(
-        f'<img src="data:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:80px;margin-top:8px;">',
+        f'<img src="date:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:80px;margin-top:8px;">',
         unsafe_allow_html=True,
     )
 with col_title:
     st.markdown(
-        "<h1 style='color:#E30613;margin:0;font-size:28px;'>FinOps — Analiza kosztów</h1>"
+        "<h1 style='color:#E30613;margin:0;font-size:28px;'>FinOps - Cost Analysis</h1>"
         "<p style='color:#888;margin:0;font-size:13px;'>"
-        "Kredyty warehouse · Zużycie tokenów Cortex · Wydatki użytkowników · Alokacja wg centrum kosztów</p>",
+        "Credits warehouse · Zużycie tokenów Cortex · User spending · Allocation wg centrum costów</p>",
         unsafe_allow_html=True,
     )
 st.markdown("<hr style='border:2px solid #E30613;margin:10px 0 20px 0;'>", unsafe_allow_html=True)
 
 # ── Helper: run SQL safely ────────────────────────────────────────────────────
-def run(sql: str) -> pd.DataFrame:
+def run(sql: str) -> pd.DateFrame:
     try:
         return session.sql(sql).to_pandas()
     except Exception as e:
-        return pd.DataFrame({"ERROR": [str(e)]})
+        return pd.DateFrame({"ERROR": [str(e)]})
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # TAB LAYOUT
 # ═══════════════════════════════════════════════════════════════════════════════
 tab_overview, tab_warehouse, tab_tokens, tab_users, tab_chargeback, tab_queries = st.tabs([
-    "Przegląd", "Kredyty warehouse", "Tokeny Cortex", "Wydatki użytkowników", "Alokacja kosztów", "Najdroższe zapytania"
+    "Przegląd", "Credits warehouse", "Tokens Cortex", "User spending", "Cost allocation", "Most expensive inquiries"
 ])
 
 # ── TAB 1: PRZEGLĄD ──────────────────────────────────────────────────────────
 with tab_overview:
-    st.markdown("<div class='section-hdr'>Podsumowanie zarządcze</div>", unsafe_allow_html=True)
+    st.markdown("<div class='section-hdr'>Management Summary</div>", unsafe_allow_html=True)
 
     # KPI row — warehouse credits
     wh_sql = f"""
@@ -173,11 +173,11 @@ with tab_overview:
     with c1:
         val = wh_kpi.iloc[0]["TOTAL_CREDITS"] if "TOTAL_CREDITS" in wh_kpi.columns else "N/A"
         st.markdown(f'<div class="kpi-card"><div class="kpi-value">{val}</div>'
-                    f'<div class="kpi-label">Kredyty łączne</div></div>', unsafe_allow_html=True)
+                    f'<div class="kpi-label">Credits łączne</div></div>', unsafe_allow_html=True)
     with c2:
         val = f"${wh_kpi.iloc[0]['EST_COST_USD']}" if "EST_COST_USD" in wh_kpi.columns else "N/A"
         st.markdown(f'<div class="kpi-card"><div class="kpi-value">{val}</div>'
-                    f'<div class="kpi-label">Szac. koszt (USD @ ${credit_price:.2f}/kredyt)</div></div>', unsafe_allow_html=True)
+                    f'<div class="kpi-label">Szac. cost (USD @ ${credit_price:.2f}/kredyt)</div></div>', unsafe_allow_html=True)
     with c3:
         val = wh_kpi.iloc[0]["WAREHOUSES"] if "WAREHOUSES" in wh_kpi.columns else "N/A"
         st.markdown(f'<div class="kpi-card"><div class="kpi-value">{val}</div>'
@@ -193,7 +193,7 @@ with tab_overview:
     with c6:
         val = q_kpi.iloc[0]["CLOUD_SVC_CREDITS"] if "CLOUD_SVC_CREDITS" in q_kpi.columns else "N/A"
         st.markdown(f'<div class="kpi-card"><div class="kpi-value">{val}</div>'
-                    f'<div class="kpi-label">Kredyty usług chmurowych</div></div>', unsafe_allow_html=True)
+                    f'<div class="kpi-label">Credits usług chmurowych</div></div>', unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -226,11 +226,11 @@ with tab_overview:
                     unsafe_allow_html=True,
                 )
     else:
-        st.info("Brak danych metryki warehouse w ACCOUNT_USAGE dla tego okresu (opóźnienie: do 3h).")
+        st.info("No data metryki warehouse w ACCOUNT_USAGE dla tego periodu (opóźnienie: do 3h).")
 
     # ── 30-day Forecast ──────────────────────────────────────────────────────
-    st.markdown("<div class='section-hdr'>Prognoza 30-dniowa — wydatki kredytów</div>", unsafe_allow_html=True)
-    info_tip("Prognoza liniowa na 30 dni w przód na podstawie średniego dziennego zużycia z wybranego okresu. Linia przerywana = trend.")
+    st.markdown("<div class='section-hdr'>Forecast 30-dniowa — wydatki kredytów</div>", unsafe_allow_html=True)
+    info_tip("Forecast liniowa na 30 dni w przód na podstawie średniego daynego zużycia z wybranego periodu. Linia przerywana = trend.")
     if "ERROR" not in df_daily.columns and not df_daily.empty:
         import numpy as np
         daily_totals = df_daily.groupby("DAY")["CREDITS"].sum().reset_index().sort_values("DAY")
@@ -250,15 +250,15 @@ with tab_overview:
                 name="Historyczne", line=dict(color="#E30613", width=2)))
             fig_fc.add_trace(go_fc.Scatter(
                 x=future_dates, y=future_y,
-                name="Prognoza 30d", line=dict(color="#F5A623", width=1.5, dash="dash"),
+                name="Forecast 30d", line=dict(color="#F5A623", width=1.5, dash="dash"),
                 fill="tonexty" if False else None))
             total_forecast_cost = float(future_y.sum()) * credit_price
             fig_fc.update_layout(
                 template="plotly_dark", paper_bgcolor="#0e1117", plot_bgcolor="#111",
-                xaxis_title="", yaxis_title="Kredyty/dzień",
+                xaxis_title="", yaxis_title="Credits/day",
                 height=260, margin=dict(t=20, b=20), legend=dict(orientation="h", y=1.1))
             st.plotly_chart(fig_fc, use_container_width=True)
-            st.caption(f"Prognoza 30d: łącznie ~{future_y.sum():.1f} kredytów (~${total_forecast_cost:.0f} przy ${credit_price:.2f}/kredyt)")
+            st.caption(f"Forecast 30d: łącznie ~{future_y.sum():.1f} kredytów (~${total_forecast_cost:.0f} przy ${credit_price:.2f}/kredyt)")
         else:
             st.info("Za mało danych do prognozy (minimum 3 dni).")
 
@@ -294,14 +294,14 @@ with tab_overview:
         st.plotly_chart(fig_g, use_container_width=True)
 
     # Tag coverage
-    st.markdown("<div class='section-hdr'>Pokrycie tagami centrum kosztów</div>",
+    st.markdown("<div class='section-hdr'>Pokrycie tagami centrum costów</div>",
                 unsafe_allow_html=True)
     tag_sql = """
         SELECT
             t.TAG_VALUE AS cost_center,
             COUNT(*) AS tagged_objects
         FROM SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES t
-        WHERE t.TAG_DATABASE = 'ORLEN_DEMO'
+        WHERE t.TAG_DATABASE = 'ORLEN_ENGLISH_DEMO'
           AND t.TAG_SCHEMA = 'RFP'
           AND t.TAG_NAME = 'COST_CENTER_TAG'
         GROUP BY 1
@@ -309,18 +309,16 @@ with tab_overview:
     """
     df_tags = run(tag_sql)
     if "ERROR" not in df_tags.columns and not df_tags.empty:
-        st.dataframe(df_tags, use_container_width=True, hide_index=True)
+        st.dateframe(df_tags, use_container_width=True, hide_index=True)
     else:
         st.markdown(
-            """
-            | Centrum kosztów | Otagowane tabele | Przypadki użycia |
+            """| Cost center | Tagged tables | Use Cases |
             |---|---|---|
             | DOWNSTREAM | UC1_MODS, UC2_WHOLESALE, UC3_REVENUE | UC1, UC2, UC3 |
             | FINANCE | UC3_REVENUE, UC4_FX, UC5_COSTS | UC3, UC4, UC5 |
             | UPSTREAM | UC6_UPSTREAM | UC6 |
             | ENERGY | UC7_WIND_SENSOR, UC7_WEATHER, UC7_MARKET | UC7 |
-            | CORPORATE | RFP_KNOWLEDGE_BASE, COLUMN_CLASSIFICATIONS | Platforma |
-            """
+            | CORPORATE | RFP_KNOWLEDGE_BASE, COLUMN_CLASSIFICATIONS | Platform |"""
         )
 
 # ── TAB 2: KREDYTY WAREHOUSE ─────────────────────────────────────────────────
@@ -343,10 +341,10 @@ with tab_warehouse:
     """
     df_wh = run(wh_detail_sql)
     if "ERROR" not in df_wh.columns:
-        st.dataframe(df_wh, use_container_width=True, hide_index=True)
+        st.dateframe(df_wh, use_container_width=True, hide_index=True)
 
         # Summary by warehouse
-        st.markdown("<div class='section-hdr'>Suma wg warehouse</div>", unsafe_allow_html=True)
+        st.markdown("<div class='section-hdr'>Total wg warehouse</div>", unsafe_allow_html=True)
         summary_sql = f"""
             SELECT
                 WAREHOUSE_NAME,
@@ -360,7 +358,7 @@ with tab_warehouse:
         """
         df_sum = run(summary_sql)
         if "ERROR" not in df_sum.columns:
-            st.dataframe(df_sum, use_container_width=True, hide_index=True)
+            st.dateframe(df_sum, use_container_width=True, hide_index=True)
     else:
         st.info(df_wh.iloc[0]["ERROR"])
 
@@ -390,26 +388,26 @@ with tab_tokens:
         col_a, col_b = st.columns(2)
         with col_a:
             by_model = df_tokens.groupby("MODEL_NAME")[["TOTAL_TOKENS", "TOTAL_CREDITS"]].sum().reset_index()
-            by_model.columns = ["Model", "Tokeny łącznie", "Kredyty"]
-            st.markdown("**Tokeny wg modelu**")
-            st.dataframe(by_model, use_container_width=True, hide_index=True)
+            by_model.columns = ["Model", "Tokens in total", "Credits"]
+            st.markdown("**Tokens wg modelu**")
+            st.dateframe(by_model, use_container_width=True, hide_index=True)
         with col_b:
             by_func = df_tokens.groupby("FUNCTION_NAME")[["TOTAL_TOKENS", "TOTAL_CREDITS"]].sum().reset_index()
-            by_func.columns = ["Funkcja", "Tokeny łącznie", "Kredyty"]
-            st.markdown("**Tokeny wg funkcji Cortex**")
-            st.dataframe(by_func, use_container_width=True, hide_index=True)
+            by_func.columns = ["Funkcja", "Tokens in total", "Credits"]
+            st.markdown("**Tokens wg funkcji Cortex**")
+            st.dateframe(by_func, use_container_width=True, hide_index=True)
 
-        st.markdown("<div class='section-hdr'>Dzienny trend tokenów (wg modelu)</div>", unsafe_allow_html=True)
+        st.markdown("<div class='section-hdr'>Daily token trend (by model)</div>", unsafe_allow_html=True)
         daily_tok = df_tokens.pivot_table(index="DAY", columns="MODEL_NAME",
                                           values="TOTAL_TOKENS", aggfunc="sum").fillna(0)
         st.line_chart(daily_tok, height=250)
-        st.dataframe(df_tokens, use_container_width=True, hide_index=True)
+        st.dateframe(df_tokens, use_container_width=True, hide_index=True)
     else:
-        st.info("Brak danych tokenów Cortex AI w CORTEX_AI_FUNCTIONS_USAGE_HISTORY "
-                "dla tego okresu (opóźnienie: do 2h).")
+        st.info("No data tokenów Cortex AI w CORTEX_AI_FUNCTIONS_USAGE_HISTORY "
+                "dla tego periodu (opóźnienie: do 2h).")
 
     # ── Section 2: Daily Cortex credits from METERING_DAILY_HISTORY
-    st.markdown("<div class='section-hdr'>Dzienne kredyty usług Cortex (metering)</div>", unsafe_allow_html=True)
+    st.markdown("<div class='section-hdr'>Dzienne credits usług Cortex (metering)</div>", unsafe_allow_html=True)
     meter_sql = f"""
         SELECT
             USAGE_DATE::DATE AS day,
@@ -428,18 +426,18 @@ with tab_tokens:
         col_m1, col_m2 = st.columns(2)
         with col_m1:
             by_svc = df_meter.groupby("SERVICE_TYPE")["CREDITS_USED"].sum().reset_index()
-            by_svc.columns = ["Usługa Cortex", "Kredyty zużyte"]
-            st.markdown("**Kredyty wg usługi Cortex**")
-            st.dataframe(by_svc, use_container_width=True, hide_index=True)
+            by_svc.columns = ["Cortex service", "Credits used up"]
+            st.markdown("**Credits by Cortex**")
+            st.dateframe(by_svc, use_container_width=True, hide_index=True)
         with col_m2:
-            st.markdown("**Dzienny trend kredytów Cortex**")
+            st.markdown("**Daily Cortex Credit Trend**")
             pivot_m = df_meter.pivot_table(index="DAY", columns="SERVICE_TYPE",
                                            values="CREDITS_USED", aggfunc="sum").fillna(0)
             st.bar_chart(pivot_m, height=250)
 
-        st.dataframe(df_meter, use_container_width=True, hide_index=True)
+        st.dateframe(df_meter, use_container_width=True, hide_index=True)
     else:
-        st.info("Brak danych metryki Cortex w METERING_DAILY_HISTORY dla tego okresu.")
+        st.info("No data metryki Cortex w METERING_DAILY_HISTORY dla tego periodu.")
 
 # ── TAB 4: WYDATKI UŻYTKOWNIKÓW ─────────────────────────────────────────────
 with tab_users:
@@ -463,17 +461,17 @@ with tab_users:
     """
     df_users = run(user_sql)
     if "ERROR" not in df_users.columns:
-        st.dataframe(df_users, use_container_width=True, hide_index=True)
+        st.dateframe(df_users, use_container_width=True, hide_index=True)
 
         # Bytes scanned bar chart
         if not df_users.empty and "GB_SCANNED" in df_users.columns:
-            st.markdown("<div class='section-hdr'>GB przeskanowane wg użytkownika</div>", unsafe_allow_html=True)
+            st.markdown("<div class='section-hdr'>GB przeskanowane wg usera</div>", unsafe_allow_html=True)
             st.bar_chart(df_users.set_index("USER_NAME")["GB_SCANNED"], height=240)
     else:
         st.info(df_users.iloc[0]["ERROR"])
 
     # Role breakdown
-    st.markdown("<div class='section-hdr'>Aktywność wg roli</div>", unsafe_allow_html=True)
+    st.markdown("<div class='section-hdr'>Activity by role</div>", unsafe_allow_html=True)
     role_sql = f"""
         SELECT
             ROLE_NAME,
@@ -489,14 +487,14 @@ with tab_users:
     """
     df_roles = run(role_sql)
     if "ERROR" not in df_roles.columns:
-        st.dataframe(df_roles, use_container_width=True, hide_index=True)
+        st.dateframe(df_roles, use_container_width=True, hide_index=True)
 
 # ── TAB 5: ALOKACJA KOSZTÓW ─────────────────────────────────────────────────
 with tab_chargeback:
-    st.markdown("<div class='section-hdr'>Alokacja / Notifyback wg centrum kosztów</div>",
+    st.markdown("<div class='section-hdr'>Allocation / Notifyback wg centrum costów</div>",
                 unsafe_allow_html=True)
     st.info(
-        "Model alokacji: kredyty warehouse przypisywane do centrów kosztów na podstawie "
+        "Model alokacji: credits warehouse przypisywane do centrów costów na podstawie "
         "COST_CENTER_TAG przypisanego do odpytywanych tabel. "
         "Pełna atrybucja przez złączenie TAG_REFERENCES + QUERY_HISTORY."
     )
@@ -511,53 +509,51 @@ with tab_chargeback:
             TAG_DATABASE,
             TAG_SCHEMA
         FROM SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES
-        WHERE TAG_DATABASE = 'ORLEN_DEMO'
+        WHERE TAG_DATABASE = 'ORLEN_ENGLISH_DEMO'
           AND TAG_SCHEMA = 'RFP'
         ORDER BY TAG_NAME, TAG_VALUE, OBJECT_NAME
     """
     df_tag_ref = run(tag_ref_sql)
     if "ERROR" not in df_tag_ref.columns and not df_tag_ref.empty:
         st.markdown("**Otagowane obiekty w ORLEN Hub**")
-        st.dataframe(df_tag_ref, use_container_width=True, hide_index=True)
+        st.dateframe(df_tag_ref, use_container_width=True, hide_index=True)
 
         # Group by cost center
         by_cc = df_tag_ref[df_tag_ref["TAG_NAME"] == "COST_CENTER_TAG"].groupby(
             "TAG_VALUE")["OBJECT_NAME"].count().reset_index()
-        by_cc.columns = ["Centrum kosztów", "Otagowane obiekty"]
+        by_cc.columns = ["Cost center", "Otagowane obiekty"]
         col_x, col_y = st.columns(2)
         with col_x:
-            st.markdown("**Obiekty wg centrum kosztów**")
-            st.dataframe(by_cc, use_container_width=True, hide_index=True)
+            st.markdown("**Facilities by cost center**")
+            st.dateframe(by_cc, use_container_width=True, hide_index=True)
         with col_y:
-            st.markdown("**Model alokacji kredytów**")
-            st.markdown("""
-            | Centrum kosztów | Budżet (kredyty/mies.) | Próg alertu |
+            st.markdown("**Credit Allocation Model**")
+            st.markdown("""| Cost center | Budget (credits/month) | Alert threshold |
             |---|---|---|
-            | DOWNSTREAM | 100 | 5/dzień |
-            | FINANCE | 80 | 4/dzień |
-            | UPSTREAM | 60 | 3/dzień |
-            | ENERGY | 120 | 6/dzień |
-            | CORPORATE | 50 | 2/dzień |
-            """)
+            | DOWNSTREAM | 100 | 5/day |
+            | FINANCE | 80 | 4/day |
+            | UPSTREAM | 60 | 3/day |
+            | ENERGY | 120 | 6/day |
+            | CORPORATE | 50 | 2/day |""")
     else:
         st.markdown("""
-        **Mapowanie centrum kosztów → tabele (z COST_CENTER_TAG)**
+        **Cost Center Mapping → Tables (with COST_CENTER_TAG)**
 
-        | Centrum kosztów | Tabele | Uzasadnienie |
+        | Cost center | Tables | Justification |
         |---|---|---|
-        | DOWNSTREAM | UC1_MODS, UC2_WHOLESALE, UC3_REVENUE | Operacje rafineryjne i sprzedażowe |
-        | FINANCE | UC3_REVENUE, UC4_FX, UC5_COSTS | Skarbowość i kontroling |
-        | UPSTREAM | UC6_UPSTREAM | Jednostka biznesowa E&P |
+        | DOWNSTREAM | UC1_MODS, UC2_WHOLESALE, UC3_REVENUE | Refining and sales operations |
+        | FINANCE | UC3_REVENUE, UC4_FX, UC5_COSTS | Treasury and controlling |
+        | UPSTREAM | UC6_UPSTREAM | Unit biznesowa E&P |
         | ENERGY | UC7_WIND_SENSOR, UC7_WEATHER, UC7_MARKET | Operacje energetyki odnawialnej |
         | CORPORATE | RFP_KNOWLEDGE_BASE, COLUMN_CLASSIFICATIONS | Platforma i infrastruktura AI |
 
-        > TAG_REFERENCES może mieć opóźnienie do 2 godzin w ACCOUNT_USAGE.
+        > TAG_REFERENCES may have a delay of up to 2 hours in ACCOUNT_USAGE.
         """)
 
     # Notifyback — real Snowflake ALERT status
     st.markdown("---")
     st.markdown("<div class='section-hdr'>Notifyback — Snowflake ALERT</div>", unsafe_allow_html=True)
-    info_tip("FINOPS_COST_SPIKE_ALERT uruchamia się codziennie o 08:00 Warsaw. Sprawdza czy jakikolwiek warehouse przekroczył 10 kredytów/dzień.")
+    info_tip("FINOPS_COST_SPIKE_ALERT uruchamia się codaynie o 08:00 Warsaw. Sprawdza czy jakikolwiek warehouse przekroczył 10 kredytów/day.")
     try:
         alert_df = session.sql("""
             SELECT NAME, CONDITION, SCHEDULE, STATE, ALERT_TYPE
@@ -568,10 +564,10 @@ with tab_chargeback:
             ORDER BY SCHEDULED_TIME DESC LIMIT 5
         """).to_pandas()
     except Exception:
-        alert_df = pd.DataFrame()
+        alert_df = pd.DateFrame()
 
     try:
-        alert_state_df = session.sql("SHOW ALERTS LIKE 'FINOPS_COST_SPIKE_ALERT' IN SCHEMA ORLEN_DEMO.RFP").to_pandas()
+        alert_state_df = session.sql("SHOW ALERTS LIKE 'FINOPS_COST_SPIKE_ALERT' IN SCHEMA ORLEN_ENGLISH_DEMO.RFP").to_pandas()
         if not alert_state_df.empty:
             a_state = str(alert_state_df.iloc[0].get("state", alert_state_df.iloc[0].get("STATE", "UNKNOWN")))
         else:
@@ -584,42 +580,42 @@ with tab_chargeback:
         f"**FINOPS_COST_SPIKE_ALERT** — stan: "
         f"<span style='color:{a_color};font-weight:bold'>{a_state}</span> · "
         f"Harmonogram: <code>CRON 0 8 * * * Europe/Warsaw</code> · "
-        f"Próg: 10 kredytów/dzień/warehouse",
+        f"Threshold: 10 credits/day/warehouse",
         unsafe_allow_html=True,
     )
     if not alert_df.empty:
         st.markdown("**Ostatnie uruchomienia (7 dni):**")
-        st.dataframe(alert_df, use_container_width=True, hide_index=True)
+        st.dateframe(alert_df, use_container_width=True, hide_index=True)
     else:
-        st.caption("Brak historii uruchomień alertu w ostatnich 7 dniach (nowy alert lub brak przekroczeń).")
+        st.caption("No history of alert activations in the last 7 days (new alert or no exceedances).")
 
     st.markdown("---")
-    st.markdown("<div class='section-hdr'>Eksport raportu alokacji</div>", unsafe_allow_html=True)
+    st.markdown("<div class='section-hdr'>Eksport reportu alokacji</div>", unsafe_allow_html=True)
     col_dl1, col_dl2 = st.columns(2)
     with col_dl1:
-        chargeback_data = {
-            "Centrum kosztów": ["DOWNSTREAM", "FINANCE", "UPSTREAM", "ENERGY", "CORPORATE"],
-            "Szac. kredyty": [12.4, 8.1, 4.2, 18.6, 3.1],
+        chargeback_date = {
+            "Cost center": ["DOWNSTREAM", "FINANCE", "UPSTREAM", "ENERGY", "CORPORATE"],
+            "Szac. credits": [12.4, 8.1, 4.2, 18.6, 3.1],
             "Szac. USD": [37.2, 24.3, 12.6, 55.8, 9.3],
             "Tabele": ["3 tabele", "3 tabele", "1 tabela", "3 tabele", "2 tabele"],
         }
-        df_cb = pd.DataFrame(chargeback_data)
+        df_cb = pd.DateFrame(chargeback_date)
         csv = df_cb.to_csv(index=False)
-        st.download_button("Pobierz CSV alokacji", csv,
-                           file_name="orlen_raport_alokacji.csv", mime="text/csv")
+        st.download_button("Download CSV alokacji", csv,
+                           file_name="orlen_report_alokacji.csv", mime="text/csv")
     with col_dl2:
         st.markdown(
             "<div style='background:#1a0a0a;border-left:4px solid #E30613;padding:10px 14px;"
             "border-radius:0 6px 6px 0;'>"
-            "<b style='color:#E30613;'>Notifyback</b> — Gdy dowolne centrum kosztów przekroczy "
-            "dzienny próg kredytów, wyzwalane jest powiadomienie. Skonfiguruj odbiorców przez "
-            "Snowflake Notifications lub integrację zewnętrznego webhooka.</div>",
+            "<b style='color:#E30613;'>Notifyback</b> — Gdy dowolne centrum costów przekroczy "
+            "daily próg kredytów, wyzwalane jest powiadomienie. Skonfiguruj odbiorców przez "
+            "Snowflake Notifications or external webhook integration.</div>",
             unsafe_allow_html=True,
         )
 
 # ── TAB 6: NAJDROŻSZE ZAPYTANIA ─────────────────────────────────────────────
 with tab_queries:
-    st.markdown("<div class='section-hdr'>Najdłuższe i najdroższe zapytania</div>",
+    st.markdown("<div class='section-hdr'>The longest and most expensive queries</div>",
                 unsafe_allow_html=True)
 
     top_q_sql = f"""
@@ -653,7 +649,7 @@ with tab_queries:
                     f'Rozważ większy warehouse lub optymalizację zapytań.</div>',
                     unsafe_allow_html=True,
                 )
-        st.dataframe(df_top, use_container_width=True, hide_index=True)
+        st.dateframe(df_top, use_container_width=True, hide_index=True)
     else:
         st.info(df_top.iloc[0]["ERROR"])
 
@@ -676,7 +672,7 @@ with tab_queries:
     """
     df_prune = run(prune_sql)
     if "ERROR" not in df_prune.columns and not df_prune.empty:
-        st.dataframe(df_prune, use_container_width=True, hide_index=True)
-        st.caption("Niższy avg_pct_scanned = lepsze przycinanie. Cel < 20% dla tabel z klastrowaniem.")
+        st.dateframe(df_prune, use_container_width=True, hide_index=True)
+        st.caption("Niższy avg_pct_scanned = lepsze przycinanie. Target < 20% dla tabel z klastrowaniem.")
     else:
-        st.info("Brak danych przycinania partycji dla tego okresu.")
+        st.info("No data przycinania partycji dla tego periodu.")

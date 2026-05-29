@@ -23,26 +23,26 @@ All data comes from Snowflake system views — no external connections required:
 - `SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY`
 - `SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY`
 - `SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES`
-- `ORLEN_DEMO.INFORMATION_SCHEMA.TABLES`
-- `ORLEN_DEMO.CSIRE.*` (energy market context)
+- `ORLEN_ENGLISH_DEMO.INFORMATION_SCHEMA.TABLES`
+- `ORLEN_ENGLISH_DEMO.CSIRE.*` (energy market context)
 - Cortex AI (`SNOWFLAKE.CORTEX.COMPLETE`) for CSIRT narrative generation
 
 ## Deployment
 
 ```
-Stage  : @ORLEN_DEMO.RFP.RFP_STAGE/uc11_nis2/
-Object : ORLEN_DEMO.RFP.UC11_NIS2
+Stage  : @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc11_nis2/
+Object : ORLEN_ENGLISH_DEMO.RFP.UC11_NIS2
 Warehouse: ORLEN_DEV
 ```
 
 ```sql
-PUT 'file:///path/to/streamlit_app.py' @ORLEN_DEMO.RFP.RFP_STAGE/uc11_nis2/
+PUT 'file:///path/to/streamlit_app.py' @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc11_nis2/
     OVERWRITE=TRUE AUTO_COMPRESS=FALSE;
-PUT 'file:///path/to/utils/orlen_theme.py' @ORLEN_DEMO.RFP.RFP_STAGE/uc11_nis2/utils/
+PUT 'file:///path/to/utils/orlen_theme.py' @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc11_nis2/utils/
     OVERWRITE=TRUE AUTO_COMPRESS=FALSE;
 
-CREATE OR REPLACE STREAMLIT ORLEN_DEMO.RFP.UC11_NIS2
-    ROOT_LOCATION  = '@ORLEN_DEMO.RFP.RFP_STAGE/uc11_nis2'
+CREATE OR REPLACE STREAMLIT ORLEN_ENGLISH_DEMO.RFP.UC11_NIS2
+    ROOT_LOCATION  = '@ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc11_nis2'
     MAIN_FILE      = '/streamlit_app.py'
     QUERY_WAREHOUSE = 'ORLEN_DEV';
 ```

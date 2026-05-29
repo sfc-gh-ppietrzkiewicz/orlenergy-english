@@ -123,7 +123,7 @@ def two_col_table(slide, headers, rows, x, y, w, h,
               col_widths[i] - Inches(0.08), row_h,
               size=10, bold=True, color=WHITE)
         cx += col_widths[i]
-    # data rows
+    # date rows
     for ri, row in enumerate(rows):
         ry = y + row_h * (ri + 1)
         if ry + row_h > y + h:
@@ -152,7 +152,7 @@ def slide_cover(prs):
 
     txbox(sl, "ORLEN GROUP", Inches(0.5), Inches(0.8), W, Inches(0.7),
           size=15, bold=True, color=GRAY)
-    txbox(sl, "Data Platform", Inches(0.5), Inches(1.5), W, Inches(1.0),
+    txbox(sl, "Date Platform", Inches(0.5), Inches(1.5), W, Inches(1.0),
           size=52, bold=True, color=WHITE)
     txbox(sl, "CFO Technical Documentation", Inches(0.5), Inches(2.55), W, Inches(0.7),
           size=26, bold=False, color=RED)
@@ -162,8 +162,8 @@ def slide_cover(prs):
 
     # meta
     meta = [
-        ("Platform", "Snowflake Data Cloud — Azure UAE North"),
-        ("Schema",   "ORLEN_DEMO.RFP"),
+        ("Platform", "Snowflake Date Cloud — Azure UAE North"),
+        ("Schema",   "ORLEN_ENGLISH_DEMO.RFP"),
         ("Author",   "Piotr Pietrzkiewicz — Snowflake SE"),
         ("Status",   "Proof of Concept — April 2026"),
     ]
@@ -188,9 +188,9 @@ def slide_toc(prs):
     hline(sl, Inches(1.6))
 
     sections = [
-        ("01", "Platform Architecture",      "End-to-end stack, data flows, deployment"),
-        ("02", "Data Governance",             "Tags, naming policy, cost centers, column lineage"),
-        ("03", "Use Case Data Models",        "UC1–UC7: tables, columns, business logic, KPIs"),
+        ("01", "Platform Architecture",      "End-to-end stack, date flows, deployment"),
+        ("02", "Date Governance",             "Tags, naming policy, cost centers, column lineage"),
+        ("03", "Use Case Date Models",        "UC1–UC7: tables, columns, business logic, KPIs"),
         ("04", "Semantic Layer Glossary",     "All synonyms, dimensions, metrics, facts per UC"),
         ("05", "KPI & Metrics Inventory",     "Every measure defined — formula, grain, owner"),
         ("06", "AI Agent — ORLEN Analyst",   "Architecture, tools, knowledge base, sample Q&A"),
@@ -233,16 +233,16 @@ def slide_architecture(prs):
 
     layers = [
         (RED,    "SOURCE SYSTEMS",
-         ["IEA MODS API (monthly oil data)",
-          "SAP PL / CZ / DE — ERP cost data",
+         ["IEA MODS API (monthly oil date)",
+          "SAP PL / CZ / DE — ERP cost date",
           "Oracle EBS — refinery ops",
-          "AVEVA PI — turbine sensor stream (15 min)",
+          "AVEVA PI — turbinee sensor stream (15 min)",
           "IMGW — meteorological station (hourly)",
           "PSE / TGE — electricity market prices"]),
         (ORANGE, "INGESTION & STORAGE",
          ["Snowflake External Stage (CSV / JSON)",
           "Snow CLI batch load scripts",
-          "ORLEN_DEMO.RFP schema — 9 raw tables",
+          "ORLEN_ENGLISH_DEMO.RFP schema — 9 raw tables",
           "UC_TAG + COST_CENTER_TAG governance tags",
           "84 bilingual PL+EN column comments",
           "AI_CLASSIFY — 84 column classifications"]),
@@ -288,7 +288,7 @@ def slide_architecture(prs):
 def slide_governance(prs):
     sl = blank_slide(prs)
     rect(sl, 0, 0, W, H, DARK)
-    section_title(sl, "02 — Data Governance")
+    section_title(sl, "02 — Date Governance")
     slide_title(sl, "Tagging, Naming Policy & Cost Centers")
     hline(sl, Inches(1.6))
 
@@ -307,7 +307,7 @@ def slide_governance(prs):
          "Format: [Polish meaning]. [English meaning]. [AI_CATEGORY]"),
         ("AI_CLASSIFY", "84 rows in COLUMN_CLASSIFICATIONS table",
          "9 categories: financial_metric, temporal_dimension, etc."),
-        ("Schema", "ORLEN_DEMO.RFP",
+        ("Schema", "ORLEN_ENGLISH_DEMO.RFP",
          "Single schema for all RFP objects"),
         ("Warehouse", "ORLEN_DEV (X-Small)",
          "All SiS apps + ingestion use same warehouse"),
@@ -381,7 +381,7 @@ def slide_governance(prs):
         ("geographical_dimension",    "7 cols"),
         ("technical_identifier",      "8 cols"),
         ("environmental_metric",      "6 cols"),
-        ("market_data",               "7 cols"),
+        ("market_date",               "7 cols"),
         ("classification_attribute",  "4 cols"),
         ("compliance_regulatory",     "2 cols"),
     ]
@@ -401,7 +401,7 @@ def slide_uc_overview(prs):
     """One slide showing all 8 use cases at a glance."""
     sl = blank_slide(prs)
     rect(sl, 0, 0, W, H, DARK)
-    section_title(sl, "03 — Use Case Data Models")
+    section_title(sl, "03 — Use Case Date Models")
     slide_title(sl, "Use Case Inventory — All 8 UCs",
                 "Source tables, grain, stakeholders, and semantic view status")
     hline(sl, Inches(1.6))
@@ -501,13 +501,13 @@ def slide_semantic_glossary(prs):
 
     cols = [
         [
-            ("REPORT_DATE", "data raportu, miesiac, okres, date"),
-            ("PRODUCT_CODE", "produkt, kod produktu, rodzaj paliwa"),
-            ("REGION", "region, kraj, obszar, rynek"),
-            ("DEMAND_MT", "popyt, zapotrzebowanie, wolumen popytu"),
+            ("REPORT_DATE", "report date, month, period, date"),
+            ("PRODUCT_CODE", "product, product code, rodzaj paliwa"),
+            ("REGION", "region, country, area, rynek"),
+            ("DEMAND_MT", "demand, zapotrzebowanie, volume demandu"),
             ("SUPPLY_MT", "podaz, produkcja, import, eksport"),
-            ("OECD_STOCKS", "zapasy, magazyny, stocki OECD"),
-            ("VOLUME_KG", "wolumen sprzedazy, ilosc, kg"),
+            ("OECD_STOCKS", "inventories, magasyny, stocki OECD"),
+            ("VOLUME_KG", "volume sprzedazy, ilosc, kg"),
             ("PLAN_VOLUME", "plan, budget sprzedazy, target"),
             ("EXECUTION_PCT", "realizacja, wykonanie, procent planu"),
             ("SEGMENT", "segment, linia biznesowa, IFRS 15"),
@@ -516,23 +516,23 @@ def slide_semantic_glossary(prs):
             ("REVENUE_PLN", "przychod, sprzedaz, revenue, obroty"),
             ("CONTRACT_ASSET", "naleznosc kontraktowa, asset IFRS"),
             ("POSITION_TYPE", "pozycja, naleznosci, zobowiazania, FX"),
-            ("FX_DIFF_PLN", "roznica kursowa, FX P&L, kurs walutowy"),
-            ("NBP_MID_RATE", "kurs NBP, kurs sredni, fixing"),
-            ("COST_CATEGORY", "kategoria kosztow, typ kosztu"),
-            ("OPEX_PLN", "koszty operacyjne, OPEX, wydatki"),
-            ("CAPEX_USD", "nakłady inwestycyjne, CAPEX"),
-            ("PRODUCTION_MMBOE", "wydobycie, produkcja E&P, baryłki"),
+            ("FX_DIFF_PLN", "roznica rateowa, FX P&L, rate walutowy"),
+            ("NBP_MID_RATE", "rate NBP, rate sredni, fixing"),
+            ("COST_CATEGORY", "kategoria costow, typ costu"),
+            ("OPEX_PLN", "costs operacyjne, OPEX, wydatki"),
+            ("CAPEX_USD", "investment outlays, CAPEX"),
+            ("PRODUCTION_MMBOE", "mining, E&P production, barrels"),
             ("RESERVES_MMBOE", "rezerwy, zasoby, zasoby ropy"),
         ],
         [
-            ("POWER_OUTPUT_KW", "moc turbiny, generacja, produkcja"),
+            ("POWER_OUTPUT_KW", "power turbiney, generacja, produkcja"),
             ("WIND_SPEED_MS", "predkosc wiatru, wiatr, m/s"),
-            ("TURBINE_ID", "turbina, T01-T18, numer turbiny"),
-            ("STATUS", "status turbiny, awaria, FAULT, OK"),
+            ("TURBINE_ID", "turbinee, T01-T18, numer turbiney"),
+            ("STATUS", "status turbiney, failure, FAULT, OK"),
             ("AVAILABILITY", "dostepnosc, dyspozycyjnosc farmy"),
-            ("TOTAL_FARM_POWER", "moc farmy, laczna generacja"),
-            ("PSE_PRICE", "cena energii PSE, cena hurtowa"),
-            ("TGE_PRICE", "cena TGE, cena spot, fixing energii"),
+            ("TOTAL_FARM_POWER", "power farmy, laczna generacja"),
+            ("PSE_PRICE", "price energii PSE, price hurtowa"),
+            ("TGE_PRICE", "price TGE, price spot, fixing energii"),
             ("FORECAST_KW", "prognoza, forecast Cortex ML, 72h"),
             ("TS_HOUR", "godzina, czas, timestamp godzinowy"),
         ],
@@ -596,7 +596,7 @@ def slide_agent(prs):
     section_title(sl, "06 — AI Agent")
     rect(sl, 0, 0, Inches(0.18), H, PURPLE)
     slide_title(sl, "ORLEN_ANALYST — Cortex Agent",
-                "Polish-language AI assistant with access to all 7 use-case datasets + knowledge base + web")
+                "Polish-language AI assistant with access to all 7 use-case datesets + knowledge base + web")
     hline(sl, Inches(1.6), color=PURPLE)
 
     # Architecture
@@ -613,7 +613,7 @@ def slide_agent(prs):
         ("Thread Mgmt","Thread ID + Parent Msg ID tracking"),
         ("Streaming",  "stream: false (SiS compatibility)"),
         ("Auth",       "ORLEN_DEV warehouse via SiS session"),
-        ("Deployment", "ORLEN_DEMO.RFP.ORLEN_ANALYST"),
+        ("Deployment", "ORLEN_ENGLISH_DEMO.RFP.ORLEN_ANALYST"),
     ]
 
     for i, (k, v) in enumerate(arch):
@@ -647,7 +647,7 @@ def slide_agent(prs):
                  "E&P production, reserves, financials"),
         (BLUE,   "cortex_analyst_text_to_sql",
                  "UC7_ANALYST → SV_UC7_WIND",
-                 "Wind farm sensor + market data"),
+                 "Wind farm sensor + market date"),
         (GREEN,  "cortex_search",
                  "ORLEN_KB_SEARCH",
                  "22-doc knowledge base (RAG)"),
@@ -672,12 +672,12 @@ def slide_agent(prs):
 
     kb_items = [
         "UC1–UC8 use-case documentation",
-        "IEA MODS methodology + data dictionary",
+        "IEA MODS methodology + date dictionary",
         "IFRS 15 / MSSF 15 compliance guide",
         "PSE/TGE market mechanics",
         "ORLEN Group corporate overview",
         "Snowflake Cortex AI capabilities",
-        "AVEVA PI data model",
+        "AVEVA PI date model",
         "IMGW weather API reference",
     ]
     for i, item in enumerate(kb_items):
@@ -691,13 +691,13 @@ def slide_agent(prs):
           Inches(4.2), Inches(0.32), size=11, bold=True, color=WHITE)
 
     sample_qs = [
-        '"Jaki jest prognozowany wolumen sprzedazy na Q3?"',
-        '"Pokaz mi 5 klientow z najwyzszymi roznicami kursowymi"',
-        '"Ile wynosi laczna moc farmy wiatrowej dzisiaj?"',
-        '"Porownaj koszty OPEX Q1 2024 vs Q1 2025 per spółka"',
+        '"Jaki jest prognozowany volume sprzedazy na Q3?"',
+        '"Pokaz mi 5 klientow z najwyzszymi roznicami rateowymi"',
+        '"Ile wynosi laczna power farmy wiatrowej dzisiaj?"',
+        '"Porownaj costs OPEX Q1 2024 vs Q1 2025 per company"',
         '"Jakie sa aktualne rezerwy Upstream w MMBOE?"',
         '"Ile wynosi execution rate dla paliw lotniczych?"',
-        '"Explain IFRS 15 contract assets in our data"',
+        '"Explain IFRS 15 contract assets in our date"',
     ]
     for i, q in enumerate(sample_qs):
         y = Inches(4.9) + i * Inches(0.31)
@@ -798,7 +798,7 @@ def slide_performance(prs):
         ("UC6_UPSTREAM",    "REPORT_DATE, ASSET_NAME, BUSINESS_LINE",
          "E&P asset reporting — always filtered by period + asset"),
         ("UC7_WIND_SENSOR", "TS, TURBINE_ID",
-         "High-freq 15-min data; time + turbine always filtered"),
+         "High-freq 15-min date; time + turbinee always filtered"),
         ("UC7_WEATHER",     "TS",
          "Hourly join key in all wind farm queries"),
         ("UC7_MARKET",      "TS",
@@ -821,7 +821,7 @@ def slide_performance(prs):
 
     so_items = [
         ("UC2_WHOLESALE",   "CUSTOMER_ID",
-         "Point lookups by individual customer in 7yr dataset"),
+         "Point lookups by individual customer in 7yr dateset"),
         ("UC2_WHOLESALE",   "INVOICE_NUMBER",
          "Exact invoice retrieval for dispute resolution"),
         ("UC3_REVENUE",     "CONTRACT_ID",
@@ -831,15 +831,15 @@ def slide_performance(prs):
         ("UC4_FX",          "CLIENT_ID",
          "Per-client FX exposure queries"),
         ("UC5_COSTS",       "PO_NUMBER",
-         "Purchase order lookup in multi-ERP dataset"),
+         "Purchase order lookup in multi-ERP dateset"),
         ("UC5_COSTS",       "COST_CENTER_CODE",
-         "Exact cost center filter in 4-ERP dataset"),
+         "Exact cost center filter in 4-ERP dateset"),
         ("UC6_UPSTREAM",    "WELL_ID",
          "Individual well production lookup"),
         ("UC6_UPSTREAM",    "ASSET_NAME",
-         "Asset-level filter in reserves dataset"),
+         "Asset-level filter in reserves dateset"),
         ("UC7_WIND_SENSOR", "TURBINE_ID",
-         "Per-turbine fault history retrieval"),
+         "Per-turbinee fault history retrieval"),
     ]
 
     headers_s = ["Table", "Column", "Rationale"]
@@ -854,9 +854,9 @@ def slide_performance(prs):
 def slide_lineage(prs):
     sl = blank_slide(prs)
     rect(sl, 0, 0, W, H, DARK)
-    section_title(sl, "03 — Data Lineage")
+    section_title(sl, "03 — Date Lineage")
     slide_title(sl, "End-to-End Lineage — Source to App",
-                "Every data object and its upstream origin")
+                "Every date object and its upstream origin")
     hline(sl, Inches(1.6))
 
     headers = ["Source System", "Raw Table", "Semantic View", "App", "AI Service"]
@@ -890,14 +890,14 @@ def slide_appendix(prs):
 
     headers = ["Object Type", "Name", "Schema", "Purpose"]
     rows = [
-        ("TABLE",          "UC1_MODS",              "RFP", "IEA MODS monthly oil data"),
+        ("TABLE",          "UC1_MODS",              "RFP", "IEA MODS monthly oil date"),
         ("TABLE",          "UC2_WHOLESALE",          "RFP", "Daily refinery wholesale sales"),
         ("TABLE",          "UC3_REVENUE",            "RFP", "IFRS 15 revenue by segment"),
         ("TABLE",          "UC4_FX",                 "RFP", "Daily FX differences + NBP rates"),
         ("TABLE",          "UC5_COSTS",              "RFP", "Multi-ERP OPEX/CAPEX"),
         ("TABLE",          "UC6_UPSTREAM",           "RFP", "E&P production, reserves, financials"),
-        ("TABLE",          "UC7_WIND_SENSOR",        "RFP", "Turbine 15-min sensor readings"),
-        ("TABLE",          "UC7_WEATHER",            "RFP", "Hourly meteorological data"),
+        ("TABLE",          "UC7_WIND_SENSOR",        "RFP", "Turbinee 15-min sensor readings"),
+        ("TABLE",          "UC7_WEATHER",            "RFP", "Hourly meteorological date"),
         ("TABLE",          "UC7_MARKET",             "RFP", "Hourly PSE/TGE energy prices"),
         ("TABLE",          "RFP_KNOWLEDGE_BASE",     "RFP", "22-doc AI knowledge base"),
         ("TABLE",          "COLUMN_CLASSIFICATIONS", "RFP", "AI_CLASSIFY results — 84 rows"),
@@ -940,7 +940,7 @@ def slide_closing(prs):
           size=18, color=RED)
 
     summary = [
-        ("9 tables",         "UC1–UC7 data + KB + classifications"),
+        ("9 tables",         "UC1–UC7 date + KB + classifications"),
         ("7 semantic views", "SV_UC1 through SV_UC7 — Cortex Analyst ready"),
         ("84 columns",       "Bilingual PL+EN comments + AI categories"),
         ("22 KB documents",  "Indexed by Cortex Search"),
@@ -957,7 +957,7 @@ def slide_closing(prs):
         txbox(sl, v, x + Inches(1.6), y, Inches(3.8), Inches(0.4),
               size=13, color=LGRAY)
 
-    txbox(sl, "ORLEN Data Platform RFP Demo  ·  Snowflake  ·  April 2026",
+    txbox(sl, "ORLEN Date Platform RFP Demo  ·  Snowflake  ·  April 2026",
           Inches(0.5), Inches(7.05), W - Inches(1), Inches(0.35),
           size=10, color=GRAY, align=PP_ALIGN.CENTER)
     return sl
@@ -970,21 +970,21 @@ def slide_closing(prs):
 UC_DETAILS = [
     dict(
         uc_id="UC1", title="MODS Report", color=RED,
-        subtitle="Monthly Oil Data Service — IEA Global Supply/Demand Trends",
+        subtitle="Monthly Oil Date Service — IEA Global Supply/Demand Trends",
         tables=["UC1_MODS", "Columns: 9", "Grain: Monthly", "Source: IEA MODS API"],
-        columns=["REPORT_DATE — Data raportu (monthly)",
-                 "PRODUCT_CODE — Kod produktu naftowego",
+        columns=["REPORT_DATE — Report date (monthly)",
+                 "PRODUCT_CODE — Product code naftowego",
                  "REGION — Region geograficzny",
-                 "DEMAND_MT — Popyt (million tonnes)",
+                 "DEMAND_MT — Demand (million tonnes)",
                  "SUPPLY_MT — Podaz (million tonnes)",
-                 "OECD_STOCKS — Zapasy OECD (days cover)"],
+                 "OECD_STOCKS — Inventories OECD (days cover)"],
         kpis=["SUM(demand_mt) — Total Demand",
               "SUM(supply_mt) — Total Supply",
               "supply_mt - demand_mt — Supply Gap",
               "OECD stock days trend",
               "YoY demand growth %",
               "Regional demand share %"],
-        logic=["Monthly grain — no intra-month data",
+        logic=["Monthly grain — no intra-month date",
                "OECD stocks in days of forward cover",
                "Supply gap = positive means surplus",
                "Products: crude, gasoline, diesel, jet",
@@ -992,23 +992,23 @@ UC_DETAILS = [
                "IEA preliminary vs final revisions"],
         sv_name="SV_UC1_MODS",
         synonyms=[
-            ("DEMAND_MT", "popyt, zapotrzebowanie, wolumen popytu"),
+            ("DEMAND_MT", "demand, zapotrzebowanie, volume demandu"),
             ("SUPPLY_MT", "podaz, produkcja, import, eksport"),
-            ("OECD_STOCKS", "zapasy, magazyny, stocki, dni pokrycia"),
-            ("PRODUCT_CODE", "produkt, rodzaj paliwa, kod"),
-            ("REPORT_DATE", "data, miesiac, okres, kwartal"),
-            ("REGION", "region, kraj, obszar geograficzny"),
+            ("OECD_STOCKS", "inventories, magasyny, stocki, dni pokrycia"),
+            ("PRODUCT_CODE", "product, rodzaj paliwa, kod"),
+            ("REPORT_DATE", "date, month, period, kwartal"),
+            ("REGION", "region, country, geographic area"),
         ]
     ),
     dict(
         uc_id="UC2", title="Wholesale Volume", color=RED,
         subtitle="Refinery Sales Execution vs Plan — Daily Grain — 2019-2025",
         tables=["UC2_WHOLESALE", "Columns: 11", "Grain: Daily", "Source: SAP PL + Oracle EBS"],
-        columns=["SALE_DATE — Data sprzedazy",
+        columns=["SALE_DATE — Date sprzedazy",
                  "CUSTOMER_ID — Identyfikator klienta",
-                 "PRODUCT_CODE — Kod produktu",
-                 "ACTUAL_VOLUME_KG — Wolumen rzeczywisty",
-                 "PLAN_VOLUME_KG — Wolumen planowy",
+                 "PRODUCT_CODE — Product code",
+                 "ACTUAL_VOLUME_KG — Volume rzeczywisty",
+                 "PLAN_VOLUME_KG — Volume planowy",
                  "INVOICE_NUMBER — Numer faktury"],
         kpis=["SUM(actual_volume_kg) — Actual Sales",
               "SUM(plan_volume_kg) — Plan Volume",
@@ -1024,20 +1024,20 @@ UC_DETAILS = [
                "CSV export for ops review"],
         sv_name="SV_UC2_WHOLESALE",
         synonyms=[
-            ("ACTUAL_VOLUME_KG", "sprzedaz rzeczywista, wykonanie, wolumen"),
+            ("ACTUAL_VOLUME_KG", "sprzedaz rzeczywista, wykonanie, volume"),
             ("PLAN_VOLUME_KG", "plan sprzedazy, budzet, target"),
             ("EXECUTION_PCT", "realizacja planu, wykonanie %, procent"),
             ("CUSTOMER_ID", "klient, odbiorca, kontrahent"),
-            ("SALE_DATE", "data sprzedazy, dzien, transakcja"),
-            ("DEVIATION", "odchylenie, delta, roznica vs plan"),
+            ("SALE_DATE", "date sprzedazy, day, transakcja"),
+            ("DEVIATION", "deviation, delta, roznica vs plan"),
         ]
     ),
     dict(
         uc_id="UC3", title="Revenue Segmentation", color=RED,
         subtitle="IFRS 15 / MSSF 15 Compliance — Contract Assets & Liabilities",
         tables=["UC3_REVENUE", "Columns: 10", "Grain: Monthly", "Source: SAP Finance"],
-        columns=["REPORT_DATE — Okres sprawozdawczy",
-                 "ENTITY_ID — Spółka ORLEN Group",
+        columns=["REPORT_DATE — Period sprawozdawczy",
+                 "ENTITY_ID - ORLEN Group company",
                  "SEGMENT — Segment biznesowy",
                  "REVENUE_PLN — Przychod ze sprzedazy",
                  "CONTRACT_ASSET_PLN — Naleznosc kontraktowa",
@@ -1059,8 +1059,8 @@ UC_DETAILS = [
             ("REVENUE_PLN", "przychod, sprzedaz, revenue, obroty"),
             ("SEGMENT", "segment, linia biznesowa, IFRS segment"),
             ("CONTRACT_ASSET_PLN", "naleznosc kontraktowa, asset IFRS"),
-            ("ENTITY_ID", "spółka, jednostka, ORLEN Group entity"),
-            ("REPORT_DATE", "okres, miesiac sprawozdawczy"),
+            ("ENTITY_ID", "company, unit, ORLEN Group entity"),
+            ("REPORT_DATE", "period, month sprawozdawczy"),
             ("CONTRACT_ID", "umowa, kontrakt, agreement"),
         ]
     ),
@@ -1068,12 +1068,12 @@ UC_DETAILS = [
         uc_id="UC4", title="FX Differences", color=RED,
         subtitle="Daily Treasury Risk — FX P&L per Client and Currency",
         tables=["UC4_FX", "Columns: 10", "Grain: Daily", "Source: Treasury / NBP API"],
-        columns=["TRADE_DATE — Data transakcji",
+        columns=["TRADE_DATE — Date transakcji",
                  "CURRENCY_PAIR — Para walutowa (USD/PLN etc.)",
                  "CLIENT_ID — Klient / kontrahent",
                  "POSITION_TYPE — Naleznosci / Zobowiazania",
-                 "FX_DIFF_PLN — Roznica kursowa PLN",
-                 "NBP_MID_RATE — Kurs sredni NBP"],
+                 "FX_DIFF_PLN — Roznica rateowa PLN",
+                 "NBP_MID_RATE — Rate sredni NBP"],
         kpis=["SUM(fx_diff_pln) — Net FX P&L",
               "AVG(nbp_mid_rate) — Average NBP Rate",
               "FX exposure by currency pair",
@@ -1088,24 +1088,24 @@ UC_DETAILS = [
                "Mark-to-market valuation"],
         sv_name="SV_UC4_FX",
         synonyms=[
-            ("FX_DIFF_PLN", "roznica kursowa, FX gain/loss, kurs"),
-            ("CURRENCY_PAIR", "para walutowa, waluta, currency"),
-            ("NBP_MID_RATE", "kurs NBP, kurs sredni, fixing NBP"),
+            ("FX_DIFF_PLN", "roznica rateowa, FX gain/loss, rate"),
+            ("CURRENCY_PAIR", "para walutowa, currency, currency"),
+            ("NBP_MID_RATE", "rate NBP, rate sredni, fixing NBP"),
             ("POSITION_TYPE", "pozycja, naleznosci, zobowiazania"),
             ("CLIENT_ID", "klient, kontrahent, eksporter"),
-            ("TRADE_DATE", "data transakcji, dzien, fixing date"),
+            ("TRADE_DATE", "date transakcji, day, fixing date"),
         ]
     ),
     dict(
         uc_id="UC5", title="Cost Report", color=RED,
         subtitle="Project Skylane — Multi-ERP OPEX/CAPEX Consolidation",
         tables=["UC5_COSTS", "Columns: 11", "Grain: Monthly", "Sources: SAP PL/CZ/DE + Oracle EBS"],
-        columns=["COST_DATE — Okres kosztowy",
-                 "ENTITY_ID — Spółka (4 ERP sources)",
-                 "COST_CATEGORY — Kategoria kosztu",
-                 "OPEX_PLN — Koszty operacyjne PLN",
-                 "CAPEX_USD — Nakłady inwestycyjne USD",
-                 "PO_NUMBER — Numer zamowienia zakupu"],
+        columns=["COST_DATE — Period costowy",
+                 "ENTITY_ID - Company (4 ERP sources)",
+                 "COST_CATEGORY — Kategoria costu",
+                 "OPEX_PLN — Costs operacyjne PLN",
+                 "CAPEX_USD - USD capital expenditure",
+                 "PO_NUMBER — Numer zamowienia purchaseu"],
         kpis=["SUM(opex_pln) — Total OPEX",
               "SUM(capex_usd) — Total CAPEX",
               "OPEX by category (legal, marketing, IT)",
@@ -1120,11 +1120,11 @@ UC_DETAILS = [
                "Monthly accounting close cycle"],
         sv_name="SV_UC5_COSTS",
         synonyms=[
-            ("OPEX_PLN", "koszty operacyjne, OPEX, wydatki, koszty"),
-            ("CAPEX_USD", "nakłady, CAPEX, inwestycje, capex"),
-            ("COST_CATEGORY", "kategoria, rodzaj kosztu, typ wydatku"),
-            ("ENTITY_ID", "spółka, jednostka, ERP source"),
-            ("COST_DATE", "okres, miesiac, data ksiegowania"),
+            ("OPEX_PLN", "costs operacyjne, OPEX, wydatki, costs"),
+            ("CAPEX_USD", "expenditures, CAPEX, investments, capex"),
+            ("COST_CATEGORY", "kategoria, rodzaj costu, typ wydatku"),
+            ("ENTITY_ID", "company, unit, ERP source"),
+            ("COST_DATE", "period, month, date ksiegowania"),
             ("PO_NUMBER", "zamowienie, PO, purchase order"),
         ]
     ),
@@ -1132,11 +1132,11 @@ UC_DETAILS = [
         uc_id="UC6", title="Upstream Operational", color=RED,
         subtitle="E&P Multi-Currency Financials — Production, Reserves, CAPEX/OPEX",
         tables=["UC6_UPSTREAM", "Columns: 13", "Grain: Monthly", "Source: E&P / SAP"],
-        columns=["REPORT_DATE — Okres raportowania",
+        columns=["REPORT_DATE — Period reportowania",
                  "ASSET_NAME — Nazwa aktywa E&P",
                  "PRODUCTION_MMBOE — Wydobycie (MMBOE)",
                  "RESERVES_MMBOE — Rezerwy udokumentowane",
-                 "CAPEX_USD — Nakłady inwestycyjne E&P",
+                 "CAPEX_USD - E&P capital expenditures",
                  "BUSINESS_LINE — Linia biznesowa E&P"],
         kpis=["SUM(production_mmboe) — Total Production",
               "SUM(reserves_mmboe) — Proven Reserves",
@@ -1152,25 +1152,25 @@ UC_DETAILS = [
                "OPEX/BOE = key E&P efficiency metric"],
         sv_name="SV_UC6_UPSTREAM",
         synonyms=[
-            ("PRODUCTION_MMBOE", "wydobycie, produkcja E&P, baryłki, BOE"),
+            ("PRODUCTION_MMBOE", "mining, E&P production, barrels, BOE"),
             ("RESERVES_MMBOE", "rezerwy, zasoby, rezerwy udokumentowane"),
-            ("CAPEX_USD", "nakłady E&P, inwestycje wydobywcze"),
-            ("ASSET_NAME", "aktyw, złoże, pole naftowe, projekt"),
-            ("BUSINESS_LINE", "linia biznesowa, kraj, segment E&P"),
-            ("OPEX_PER_BOE", "koszt wydobycia, OPEX/BOE, lifting cost"),
+            ("CAPEX_USD", "E&P expenditures, mining investments"),
+            ("ASSET_NAME", "asset, deposit, oil field, project"),
+            ("BUSINESS_LINE", "linia biznesowa, country, segment E&P"),
+            ("OPEX_PER_BOE", "cost wydobycia, OPEX/BOE, lifting cost"),
         ]
     ),
     dict(
         uc_id="UC7", title="Wind Farm Forecasting", color=BLUE,
-        subtitle="18-Turbine Kobylnica — Cortex ML + PSE/TGE Market Intelligence",
-        tables=["UC7_WIND_SENSOR (15-min, 18 turbines)",
+        subtitle="18-Turbinee Kobylnica — Cortex ML + PSE/TGE Market Intelligence",
+        tables=["UC7_WIND_SENSOR (15-min, 18 turbinees)",
                 "UC7_WEATHER (hourly, IMGW Kobylnica)",
                 "UC7_MARKET (hourly, PSE/TGE)"],
         columns=["TS — Timestamp (15-min / hourly)",
                  "TURBINE_ID — T01 through T18",
-                 "POWER_OUTPUT_KW — Moc turbiny (kW)",
+                 "POWER_OUTPUT_KW — Power turbiney (kW)",
                  "WIND_SPEED_MS — Predkosc wiatru (m/s)",
-                 "PSE_PRICE_PLN_MWH — Cena energii PSE",
+                 "PSE_PRICE_PLN_MWH — Price energii PSE",
                  "TS_HOUR — Godzinowy klucz joinowy"],
         kpis=["SUM(power_output_kw) — Farm Power",
               "(COUNT_IF status=OK)/COUNT*100 — Availability %",
@@ -1186,11 +1186,11 @@ UC_DETAILS = [
                "Availability = uptime / total time * 100"],
         sv_name="SV_UC7_WIND",
         synonyms=[
-            ("POWER_OUTPUT_KW", "moc turbiny, generacja, produkcja wiatrakow"),
+            ("POWER_OUTPUT_KW", "power turbiney, generacja, produkcja wiatrakow"),
             ("WIND_SPEED_MS", "predkosc wiatru, wiatr, m/s, anemometr"),
-            ("TURBINE_ID", "turbina, numer turbiny, T01-T18"),
-            ("STATUS", "status turbiny, awaria, FAULT, OK, WARNING"),
-            ("PSE_PRICE_PLN_MWH", "cena energii PSE, cena hurtowa, rynek"),
+            ("TURBINE_ID", "turbinee, numer turbiney, T01-T18"),
+            ("STATUS", "status turbiney, failure, FAULT, OK, WARNING"),
+            ("PSE_PRICE_PLN_MWH", "price energii PSE, price hurtowa, rynek"),
             ("AVAILABILITY", "dostepnosc, dyspozycyjnosc, uptime farmy"),
         ]
     ),

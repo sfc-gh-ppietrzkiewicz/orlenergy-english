@@ -1,9 +1,7 @@
-"""
-UC9 — Planowanie lokalizacji stacji ładowania EV (Szczecin powiat, siatka H3)
-Scoring wieloczynnikowy: Popyt (0-30) + Sieć energetyczna (0-25) +
-Konkurencja (0-20) + Zagospodarowanie (0-15) = 0-90 pkt.
-Interesariusz: Wiceprezes Downstream (infrastruktura ładowania).
-"""
+"""UC9 - Planning the location of EV charging stations (Szczecin district, H3 grid)
+Multi-factor scoring: Demand (0-30) + Power grid (0-25) +
+Competition (0-20) + Management (0-15) = 0-90 points.
+Stakeholder: Vice President Downstream (charging infrastructure)."""
 
 import streamlit as st
 import pandas as pd
@@ -26,7 +24,7 @@ session = get_active_session()
 
 # ── Queries ──────────────────────────────────────────────────────────────────
 
-@st.cache_data(ttl=600)
+@st.cache_date(ttl=600)
 def load_h3_scored():
     df = session.sql("""
         SELECT H3_INDEX, CENTER_LAT, CENTER_LON,
@@ -39,28 +37,28 @@ def load_h3_scored():
                LANDUSE_TYPES, EXCLUDED,
                IN_CONSERVATION_AREA, IN_WATER_AREA, IN_FOREST_AREA,
                SITE_NOTE
-        FROM ORLEN_DEMO.EV_SITE_FINDER.H3_SCORED
+        FROM ORLEN_ENGLISH_DEMO.EV_SITE_FINDER.H3_SCORED
     """).to_pandas()
     df.columns = [c.lower() for c in df.columns]
     return df
 
 
-@st.cache_data(ttl=600)
+@st.cache_date(ttl=600)
 def load_ev_stations():
     df = session.sql("""
         SELECT OSM_ID, LAT, LON, OPERATOR, BRAND, CAPACITY, MAX_POWER_KW,
                ADDR_CITY, ADDR_STREET
-        FROM ORLEN_DEMO.EV_SITE_FINDER.EXISTING_EV_STATIONS
+        FROM ORLEN_ENGLISH_DEMO.EV_SITE_FINDER.EXISTING_EV_STATIONS
     """).to_pandas()
     df.columns = [c.lower() for c in df.columns]
     return df
 
 
-@st.cache_data(ttl=600)
+@st.cache_date(ttl=600)
 def load_substations():
     df = session.sql("""
         SELECT OSM_ID, LAT, LON, NAME, VOLTAGE, OPERATOR, SUBSTATION_TYPE
-        FROM ORLEN_DEMO.EV_SITE_FINDER.SUBSTATIONS
+        FROM ORLEN_ENGLISH_DEMO.EV_SITE_FINDER.SUBSTATIONS
         WHERE TRY_CAST(SPLIT_PART(VOLTAGE, ';', 1) AS INT) >= 15000
     """).to_pandas()
     df.columns = [c.lower() for c in df.columns]
@@ -77,9 +75,9 @@ def save_hex_selection(h3_hex, center_lat, center_lon, total_score, score_tier, 
     note_val = f"'{site_note}'" if site_note and str(site_note) != 'None' else "NULL"
     try:
         # Delete old rows for this user, then insert fresh
-        session.sql("DELETE FROM ORLEN_DEMO.APP.SESSION_HEX WHERE USERNAME = CURRENT_USER()").collect()
+        session.sql("DELETE FROM ORLEN_ENGLISH_DEMO.APP.SESSION_HEX WHERE USERNAME = CURRENT_USER()").collect()
         session.sql(f"""
-            INSERT INTO ORLEN_DEMO.APP.SESSION_HEX
+            INSERT INTO ORLEN_ENGLISH_DEMO.APP.SESSION_HEX
                 (USERNAME, SESSION_ID, SELECTED_AT, H3_HEX,
                  CENTER_LAT, CENTER_LON, TOTAL_SCORE, SCORE_TIER, SITE_NOTE)
             SELECT CURRENT_USER(), CURRENT_SESSION()::VARCHAR,
@@ -101,7 +99,7 @@ def get_latest_hex_selection():
     try:
         rows = session.sql("""
             SELECT H3_HEX, CENTER_LAT, CENTER_LON, TOTAL_SCORE, SCORE_TIER, SITE_NOTE
-            FROM ORLEN_DEMO.APP.SESSION_HEX
+            FROM ORLEN_ENGLISH_DEMO.APP.SESSION_HEX
             WHERE USERNAME = CURRENT_USER()
             ORDER BY SELECTED_AT DESC
             LIMIT 1
@@ -134,7 +132,7 @@ def _tier_color(tier):
 
 def _radar_chart(row, title=""):
     """Create a radar chart for 4 scoring dimensions."""
-    cats = ["Popyt", "Sieć", "Konkurencja", "Zagosp."]
+    cats = ["Demand", "Network", "Konkurencja", "Zagosp."]
     maxes = [30, 25, 20, 15]
     vals = [row["demand_score"], row["grid_score"],
             row["competition_score"], row["zoning_score"]]
@@ -148,7 +146,7 @@ def _radar_chart(row, title=""):
         r=pcts, theta=cats_closed, fill="toself",
         line=dict(color=ORLEN_RED, width=2),
         fillcolor="rgba(227,6,19,0.2)",
-        name=title or "Wynik",
+        name=title or "Result",
     ))
     fig.update_layout(
         polar=dict(
@@ -165,7 +163,7 @@ def _radar_chart(row, title=""):
     return fig
 
 
-# ── Load data ────────────────────────────────────────────────────────────────
+# ── Load date ────────────────────────────────────────────────────────────────
 h3_df = load_h3_scored()
 ev_df = load_ev_stations()
 sub_df = load_substations()
@@ -178,17 +176,17 @@ top10 = top20.head(10)
 with st.sidebar:
     render_sidebar_logo()
     st.markdown("### Planowanie stacji EV")
-    st.caption("Szczecin powiat — Siatka H3 res-8")
+    st.caption("Szczecin district — Siatka H3 res-8")
     st.markdown("---")
 
     nav = st.radio(
         "Nawigacja",
-        ["Przegląd", "Mapa lokalizacji", "Explorer lokalizacji", "Porównanie"],
+        ["Przegląd", "Map lokalizacji", "Explorer lokalizacji", "Comparison"],
         label_visibility="collapsed",
     )
     st.markdown("---")
 
-    min_score = st.slider("Min. wynik", 0, 100, 0, step=5)
+    min_score = st.slider("Min. result", 0, 100, 0, step=5)
     tiers = st.multiselect(
         "Klasy lokalizacji",
         ["EXCELLENT", "GOOD", "MODERATE", "LOW"],
@@ -202,24 +200,22 @@ with st.sidebar:
 
     st.markdown("---")
     with st.expander("Model scoringowy"):
-        st.markdown("""
-**Popyt** (0-30 pkt)
-- Gęstość POI (sklepy, restauracje)
-- Dostępność parkingów publicznych
+        st.markdown("""**Demand** (0-30 points)
+- POI density (shops, restaurants)
+- Availability of public parking lots
 
-**Sieć energetyczna** (0-25 pkt)
-- Odległość do stacji GPZ 110 kV+
-- Odległość do dowolnej podstacji
+**Power network** (0-25 points)
+- Distance to the GPZ 110 kV+ station
+- Distance to any substation
 
-**Konkurencja** (0-20 pkt)
-- Odległość do istniejących stacji EV
-- Opt. strefa: 1-5 km (niedoobsłużony teren)
+**Competition** (0-20 points)
+- Distance to existing EV stations
+- Opt. zone: 1-5 km (underserved area)
 
-**Zagospodarowanie** (0-15 pkt)
-- Typ terenu: handel > przemysłowy > mieszkaniowy
+**Development** (0-15 points)
+- Area type: commercial > industrial > residential
 
-**Wykluczenia**: tereny chronione, wody, lasy
-        """)
+**Exclusions**: protected areas, waters, forests""")
 
     st.markdown("---")
     st.markdown(
@@ -232,33 +228,33 @@ with st.sidebar:
     )
 
     sidebar_manual([
-        {"heading": "Cel dashboardu",
-         "body": "<p>Analiza lokalizacji stacji ładowania EV w powiecie szczecińskim. "
-                 "Odpowiada: <b>gdzie zlokalizować nowe stacje EV?</b></p>"},
+        {"heading": "Target dashboardu",
+         "body": "<p>Analysis of the location of EV charging stations in the Szczecin district."
+                 "Answers: <b>where to locate new EV stations?</b></p>"},
         {"heading": "Metryki (KPI)",
          "body": "<ul>"
-                 "<li><b>Scoring lokalizacji</b> — wieloczynnikowa ocena 0–100</li>"
-                 "<li><b>Popyt EV</b> — szacowany ruch pojazdów elektrycznych</li>"
+                 "<li><b>Scoring lokalizacji</b> — wieloczynnikowa oprice 0–100</li>"
+                 "<li><b>Demand EV</b> — szacowany ruch pojazdów elektrycznych</li>"
                  "<li><b>Konkurencja</b> — odległość do istniejących ładowarek</li>"
-                 "<li><b>Infrastruktura sieciowa</b> — dostępność przyłączy energetycznych</li>"
+                 "<li><b>Infrastruktura sieciowa</b> — accessność przyłączy energetycznych</li>"
                  "</ul>"},
-        {"heading": "Jak czytać wykresy",
+        {"heading": "How to read charts",
          "body": "<ul>"
-                 "<li><b>Mapa H3</b> — siatka heksagonalna z kolorami scoringu</li>"
-                 "<li><b>Top lokalizacje</b> — ranking kandydatów wg wyniku</li>"
+                 "<li><b>Map H3</b> — siatka heksagonalna z kolorami scoringu</li>"
+                 "<li><b>Top lokalizacje</b> — ranking kandydatów wg resultu</li>"
                  "<li><b>Rozkład czynników</b> — waga każdego kryterium w scoringu</li>"
                  "</ul>"},
         {"heading": "Filtry",
-         "body": "<p>Użyj suwaków do dostosowania <b>wag scoringu</b> (popyt, sieć, konkurencja, zagospodarowanie).</p>"},
+         "body": "<p>Use the sliders to adjust <b>scoring weights</b> (demand, network, competition, development).</p>"},
         {"heading": "Decyzje biznesowe",
          "body": "<ul>"
                  "<li>Wybór lokalizacji nowych stacji EV ORLEN</li>"
                  "<li>Optymalizacja sieci ładowania pod kątem ROI</li>"
-                 "<li>Analiza white-spot (obszary bez pokrycia)</li>"
+                 "<li>Analiza white-spot (areay bez pokrycia)</li>"
                  "</ul>"},
     ])
 
-# ── Filter data ──────────────────────────────────────────────────────────────
+# ── Filter date ──────────────────────────────────────────────────────────────
 filtered = active[
     (active["total_score"] >= min_score) & (active["score_tier"].isin(tiers))
 ].copy()
@@ -266,14 +262,14 @@ filtered = active[
 # ── Header ───────────────────────────────────────────────────────────────────
 page_header(
     "UC9 — Planowanie lokalizacji stacji ładowania EV",
-    "Szczecin powiat · Siatka H3 · Scoring wieloczynnikowy",
+    "Szczecin district · Siatka H3 · Scoring wieloczynnikowy",
 )
 
 st.markdown(
     "<div style='background:#1a1a1a;border:1px solid #333;border-left:4px solid #E30613;"
     "border-radius:0 8px 8px 0;padding:8px 18px;display:inline-block;margin-bottom:16px;'>"
-    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Główny interesariusz</span><br>"
-    "<span style='color:#888;font-size:12px;'>Wiceprezes Downstream | Infrastruktura ładowania</span>"
+    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Key stakeholder</span><br>"
+    "<span style='color:#888;font-size:12px;'>VP Downstream | Charging infrastructure</span>"
     "</div>",
     unsafe_allow_html=True,
 )
@@ -290,10 +286,10 @@ if nav == "Przegląd":
 
     metric_row([
         {"label": "Analizowane heksy",  "value": str(len(active)),
-         "delta": f"z {len(h3_df)} ogółem", "positive": True},
+         "delta": f"with {len(h3_df)} total", "positive": True},
         {"label": "Wykluczone",         "value": str(n_excluded),
          "delta": "tereny chronione/wody/lasy", "positive": n_excluded == 0},
-        {"label": "Śr. wynik",          "value": f"{avg_score:.1f}",
+        {"label": "Wed. result",          "value": f"{avg_score:.1f}",
          "delta": f"max {max_score:.1f}", "positive": avg_score > 35},
         {"label": "EXCELLENT (≥70)",     "value": str(n_excellent),
          "delta": f"+ {n_good} GOOD", "positive": True},
@@ -319,7 +315,7 @@ if nav == "Przegląd":
         ))
         fig_tier.update_layout(
             template="plotly_dark", paper_bgcolor="#0e1117", plot_bgcolor="#111",
-            xaxis_title="", yaxis_title="Liczba heksów",
+            xaxis_title="", yaxis_title="Count heksów",
             height=320, margin=dict(t=20, b=20),
         )
         st.plotly_chart(fig_tier, use_container_width=True)
@@ -332,20 +328,18 @@ if nav == "Przegląd":
         n_forest = int(h3_df["in_forest_area"].sum()) if "in_forest_area" in h3_df.columns else 0
         n_landuse = int((active["landuse_types"] != "unknown").sum())
 
-        st.markdown(f"""
-| Ograniczenie | Status | Uwagi |
+        st.markdown(f"""| Limitation | Status | Notes |
 |---|---|---|
-| **Sieć (ENEA)** | Dane załadowane | {len(sub_df)} stacji GPZ zmapowanych |
-| **Zagospodarowanie (MPZP)** | Proxy OSM | {n_landuse} heksów z landuse |
-| **Certyfikat UDT** | Informacyjny | Wymagany po budowie |
-| **Istniejące EV** | {len(ev_df)} stacji | Analiza konkurencji wykonana |
-| **Tereny chronione** | {n_conserv} heksów wykluczonych | |
-| **Wody** | {n_water} heksów wykluczonych | |
-| **Lasy** | {n_forest} heksów wykluczonych | |
-        """)
+| **Network (ENEA)** | Date loaded | {len(sub_df)} GPZ stations mapped |
+| **Development (MPZP)** | OSM Proxy | {n_landuse} hexes from landuse |
+| **UDT certificate** | Informational | Required after construction |
+| **Existing EV** | {len(ev_df)} stations | Competition analysis done |
+| **Protected areas** | {n_conserv} excluded hexes | |
+| **Water** | {n_water} excluded hexes | |
+| **Forests** | {n_forest} excluded hexes | |""")
 
     # Score distribution histogram
-    section("Rozkład wyników (histogram)")
+    section("Rozkład resultów (histogram)")
     info_tip("Linie pionowe oznaczają progi klas — zielona: EXCELLENT ≥70, niebieska: GOOD ≥50.")
     fig_hist = go.Figure(go.Histogram(
         x=active["total_score"], nbinsx=30,
@@ -357,38 +351,38 @@ if nav == "Przegląd":
                        annotation_text="GOOD ≥50")
     fig_hist.update_layout(
         template="plotly_dark", paper_bgcolor="#0e1117", plot_bgcolor="#111",
-        xaxis_title="Wynik łączny", yaxis_title="Liczba heksów",
+        xaxis_title="Result łączny", yaxis_title="Count heksów",
         height=280, margin=dict(t=20, b=20),
     )
     st.plotly_chart(fig_hist, use_container_width=True)
 
     # Top 10 quick table
     section("Top 10 rekomendowanych lokalizacji")
-    info_tip("Ranking heksów wg wyniku łącznego — kliknij wiersz, aby zobaczyć szczegóły w Explorerze.")
+    info_tip("Ranking heksów wg resultu łącznego — kliknij wiersz, aby zobaczyć szczegóły w Explorerze.")
     t10_display = top10[["h3_index", "center_lat", "center_lon",
                          "total_score", "score_tier",
                          "demand_score", "grid_score",
                          "competition_score", "zoning_score"]].copy()
     t10_display["h3_hex"] = t10_display["h3_index"].apply(lambda x: format(int(x), "x"))
     t10_display = t10_display.rename(columns={
-        "h3_hex": "H3 Hex", "total_score": "Wynik", "score_tier": "Klasa",
-        "demand_score": "Popyt", "grid_score": "Sieć",
+        "h3_hex": "H3 Hex", "total_score": "Result", "score_tier": "Klasa",
+        "demand_score": "Demand", "grid_score": "Network",
         "competition_score": "Konkurencja", "zoning_score": "Zagosp.",
         "center_lat": "Lat", "center_lon": "Lon",
     }).drop(columns=["h3_index"]).reset_index(drop=True)
     t10_display.index = t10_display.index + 1
     t10_display.index.name = "#"
-    st.dataframe(t10_display, use_container_width=True)
+    st.dateframe(t10_display, use_container_width=True)
 
 
 # ═════════════════════════════════════════════════════════════════════════════
 # MAPA LOKALIZACJI
 # ═════════════════════════════════════════════════════════════════════════════
-elif nav == "Mapa lokalizacji":
-    section("Mapa scoringowa H3 — Szczecin powiat")
-    info_tip("Kolor heksa odpowiada wynikowi: zielony = wysoki, czerwony = niski. Kliknij heks, aby wybrać.")
+elif nav == "Map lokalizacji":
+    section("Map scoringowa H3 — Szczecin district")
+    info_tip("Kolor heksa odpowiada resultowi: zielony = wysoki, czerwony = niski. Kliknij heks, aby wybrać.")
     st.caption(
-        f"Wyświetlono {len(filtered)} heksów (min. wynik ≥{min_score}, "
+        f"Wyświetlono {len(filtered)} heksów (min. result ≥{min_score}, "
         f"klasy: {', '.join(tiers)})"
     )
 
@@ -401,8 +395,8 @@ elif nav == "Mapa lokalizacji":
         filtered["_tooltip"] = filtered.apply(
             lambda r: (
                 f'<div style="font-family:Arial;padding:6px">'
-                f'<b style="font-size:14px">Wynik: {r["total_score"]:.0f}/90</b> ({r["score_tier"]})<br>'
-                f'Popyt: {r["demand_score"]:.0f} | Sieć: {r["grid_score"]:.0f}<br>'
+                f'<b style="font-size:14px">Result: {r["total_score"]:.0f}/90</b> ({r["score_tier"]})<br>'
+                f'Demand: {r["demand_score"]:.0f} | Network: {r["grid_score"]:.0f}<br>'
                 f'Konkurencja: {r["competition_score"]:.0f} | Zagosp.: {r["zoning_score"]:.0f}<br>'
                 f'POI: {r["poi_count"]:.0f} | Parking: {r["parking_count"]:.0f}<br>'
                 f'Odl. GPZ: {r["dist_to_major_substation_m"]:.0f}m<br>'
@@ -411,12 +405,12 @@ elif nav == "Mapa lokalizacji":
             ),
             axis=1,
         )
-        hex_data = filtered[["h3_hex", "center_lat", "center_lon",
+        hex_date = filtered[["h3_hex", "center_lat", "center_lon",
                              "total_score", "score_tier", "color",
                              "_tooltip"]].to_dict("records")
         layers.append(pdk.Layer(
             "H3HexagonLayer",
-            data=hex_data,
+            date=hex_date,
             get_hexagon="h3_hex",
             get_fill_color="color",
             get_line_color=[255, 255, 255, 40],
@@ -427,11 +421,11 @@ elif nav == "Mapa lokalizacji":
         ))
         # Clickable center-point layer for hex selection
         # (H3HexagonLayer on_select may not return objects in all SiS versions)
-        click_data = filtered[["h3_hex", "center_lat", "center_lon",
+        click_date = filtered[["h3_hex", "center_lat", "center_lon",
                                "total_score", "score_tier"]].to_dict("records")
         layers.append(pdk.Layer(
             "ScatterplotLayer",
-            data=click_data,
+            date=click_date,
             get_position=["center_lon", "center_lat"],
             get_radius=250,
             get_fill_color=[0, 0, 0, 1],
@@ -444,17 +438,17 @@ elif nav == "Mapa lokalizacji":
         ev_display["_tooltip"] = ev_display.apply(
             lambda r: (
                 f'<div style="font-family:Arial;padding:6px">'
-                f'<b style="color:#00c8ff;font-size:14px">Stacja EV</b><br>'
+                f'<b style="color:#00c8ff;font-size:14px">Station EV</b><br>'
                 f'Operator: {r["operator"] or "—"}<br>'
                 f'Złącza: {r["capacity"] or "?"}<br>'
-                f'Moc maks: {r["max_power_kw"] or "?"} kW<br>'
+                f'Power maks: {r["max_power_kw"] or "?"} kW<br>'
                 f'{r["addr_street"] or ""}, {r["addr_city"] or ""}</div>'
             ),
             axis=1,
         )
         layers.append(pdk.Layer(
             "ScatterplotLayer",
-            data=ev_display,
+            date=ev_display,
             get_position=["lon", "lat"],
             get_radius=120,
             get_fill_color=[0, 200, 255, 200],
@@ -470,13 +464,13 @@ elif nav == "Mapa lokalizacji":
                 f'<b style="color:#ff8c00;font-size:14px">{r["name"] or "GPZ"}</b><br>'
                 f'Napięcie: {r["voltage"]}<br>'
                 f'Operator: {r["operator"] or "—"}<br>'
-                f'Typ: {r["substation_type"] or "—"}</div>'
+                f'Type: {r["substation_type"] or "—"}</div>'
             ),
             axis=1,
         )
         layers.append(pdk.Layer(
             "ScatterplotLayer",
-            data=sub_display,
+            date=sub_display,
             get_position=["lon", "lat"],
             get_radius=200,
             get_fill_color=[255, 140, 0, 220],
@@ -488,18 +482,18 @@ elif nav == "Mapa lokalizacji":
         top_markers = top10.copy()
         top_markers["_tooltip"] = [
             f'<div style="font-family:Arial;padding:6px">'
-            f'<b style="font-size:14px">#{i+1} Wynik: {r["total_score"]:.0f}</b></div>'
+            f'<b style="font-size:14px">#{i+1} Result: {r["total_score"]:.0f}</b></div>'
             for i, (_, r) in enumerate(top_markers.iterrows())
         ]
         layers.append(pdk.Layer(
             "ScatterplotLayer",
-            data=top_markers,
+            date=top_markers,
             get_position=["center_lon", "center_lat"],
             get_radius=300,
             get_fill_color=[255, 255, 255, 180],
             get_line_color=[0, 255, 0, 255],
             line_width_min_pixels=3,
-            stroked=True,
+            styeared=True,
             filled=False,
             pickable=True,
         ))
@@ -523,7 +517,7 @@ elif nav == "Mapa lokalizacji":
             deck, on_select="rerun", selection_mode="single-object",
             key="ev_map", use_container_width=True,
         )
-    except TypeError:
+    except TypeeError:
         st.pydeck_chart(deck, use_container_width=True)
         event = None
 
@@ -549,7 +543,7 @@ elif nav == "Mapa lokalizacji":
         sel_lon = float(map_selected.get("center_lon", 14.55))
         sel_score = float(map_selected.get("total_score", 0))
         sel_tier = map_selected.get("score_tier", "")
-        # Look up site_note from the dataframe
+        # Look up site_note from the dateframe
         note_match = h3_df[h3_df["h3_index"] == int(h3_hex, 16)]
         sel_note = note_match.iloc[0]["site_note"] if len(note_match) > 0 and pd.notna(note_match.iloc[0]["site_note"]) else None
         st.session_state["selected_hex"] = {
@@ -584,29 +578,29 @@ elif nav == "Mapa lokalizacji":
         info_tip("Panel podsumowuje wybrany heks — kliknij na mapie lub w tabeli, aby zmienić wybór.")
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("H3 Index", sel_hex["h3_hex"])
-        c2.metric("Wynik", f"{sel_hex['total_score']:.0f}/90")
+        c2.metric("Result", f"{sel_hex['total_score']:.0f}/90")
         c3.metric("Klasa", sel_hex["score_tier"])
         c4.metric("Pozycja", f"{sel_hex['center_lat']:.4f}N, {sel_hex['center_lon']:.4f}E")
 
-        # Look up full details from dataframe
+        # Look up full details from dateframe
         match = h3_df[h3_df["h3_index"].apply(lambda x: format(int(x), "x")) == sel_hex["h3_hex"]]
         if not match.empty:
             r = match.iloc[0]
             note = r.get("site_note")
             if pd.notna(note) and note:
-                st.warning(f"Uwaga: {note}")
+                st.warning(f"Note: {note}")
             st.markdown(
-                f"Popyt: **{r['demand_score']:.0f}**/30 | "
-                f"Sieć: **{r['grid_score']:.0f}**/25 | "
+                f"Demand: **{r['demand_score']:.0f}**/30 | "
+                f"Network: **{r['grid_score']:.0f}**/25 | "
                 f"Konkurencja: **{r['competition_score']:.0f}**/20 | "
                 f"Zagosp.: **{r['zoning_score']:.0f}**/15"
             )
 
         _lat, _lon = sel_hex['center_lat'], sel_hex['center_lon']
-        gmap_url = f"https://www.google.com/maps/@{_lat},{_lon},500m/data=!3m1!1e3"
-        geoportal_url = f"https://www.geoportal.gov.pl/mapa#tab-map:{_lon}/{_lat}/18/orto/osm"
+        gmap_url = f"https://www.google.com/maps/@{_lat},{_lon},500m/date=!3m1!1e3"
+        geoportal_url = f"https://www.geoportal.gov.pl/map#tab-map:{_lon}/{_lat}/18/orto/osm"
         st.markdown(f"[Ortofoto — Google Maps]({gmap_url}) | [Ortofoto — Geoportal]({geoportal_url})")
-        st.info("Przejdź do **Explorer lokalizacji** aby zobaczyć pełne dane.")
+        st.info("Przejdź do **Explorer lokalizacji** aby zobaczyć pełne data.")
 
     # Legend
     st.markdown(
@@ -615,7 +609,7 @@ elif nav == "Mapa lokalizacji":
         "<span>GOOD (≥50)</span>"
         "<span>🟠 MODERATE (≥30)</span>"
         "<span>LOW (<30)</span>"
-        "<span style='color:#00c8ff;'>● Stacja EV</span>"
+        "<span style='color:#00c8ff;'>● Station EV</span>"
         "<span style='color:#ff8c00;'>● GPZ 110kV+</span>"
         "<span style='color:#00ff00;'>○ Top 10</span>"
         "</div>",
@@ -629,7 +623,7 @@ elif nav == "Mapa lokalizacji":
 elif nav == "Explorer lokalizacji":
     section("Top 10 rekomendowanych lokalizacji — szczegóły")
     info_tip("Kliknij wiersz tabeli, aby wybrać lokalizację do analizy szczegółowej poniżej.")
-    st.caption("Kliknij wiersz w tabeli lub wybierz heks na mapie (zakładka Mapa lokalizacji)")
+    st.caption("Kliknij wiersz w tabeli lub wybierz heks na mapie (zakładka Map lokalizacji)")
 
     top10_table = top10[[
         "h3_index", "center_lat", "center_lon",
@@ -642,8 +636,8 @@ elif nav == "Explorer lokalizacji":
     top10_table["h3_hex"] = top10_table["h3_index"].apply(lambda x: format(int(x), "x"))
 
     display_cols = {
-        "h3_hex": "H3 Hex", "total_score": "Wynik", "score_tier": "Klasa",
-        "demand_score": "Popyt", "grid_score": "Sieć",
+        "h3_hex": "H3 Hex", "total_score": "Result", "score_tier": "Klasa",
+        "demand_score": "Demand", "grid_score": "Network",
         "competition_score": "Konkurencja", "zoning_score": "Zagosp.",
         "poi_count": "POI", "parking_count": "Parkingi",
         "dist_to_major_substation_m": "Odl. GPZ (m)",
@@ -656,13 +650,13 @@ elif nav == "Explorer lokalizacji":
 
     # Interactive table with row selection
     try:
-        selection = st.dataframe(
+        selection = st.dateframe(
             display_df, use_container_width=True,
             on_select="rerun", selection_mode="single-row",
             key="explorer_top10_sel",
         )
-    except TypeError:
-        st.dataframe(display_df, use_container_width=True)
+    except TypeeError:
+        st.dateframe(display_df, use_container_width=True)
         selection = None
 
     # Handle table row click → update selected hex
@@ -672,21 +666,21 @@ elif nav == "Explorer lokalizacji":
             sel_state = selection.selection
             if hasattr(sel_state, "rows") and sel_state.rows:
                 table_sel_idx = sel_state.rows[0]
-                row_data = top10_table.iloc[table_sel_idx]
-                row_note = row_data.get("site_note") if pd.notna(row_data.get("site_note")) else None
+                row_date = top10_table.iloc[table_sel_idx]
+                row_note = row_date.get("site_note") if pd.notna(row_date.get("site_note")) else None
                 st.session_state["selected_hex"] = {
-                    "h3_hex": row_data["h3_hex"],
-                    "center_lat": float(row_data["center_lat"]),
-                    "center_lon": float(row_data["center_lon"]),
-                    "total_score": float(row_data["total_score"]),
-                    "score_tier": row_data["score_tier"],
+                    "h3_hex": row_date["h3_hex"],
+                    "center_lat": float(row_date["center_lat"]),
+                    "center_lon": float(row_date["center_lon"]),
+                    "total_score": float(row_date["total_score"]),
+                    "score_tier": row_date["score_tier"],
                     "site_note": row_note,
                 }
                 # Persist to SESSION_HEX for cross-tab access
                 save_hex_selection(
-                    row_data["h3_hex"], float(row_data["center_lat"]),
-                    float(row_data["center_lon"]), float(row_data["total_score"]),
-                    row_data["score_tier"], row_note,
+                    row_date["h3_hex"], float(row_date["center_lat"]),
+                    float(row_date["center_lon"]), float(row_date["total_score"]),
+                    row_date["score_tier"], row_note,
                 )
     except Exception:
         pass
@@ -708,7 +702,7 @@ elif nav == "Explorer lokalizacji":
     # Determine which hex to show: table click > DB-backed > selectbox
     sel_hex = st.session_state.get("selected_hex")
 
-    # If hex from map is in the filtered set, find its full data
+    # If hex from map is in the filtered set, find its full date
     sel_row = None
     if sel_hex:
         match = filtered[filtered["h3_index"].apply(lambda x: format(int(x), "x")) == sel_hex["h3_hex"]]
@@ -717,9 +711,9 @@ elif nav == "Explorer lokalizacji":
 
     # Fallback: selectbox from top10
     section("Analiza szczegółowa lokalizacji")
-    info_tip("Radar pokazuje znormalizowane wyniki 4 czynników — im większe pole, tym lepsza lokalizacja.")
+    info_tip("Radar pokazuje znormalizowane resulti 4 czynników — im większe pole, tym lepsza lokalizacja.")
     options = [
-        f"#{i+1} — {row['h3_hex']} (wynik: {row['total_score']:.0f}, {row['score_tier']})"
+        f"#{i+1} — {row['h3_hex']} (result: {row['total_score']:.0f}, {row['score_tier']})"
         for i, (_, row) in enumerate(top10_table.iterrows())
     ]
 
@@ -748,14 +742,14 @@ elif nav == "Explorer lokalizacji":
         h3_hex_str = format(int(sel_row['h3_index']), 'x')
         with col_d:
             st.markdown(f"""
-| Parametr | Wartość |
+| Parameter | Value |
 |---|---|
 | **H3 Hex** | `{h3_hex_str}` |
 | **Pozycja** | {sel_row['center_lat']:.5f}N, {sel_row['center_lon']:.5f}E |
-| **Wynik łączny** | **{sel_row['total_score']:.1f}** / 90 |
+| **Total Score** | **{sel_row['total_score']:.1f}** / 90 |
 | **Klasa** | {sel_row['score_tier']} |
-| **Popyt** | {sel_row['demand_score']:.0f} / 30 |
-| **Sieć** | {sel_row['grid_score']:.0f} / 25 |
+| **Demand** | {sel_row['demand_score']:.0f} / 30 |
+| **Net** | {sel_row['grid_score']:.0f} / 25 |
 | **Konkurencja** | {sel_row['competition_score']:.0f} / 20 |
 | **Zagospodarowanie** | {sel_row['zoning_score']:.0f} / 15 |
 | **POI w heksie** | {sel_row['poi_count']:.0f} |
@@ -767,17 +761,17 @@ elif nav == "Explorer lokalizacji":
             """)
             note = sel_row.get("site_note")
             if pd.notna(note) and note:
-                st.warning(f"Uwaga: {note}")
+                st.warning(f"Note: {note}")
 
         # Links: Google Maps + GUGiK ortofoto + ULDK
         lat, lon = float(sel_row['center_lat']), float(sel_row['center_lon'])
         link_cols = st.columns(3)
         with link_cols[0]:
-            gmap_url = f"https://www.google.com/maps/@{lat},{lon},500m/data=!3m1!1e3"
+            gmap_url = f"https://www.google.com/maps/@{lat},{lon},500m/date=!3m1!1e3"
             st.markdown(f"[Ortofoto — Google Maps]({gmap_url})")
         with link_cols[1]:
             ortho_url = f"https://mapy.geoportal.gov.pl/imap/Imgp_2.html?gpmap=gp0&pos={lon},{lat},18"
-            geoportal_url = f"https://www.geoportal.gov.pl/mapa#tab-map:{lon}/{lat}/18/orto/osm"
+            geoportal_url = f"https://www.geoportal.gov.pl/map#tab-map:{lon}/{lat}/18/orto/osm"
             st.markdown(f"[Ortofoto — Geoportal]({geoportal_url})")
         with link_cols[2]:
             uldk_url = (
@@ -793,8 +787,8 @@ elif nav == "Explorer lokalizacji":
 # ═════════════════════════════════════════════════════════════════════════════
 # PORÓWNANIE
 # ═════════════════════════════════════════════════════════════════════════════
-elif nav == "Porównanie":
-    section("Porównanie lokalizacji")
+elif nav == "Comparison":
+    section("Comparison lokalizacji")
     info_tip("Wybierz dwie lokalizacje z Top 20, aby porównać ich profile scoringowe.")
     st.caption("Wybierz dwie lokalizacje z Top 20, aby zobaczyć porównanie.")
 
@@ -809,7 +803,7 @@ elif nav == "Porównanie":
     top20_table["h3_hex"] = top20_table["h3_index"].apply(lambda x: format(int(x), "x"))
 
     options_20 = [
-        f"#{i+1} — {row['h3_hex']} (wynik: {row['total_score']:.0f})"
+        f"#{i+1} — {row['h3_hex']} (result: {row['total_score']:.0f})"
         for i, (_, row) in enumerate(top20_table.iterrows())
     ]
 
@@ -838,8 +832,8 @@ elif nav == "Porównanie":
     # External links for both locations
     def _location_links(row, label):
         lat, lon = float(row["center_lat"]), float(row["center_lon"])
-        gmap = f"https://www.google.com/maps/@{lat},{lon},500m/data=!3m1!1e3"
-        geoportal = f"https://www.geoportal.gov.pl/mapa#tab-map:{lon}/{lat}/18/orto/osm"
+        gmap = f"https://www.google.com/maps/@{lat},{lon},500m/date=!3m1!1e3"
+        geoportal = f"https://www.geoportal.gov.pl/map#tab-map:{lon}/{lat}/18/orto/osm"
         uldk = (
             f"https://uldk.gugik.gov.pl/"
             f"?request=GetParcelByXY"
@@ -860,12 +854,12 @@ elif nav == "Porównanie":
     _location_links(row_b, f"B (#{idx_b+1})")
 
     # Delta table
-    section("Porównanie parametrów")
-    info_tip("Delta (B-A) pokazuje różnicę — wartość dodatnia oznacza przewagę lokalizacji B.")
+    section("Comparison parametrów")
+    info_tip("Delta (B-A) pokazuje różnicę — value dodatnia oznacza przewagę lokalizacji B.")
     params = [
-        ("Wynik łączny",       "total_score",                 "pkt"),
-        ("Popyt",              "demand_score",                 "/ 30"),
-        ("Sieć",               "grid_score",                   "/ 25"),
+        ("Result łączny",       "total_score",                 "pkt"),
+        ("Demand",              "demand_score",                 "/ 30"),
+        ("Network",               "grid_score",                   "/ 25"),
         ("Konkurencja",        "competition_score",             "/ 20"),
         ("Zagospodarowanie",   "zoning_score",                 "/ 15"),
         ("POI",                "poi_count",                     ""),
@@ -884,12 +878,12 @@ elif nav == "Porównanie":
             f"B (#{idx_b+1})": f"{vb:.0f} {unit}".strip(),
             "Delta (B-A)": f"{delta:+.0f}",
         })
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dateframe(pd.DateFrame(rows), use_container_width=True, hide_index=True)
 
     # Combined radar overlay
-    section("Radar nakładka")
-    info_tip("Nałożone radary A (czerwony) i B (niebieski) — im większe pole, tym lepsza lokalizacja.")
-    cats = ["Popyt", "Sieć", "Konkurencja", "Zagosp."]
+    section("Radar overlay")
+    info_tip("Superimposed radars A (red) and B (blue) - the larger the field, the better the location.")
+    cats = ["Demand", "Network", "Konkurencja", "Zagosp."]
     maxes = [30, 25, 20, 15]
     pcts_a = [float(row_a[c]) / m * 100 for c, m in
               zip(["demand_score", "grid_score", "competition_score", "zoning_score"], maxes)]

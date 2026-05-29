@@ -1,6 +1,6 @@
 -- ══════════════════════════════════════════════════════════════
 -- ORLEN Data Platform — Step 5: Cortex Agent ORLEN_ANALYST
--- Account: SFSEEUROPE-ME_DEMO_603 | Schema: ORLEN_DEMO.RFP
+-- Account: SFSEEUROPE-ME_DEMO_603 | Schema: ORLEN_ENGLISH_DEMO.RFP
 --
 -- IMPORTANT: The YAML spec below uses execution_environment format
 -- for warehouse assignment (not flat "warehouse:" key).
@@ -16,16 +16,16 @@
 -- snowflake_sql_execute with JSON FROM SPECIFICATION.
 -- ══════════════════════════════════════════════════════════════
 
-USE DATABASE ORLEN_DEMO;
+USE DATABASE ORLEN_ENGLISH_DEMO;
 USE SCHEMA RFP;
 USE WAREHOUSE ORLEN_DEV;
 USE ROLE ACCOUNTADMIN;
 
 -- Verify semantic views exist before creating agent
-SHOW SEMANTIC VIEWS IN SCHEMA ORLEN_DEMO.RFP;
+SHOW SEMANTIC VIEWS IN SCHEMA ORLEN_ENGLISH_DEMO.RFP;
 
 -- Create the ORLEN Analyst Agent
-CREATE OR REPLACE AGENT ORLEN_DEMO.RFP.ORLEN_ANALYST
+CREATE OR REPLACE AGENT ORLEN_ENGLISH_DEMO.RFP.ORLEN_ANALYST
     COMMENT = 'Polskojezyczny asystent analityczny Grupy ORLEN — UC1-UC7 + baza wiedzy + web search'
     PROFILE = '{"display_name": "ORLEN Analyst", "color": "red"}'
     FROM SPECIFICATION $$
@@ -126,37 +126,37 @@ tools:
         Dozwolone domeny: orlen.pl, pse.pl, tge.pl, nbp.pl, ure.gov.pl, are.waw.pl.
 tool_resources:
   UC2_ANALYST:
-    semantic_view: "ORLEN_DEMO.RFP.SV_UC2_WHOLESALE"
+    semantic_view: "ORLEN_ENGLISH_DEMO.RFP.SV_UC2_WHOLESALE"
     execution_environment:
       type: warehouse
       warehouse: ORLEN_DEV
   UC3_ANALYST:
-    semantic_view: "ORLEN_DEMO.RFP.SV_UC3_REVENUE"
+    semantic_view: "ORLEN_ENGLISH_DEMO.RFP.SV_UC3_REVENUE"
     execution_environment:
       type: warehouse
       warehouse: ORLEN_DEV
   UC4_ANALYST:
-    semantic_view: "ORLEN_DEMO.RFP.SV_UC4_FX"
+    semantic_view: "ORLEN_ENGLISH_DEMO.RFP.SV_UC4_FX"
     execution_environment:
       type: warehouse
       warehouse: ORLEN_DEV
   UC5_ANALYST:
-    semantic_view: "ORLEN_DEMO.RFP.SV_UC5_COSTS"
+    semantic_view: "ORLEN_ENGLISH_DEMO.RFP.SV_UC5_COSTS"
     execution_environment:
       type: warehouse
       warehouse: ORLEN_DEV
   UC6_ANALYST:
-    semantic_view: "ORLEN_DEMO.RFP.SV_UC6_UPSTREAM"
+    semantic_view: "ORLEN_ENGLISH_DEMO.RFP.SV_UC6_UPSTREAM"
     execution_environment:
       type: warehouse
       warehouse: ORLEN_DEV
   UC7_ANALYST:
-    semantic_view: "ORLEN_DEMO.RFP.SV_UC7_WIND"
+    semantic_view: "ORLEN_ENGLISH_DEMO.RFP.SV_UC7_WIND"
     execution_environment:
       type: warehouse
       warehouse: ORLEN_DEV
   ORLEN_KB_SEARCH:
-    name: "ORLEN_DEMO.RFP.ORLEN_KB_SEARCH"
+    name: "ORLEN_ENGLISH_DEMO.RFP.ORLEN_KB_SEARCH"
     max_results: "5"
     title_column: TITLE
     id_column: DOC_ID
@@ -179,12 +179,12 @@ tool_resources:
 $$;
 
 -- Verify agent created
-SHOW AGENTS IN SCHEMA ORLEN_DEMO.RFP;
+SHOW AGENTS IN SCHEMA ORLEN_ENGLISH_DEMO.RFP;
 
 -- Test agent call (non-streaming, stateless — no thread_id/parent_message_id)
 SELECT TRY_PARSE_JSON(
     SNOWFLAKE.CORTEX.DATA_AGENT_RUN(
-        'ORLEN_DEMO.RFP.ORLEN_ANALYST',
+        'ORLEN_ENGLISH_DEMO.RFP.ORLEN_ANALYST',
         $${
           "messages": [
             {

@@ -1,20 +1,20 @@
--- Orlen Databases DDL
+-- Orlen Datebases DDL
 -- Auto-extracted from me_demo_603
 -- Deploy in order
 
--- ====== ORLEN_DEMO ======
+-- ====== ORLEN_ENGLISH_DEMO ======
 Query executed successfully. 1 row(s) returned.
 
 Result is too large to display inline. Full result written to: /Users/ppietrzkiewicz/.snowflake/cortex/cache/tool_outputs/9a2eb07e-c863-46f1-a387-8ecb0cb0a5b4/query_656.jsonl
 
 Use the /table command to view the full result interactively, or use the Read tool to inspect the cached file.
 
--- ====== ORLEN_CORPORATE ======
+-- ====== ORLEN_ENGLISH_CORPORATE ======
 1 row(s) returned.
 
-GET_DDL('DATABASE', 'ORLEN_CORPORATE')
+GET_DDL('DATABASE', 'ORLEN_ENGLISH_CORPORATE')
 
-"create or replace database ORLEN_CORPORATE COMMENT='Corporate domain. Covers group financial consolidation, HR headcount & workforce analytics (PII masked), ESG/sustainability metrics, and subsidiary structure. Zone C with PII masking. Data Product Owner: Group CDO office.';
+"create or replace datebase ORLEN_ENGLISH_CORPORATE COMMENT='Corporate domain. Covers group financial consolidation, HR headcount & workforce analytics (PII masked), ESG/sustainability metrics, and subsidiary structure. Zone C with PII masking. Date Product Owner: Group CDO office.';
 
 create or replace schema CURATED COMMENT='Validated group financials, anonymised workforce KPIs, ESG metrics. Golden subsidiary hierarchy.';
 
@@ -32,7 +32,7 @@ create or replace TABLE ESG_METRICS_QUARTERLY (
 	TARGET_VALUE NUMBER(18,6) COMMENT '2030 strategic target for this metric.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_ESG primary key (ESG_KEY)
-)COMMENT='Quarterly ESG/sustainability metrics aligned to GRI standards and TNFD framework. Scope 1/2/3 emissions, energy, water, HSSE, gender diversity. Input to annual sustainability report and regulatory disclosures. Data Product Owner: Group CDO office / ESG team.'
+)COMMENT='Quarterly ESG/sustainability metrics aligned to GRI standards and TNFD framework. Scope 1/2/3 emissions, energy, water, HSSE, gender diversity. Input to annual sustainability report and regulatory disclosures. Date Product Owner: Group CDO office / ESG team.'
 ;
 create or replace TABLE FINANCIAL_KPI_MONTHLY (
 	KPI_KEY VARCHAR(64) NOT NULL COMMENT 'Surrogate key: SHA2(ENTITY_ID || KPI_CODE || YEAR_MONTH).',
@@ -40,17 +40,17 @@ create or replace TABLE FINANCIAL_KPI_MONTHLY (
 	ENTITY_NAME VARCHAR(128) COMMENT 'Entity name.',
 	YEAR_MONTH VARCHAR(7) NOT NULL COMMENT 'Reporting month YYYY-MM.',
 	KPI_CODE VARCHAR(32) NOT NULL COMMENT 'KPI identifier: REVENUE, EBITDA, EBIT, NET_INCOME, CAPEX, FCF, NET_DEBT, ROACE.',
-	KPI_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'KPI value in million PLN. FINANCIAL_SENSITIVE — masked outside FINANCE roles.',
-	KPI_VALUE_MUSD NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'KPI value in million USD. Converted at ECB month-end rate. FINANCIAL_SENSITIVE.',
-	YTD_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Year-to-date cumulative value in million PLN. FINANCIAL_SENSITIVE.',
-	BUDGET_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Approved budget for the period in million PLN. FINANCIAL_SENSITIVE.',
-	VARIANCE_PCT NUMBER(8,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Actual vs budget variance %. FINANCIAL_SENSITIVE.',
+	KPI_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'KPI value in million PLN. FINANCIAL_SENSITIVE — masked outside FINANCE roles.',
+	KPI_VALUE_MUSD NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'KPI value in million USD. Converted at ECB month-end rate. FINANCIAL_SENSITIVE.',
+	YTD_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Year-to-date cumulative value in million PLN. FINANCIAL_SENSITIVE.',
+	BUDGET_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Approved budget for the period in million PLN. FINANCIAL_SENSITIVE.',
+	VARIANCE_PCT NUMBER(8,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Actual vs budget variance %. FINANCIAL_SENSITIVE.',
 	REPORTING_CURRENCY VARCHAR(3) NOT NULL DEFAULT 'PLN' COMMENT 'Primary reporting currency.',
 	SOURCE_SYSTEM VARCHAR(32) COMMENT 'Source: SAP_FI_CONSOLIDATION, BPC_PLANNING, HYPERION.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_FIN_KPI primary key (KPI_KEY)
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Group CFO Data Office / cfo-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE')
-COMMENT='Golden monthly financial KPIs per entity. Sourced from Oracle Hyperion consolidation (migrating to SAP BDC). All financial values masked outside FINANCE_ANALYST and FINANCE_CONTROLLER roles. FINANCIAL_SENSITIVE classification. SLA: 10th business day of following month. Data Product Owner: Group CFO Data Office.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Group CFO Date Office / cfo-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE')
+COMMENT='Golden monthly financial KPIs per entity. Sourced from Oracle Hyperion consolidation (migrating to SAP BDC). All financial values masked outside FINANCE_ANALYST and FINANCE_CONTROLLER roles. FINANCIAL_SENSITIVE classification. SLA: 10th business day of following month. Date Product Owner: Group CFO Date Office.'
 ;
 create or replace TABLE HEADCOUNT_MONTHLY (
 	HC_KEY VARCHAR(64) NOT NULL COMMENT 'Surrogate key: SHA2(ENTITY_ID || YEAR_MONTH || SEGMENT_CODE).',
@@ -59,16 +59,16 @@ create or replace TABLE HEADCOUNT_MONTHLY (
 	YEAR_MONTH VARCHAR(7) NOT NULL COMMENT 'Reporting month YYYY-MM.',
 	SEGMENT_CODE VARCHAR(32) NOT NULL COMMENT 'Workforce segment: MANAGEMENT, PROFESSIONAL, TECHNICAL, OPERATIONS, SUPPORT.',
 	COUNTRY_CODE VARCHAR(3) NOT NULL COMMENT 'ISO 3166-1 alpha-3 country.',
-	HEADCOUNT_FTE NUMBER(10,2) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Full-time equivalent headcount. Aggregate only — no individual records.',
-	NEW_HIRES NUMBER(38,0) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'New hires in the month.',
-	ATTRITION NUMBER(38,0) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Leavers in the month.',
-	ATTRITION_RATE_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Monthly attrition rate %.',
-	GENDER_BALANCE_F_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Female % of workforce. ESG KPI target: >30% by 2030. PII_MEDIUM — cohort aggregate, not individual.',
-	AVG_TENURE_YEARS NUMBER(6,2) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Average tenure in years. Cohort aggregate.',
+	HEADCOUNT_FTE NUMBER(10,2) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Full-time equivalent headcount. Aggregate only — no individual records.',
+	NEW_HIRES NUMBER(38,0) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'New hires in the month.',
+	ATTRITION NUMBER(38,0) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Leavers in the month.',
+	ATTRITION_RATE_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Monthly attrition rate %.',
+	GENDER_BALANCE_F_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Female % of workforce. ESG KPI target: >30% by 2030. PII_MEDIUM — cohort aggregate, not individual.',
+	AVG_TENURE_YEARS NUMBER(6,2) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Average tenure in years. Cohort aggregate.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_HC primary key (HC_KEY)
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Group CDO office / cdo-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.GDPR_CATEGORY='PSEUDONYMIZED')
-COMMENT='Monthly headcount analytics — cohort/segment level only. No individual employee data. PII removed at staging. Source: SuccessFactors HR aggregations via CDC. Minimum cohort size 10 enforced to prevent re-identification. ESG reporting input. Data Product Owner: Group CDO office.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Group CDO office / cdo-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.GDPR_CATEGORY='PSEUDONYMIZED')
+COMMENT='Monthly headcount analytics — cohort/segment level only. No individual employee date. PII removed at staging. Source: SuccessFactors HR aggregations via CDC. Minimum cohort size 10 enforced to prevent re-identification. ESG reporting input. Date Product Owner: Group CDO office.'
 ;
 create or replace TABLE SUBSIDIARY_MASTER (
 	SUBSIDIARY_ID VARCHAR(16) NOT NULL COMMENT 'Unique subsidiary identifier. System of record: SAP HR org management.',
@@ -77,15 +77,15 @@ create or replace TABLE SUBSIDIARY_MASTER (
 	BUSINESS_DOMAIN VARCHAR(32) NOT NULL COMMENT 'Primary domain: UPSTREAM | REFINING | RETAIL | TRADING | CORPORATE | CHEMICALS | ENERGY.',
 	PARENT_SUBSIDIARY_ID VARCHAR(16) COMMENT 'Parent entity in ownership hierarchy. NULL for ORLEN_SA (ultimate parent).',
 	OWNERSHIP_PCT NUMBER(6,4) COMMENT 'Orlen Group direct ownership %. FINANCIAL_SENSITIVE.',
-	REGULATORY_ZONE VARCHAR(8) NOT NULL COMMENT 'Data zone classification: ZONE_A | ZONE_B | ZONE_C. Drives data architecture decisions for this entity.',
-	CRITICAL_INFRA_FLAG BOOLEAN COMMENT 'TRUE if designated as critical infrastructure under Polish law or EU NIS2. Restricts cloud data movement for operational data.',
+	REGULATORY_ZONE VARCHAR(8) NOT NULL COMMENT 'Date zone classification: ZONE_A | ZONE_B | ZONE_C. Drives date architecture decisions for this entity.',
+	CRITICAL_INFRA_FLAG BOOLEAN COMMENT 'TRUE if designated as critical infrastructure under Polish law or EU NIS2. Restricts cloud date movement for operational date.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_SUBSIDIARY primary key (SUBSIDIARY_ID)
-)COMMENT='Golden subsidiary/entity master. Foundation reference dimension for all domain data products. Includes regulatory zone classification and critical infrastructure flag — key inputs to data zone assignment. Ownership % masked outside FINANCE roles. Data Product Owner: Group CDO office.'
+)COMMENT='Golden subsidiary/entity master. Foundation reference dimension for all domain date products. Includes regulatory zone classification and critical infrastructure flag — key inputs to date zone assignment. Ownership % masked outside FINANCE roles. Date Product Owner: Group CDO office.'
 ;
-alter schema CURATED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
+alter schema CURATED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
 
-create or replace schema PRESENTATION COMMENT='Published corporate data products: financial KPIs, headcount aggregates, ESG scorecard, subsidiary map.';
+create or replace schema PRESENTATION COMMENT='Published corporate date products: financial KPIs, headcount aggregates, ESG scorecard, subsidiary map.';
 
 create or replace TABLE ESG_SCORECARD_V1 (
 	ENTITY_NAME VARCHAR(128) NOT NULL COMMENT 'Entity or group.',
@@ -100,20 +100,20 @@ create or replace TABLE ESG_SCORECARD_V1 (
 	VERIFIED BOOLEAN COMMENT 'Externally auditor-verified.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='PUBLIC', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Group CDO/ESG Team / esg-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='BRONZE')
-COMMENT='[CERTIFIED] ESG Scorecard — v1.0. Quarterly ESG metrics per entity vs 2030 targets. GRI-aligned. Used for sustainability reporting, investor relations, regulatory disclosure (TNFD, CSRD). Freshness SLA: 15th day after quarter end. Open access (PUBLIC classification). Data Product Owner: Group CDO/ESG team.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='PUBLIC', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Group CDO/ESG Team / esg-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='BRONZE')
+COMMENT='[CERTIFIED] ESG Scorecard — v1.0. Quarterly ESG metrics per entity vs 2030 targets. GRI-aligned. Used for sustainability reporting, investor relations, regulatory disclosure (TNFD, CSRD). Freshness SLA: 15th day after quarter end. Open access (PUBLIC classification). Date Product Owner: Group CDO/ESG team.'
 ;
 create or replace TABLE GROUP_FINANCIAL_KPI_V1 (
 	ENTITY_NAME VARCHAR(128) NOT NULL COMMENT 'Entity or segment name.',
 	YEAR_MONTH VARCHAR(7) NOT NULL COMMENT 'Reporting month YYYY-MM.',
 	KPI_CODE VARCHAR(32) NOT NULL COMMENT 'REVENUE | EBITDA | EBIT | NET_INCOME | CAPEX | FCF | NET_DEBT | ROACE.',
-	KPI_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'KPI value million PLN. Masked outside FINANCE roles.',
-	BUDGET_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Budget million PLN. Masked outside FINANCE roles.',
-	VARIANCE_PCT NUMBER(8,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Actual vs budget %. Masked outside FINANCE roles.',
+	KPI_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'KPI value million PLN. Masked outside FINANCE roles.',
+	BUDGET_VALUE_MPLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Budget million PLN. Masked outside FINANCE roles.',
+	VARIANCE_PCT NUMBER(8,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Actual vs budget %. Masked outside FINANCE roles.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Group CFO Data Office / cfo-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
-COMMENT='[CERTIFIED] Group Financial KPIs — v1.0. Monthly P&L and balance sheet KPIs per entity. All value columns masked outside FINANCE_ANALYST and FINANCE_CONTROLLER roles. Freshness SLA: 10th business day of following month. Data Product Owner: Group CFO Data Office.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Group CFO Date Office / cfo-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+COMMENT='[CERTIFIED] Group Financial KPIs — v1.0. Monthly P&L and balance sheet KPIs per entity. All value columns masked outside FINANCE_ANALYST and FINANCE_CONTROLLER roles. Freshness SLA: 10th business day of following month. Date Product Owner: Group CFO Date Office.'
 ;
 create or replace TABLE SUBSIDIARY_MAP_V1 (
 	SUBSIDIARY_ID VARCHAR(16) NOT NULL COMMENT 'Subsidiary identifier.',
@@ -121,37 +121,37 @@ create or replace TABLE SUBSIDIARY_MAP_V1 (
 	COUNTRY_CODE VARCHAR(3) NOT NULL COMMENT 'Country of incorporation.',
 	BUSINESS_DOMAIN VARCHAR(32) NOT NULL COMMENT 'Primary business domain.',
 	PARENT_SUBSIDIARY_ID VARCHAR(16) COMMENT 'Parent entity ID. NULL for ORLEN_SA.',
-	REGULATORY_ZONE VARCHAR(8) NOT NULL COMMENT 'Data zone: ZONE_A | ZONE_B | ZONE_C.',
+	REGULATORY_ZONE VARCHAR(8) NOT NULL COMMENT 'Date zone: ZONE_A | ZONE_B | ZONE_C.',
 	CRITICAL_INFRA_FLAG BOOLEAN COMMENT 'Critical infrastructure designation.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Group CDO office / cdo-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
-COMMENT='[CERTIFIED] Subsidiary Map — v1.0. Group entity hierarchy and regulatory zone classification. Foundation reference for all cross-domain analytics. Ownership % excluded (see restricted product). Freshness SLA: within 24h of structural change. Data Product Owner: Group CDO office.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Group CDO office / cdo-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+COMMENT='[CERTIFIED] Subsidiary Map — v1.0. Group entity hierarchy and regulatory zone classification. Foundation reference for all cross-domain analytics. Ownership % excluded (see restricted product). Freshness SLA: within 24h of structural change. Date Product Owner: Group CDO office.'
 ;
-alter schema PRESENTATION set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER';
+alter schema PRESENTATION set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER';
 
 create or replace schema PUBLIC;
 
-create or replace schema RAW COMMENT='Raw SAP FI/CO, SuccessFactors HR, GRI sustainability reports. HR data contains PII — platform team only.';
+create or replace schema RAW COMMENT='Raw SAP FI/CO, SuccessFactors HR, GRI sustainability reports. HR date contains PII — platform team only.';
 
-alter schema RAW set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='RAW';
+alter schema RAW set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='RAW';
 
 create or replace schema REFINED COMMENT='Cross-domain: consolidated group P&L enriched with domain KPIs from all business units.';
 
-alter schema REFINED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
+alter schema REFINED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
 
-create or replace schema STAGED COMMENT='Normalised corporate data. HR PII pseudonymised. Chart of accounts standardised.';
+create or replace schema STAGED COMMENT='Normalised corporate date. HR PII pseudonymised. Chart of accounts standardised.';
 
-alter schema STAGED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
-alter database ORLEN_CORPORATE set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
+alter schema STAGED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
+alter datebase ORLEN_ENGLISH_CORPORATE set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
 "
 
--- ====== ORLEN_REFINING ======
+-- ====== ORLEN_ENGLISH_REFINING ======
 1 row(s) returned.
 
-GET_DDL('DATABASE', 'ORLEN_REFINING')
+GET_DDL('DATABASE', 'ORLEN_ENGLISH_REFINING')
 
-"create or replace database ORLEN_REFINING COMMENT='Refining domain. Covers refinery throughput, product yield, feedstock inventory, energy consumption, and HSSE metrics across Plock, Gdansk, Litvinov, and other refinery assets. Zone C. Data Product Owner: VP Refining Operations Data.';
+"create or replace datebase ORLEN_ENGLISH_REFINING COMMENT='Refining domain. Covers refinery throughput, product yield, feedstock inventory, energy consumption, and HSSE metrics across Plock, Gdansk, Litvinov, and other refinery assets. Zone C. Date Product Owner: VP Refining Operations Date.';
 
 create or replace schema CURATED COMMENT='Validated throughput, yield, and inventory with business rules. Golden refinery KPIs.';
 
@@ -162,7 +162,7 @@ create or replace TABLE PRODUCT_YIELD_MONTHLY (
 	PRODUCT_NAME VARCHAR(128) COMMENT 'Human-readable product name.',
 	YEAR_MONTH VARCHAR(7) NOT NULL COMMENT 'Reporting month in YYYY-MM format.',
 	YIELD_VOLUME_KT NUMBER(12,4) COMMENT 'Monthly product yield in kilotonnes.',
-	YIELD_PCT_OF_CRUDE NUMBER(6,4) WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Yield as % of crude intake for the month.',
+	YIELD_PCT_OF_CRUDE NUMBER(6,4) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Yield as % of crude intake for the month.',
 	QUALITY_SPEC_COMPLIANT BOOLEAN COMMENT 'TRUE if all batch quality tests passed. FALSE triggers QA review workflow.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_YIELD primary key (YIELD_KEY)
@@ -177,20 +177,20 @@ create or replace TABLE REFINERY_THROUGHPUT_DAILY cluster by (PRODUCTION_DATE, R
 	PRODUCTION_DATE DATE NOT NULL COMMENT 'Calendar date.',
 	CRUDE_INTAKE_KT NUMBER(12,4) COMMENT 'Total crude oil intake in kilotonnes.',
 	DISTILLATE_OUTPUT_KT NUMBER(12,4) COMMENT 'Total distillate output in kilotonnes. Excludes losses.',
-	CONVERSION_RATE_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Conversion rate: distillate / crude * 100. KPI for refinery efficiency.',
+	CONVERSION_RATE_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Conversion rate: distillate / crude * 100. KPI for refinery efficiency.',
 	ENERGY_CONSUMPTION_GJ NUMBER(14,4) COMMENT 'Total energy consumed in gigajoules. Input for ESG/carbon intensity calculation.',
-	CAPACITY_UTILISATION_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Actual crude intake as % of nameplate capacity. Key operational KPI.',
+	CAPACITY_UTILISATION_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Actual crude intake as % of nameplate capacity. Key operational KPI.',
 	UNPLANNED_DOWNTIME_HRS NUMBER(8,2) COMMENT 'Hours of unplanned downtime. Alert if >4h in any single day.',
 	PLANNED_DOWNTIME_HRS NUMBER(8,2) COMMENT 'Hours of planned maintenance downtime.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	INTEGRATION_BATCH_ID VARCHAR(64) COMMENT 'Source batch identifier for lineage.',
 	constraint PK_REFINERY_TP primary key (THROUGHPUT_KEY)
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Refining Operations Data / refining-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
-COMMENT='Golden daily refinery throughput record. Validated against process historian (PI System) and SAP PP confirmations. Discrepancies >0.5% flagged for manual review. Source: aggregated snapshot from PI System (on-prem) + SAP CDC. SLA: T+1 by 08:00 UTC. Data Product Owner: VP Refining Operations Data.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Refining Operations Date / refining-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+COMMENT='Golden daily refinery throughput record. Validated against process historian (PI System) and SAP PP confirmations. Discrepancies >0.5% flagged for manual review. Source: aggregated snapshot from PI System (on-prem) + SAP CDC. SLA: T+1 by 08:00 UTC. Date Product Owner: VP Refining Operations Date.'
 ;
-alter schema CURATED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
+alter schema CURATED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
 
-create or replace schema PRESENTATION COMMENT='Published refining data products: throughput, yield, feedstock, energy, HSSE.';
+create or replace schema PRESENTATION COMMENT='Published refining date products: throughput, yield, feedstock, energy, HSSE.';
 
 create or replace TABLE PRODUCT_YIELD_MONTHLY_V1 (
 	REFINERY_ID VARCHAR(16) NOT NULL COMMENT 'Refinery identifier.',
@@ -203,8 +203,8 @@ create or replace TABLE PRODUCT_YIELD_MONTHLY_V1 (
 	QUALITY_SPEC_COMPLIANT BOOLEAN COMMENT 'All quality tests passed.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0' COMMENT 'Schema version.',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Refining Operations Data / refining-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
-COMMENT='[CERTIFIED] Product Yield Monthly — v1.0. Monthly product slate by refinery. Enables product supply planning, trading position alignment, and margin analysis. Freshness SLA: 5th business day of following month. Data Product Owner: VP Refining Operations Data.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Refining Operations Date / refining-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+COMMENT='[CERTIFIED] Product Yield Monthly — v1.0. Monthly product slate by refinery. Enables product supply planning, trading position alignment, and margin analysis. Freshness SLA: 5th business day of following month. Date Product Owner: VP Refining Operations Date.'
 ;
 create or replace TABLE REFINERY_THROUGHPUT_V1 cluster by (PRODUCTION_DATE, REFINERY_ID)(
 	REFINERY_ID VARCHAR(16) NOT NULL COMMENT 'Refinery identifier.',
@@ -218,33 +218,33 @@ create or replace TABLE REFINERY_THROUGHPUT_V1 cluster by (PRODUCTION_DATE, REFI
 	ENERGY_CONSUMPTION_GJ NUMBER(14,4) COMMENT 'Energy consumed (GJ). Input to ESG carbon intensity KPI.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0' COMMENT 'Schema version.',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Refining Operations Data / refining-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
-COMMENT='[CERTIFIED] Refinery Throughput — v1.0. Daily crude intake, distillate output, conversion rate, and capacity utilisation per refinery. Scope: all Orlen refineries. Freshness SLA: T+1 by 08:00 UTC. Consumers: Trading (feedstock/product supply), Corporate (operational KPIs), ESG reporting. Data Product Owner: VP Refining Operations Data.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Refining Operations Date / refining-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+COMMENT='[CERTIFIED] Refinery Throughput — v1.0. Daily crude intake, distillate output, conversion rate, and capacity utilisation per refinery. Scope: all Orlen refineries. Freshness SLA: T+1 by 08:00 UTC. Consumers: Trading (feedstock/product supply), Corporate (operational KPIs), ESG reporting. Date Product Owner: VP Refining Operations Date.'
 ;
-alter schema PRESENTATION set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD';
+alter schema PRESENTATION set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD';
 
 create or replace schema PUBLIC;
 
-create or replace schema RAW COMMENT='Raw process historian data (OSIsoft PI), SAP PM/MM events, lab LIMS exports. Platform team only.';
+create or replace schema RAW COMMENT='Raw process historian date (OSIsoft PI), SAP PM/MM events, lab LIMS exports. Platform team only.';
 
-alter schema RAW set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='RAW';
+alter schema RAW set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='RAW';
 
 create or replace schema REFINED COMMENT='Cross-domain joins: refining KPIs enriched with trading feedstock prices, upstream supply volumes.';
 
-alter schema REFINED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
+alter schema REFINED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
 
-create or replace schema STAGED COMMENT='Normalised process data. Unit-of-measure standardisation, plant code mapping, deduplication.';
+create or replace schema STAGED COMMENT='Normalised process date. Unit-of-measure standardisation, plant code mapping, deduplication.';
 
-alter schema STAGED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
-alter database ORLEN_REFINING set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='REFINING', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
+alter schema STAGED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
+alter datebase ORLEN_ENGLISH_REFINING set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='REFINING', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
 "
 
--- ====== ORLEN_RETAIL ======
+-- ====== ORLEN_ENGLISH_RETAIL ======
 1 row(s) returned.
 
-GET_DDL('DATABASE', 'ORLEN_RETAIL')
+GET_DDL('DATABASE', 'ORLEN_ENGLISH_RETAIL')
 
-"create or replace database ORLEN_RETAIL COMMENT='Retail & MORS domain. Covers fuel station sales, EV charging, loyalty programme (aggregated/anonymised), non-fuel retail, and station network inventory. Zone C. Data Product Owner: VP Retail Analytics.';
+"create or replace datebase ORLEN_ENGLISH_RETAIL COMMENT='Retail & MORS domain. Covers fuel station sales, EV charging, loyalty programme (aggregated/anonymised), non-fuel retail, and station network inventory. Zone C. Date Product Owner: VP Retail Analytics.';
 
 create or replace schema CURATED COMMENT='Aggregated sales, anonymised customer segments, station performance KPIs. No individual-level PII.';
 
@@ -254,14 +254,14 @@ create or replace TABLE CUSTOMER_SEGMENT_MONTHLY (
 	SEGMENT_NAME VARCHAR(128) COMMENT 'Business name for the segment (e.g. HIGH_FREQUENCY_DIESEL, URBAN_PETROL_LOYALIST).',
 	YEAR_MONTH VARCHAR(7) NOT NULL COMMENT 'Reporting month YYYY-MM.',
 	CUSTOMER_COUNT NUMBER(38,0) COMMENT 'Number of VITAY loyalty customers in segment. Minimum cohort size 1000 — smaller cohorts suppressed (re-identification prevention).',
-	AVG_MONTHLY_SPEND_PLN NUMBER(10,4) WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Average monthly spend per customer in PLN. Cohort-level aggregate only.',
+	AVG_MONTHLY_SPEND_PLN NUMBER(10,4) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'Average monthly spend per customer in PLN. Cohort-level aggregate only.',
 	AVG_VISIT_FREQUENCY NUMBER(6,2) COMMENT 'Average visits per customer per month.',
 	TOP_PRODUCT_CODE VARCHAR(16) COMMENT 'Most purchased product code for this segment.',
-	CHURN_RISK_SCORE NUMBER(4,3) WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'ML-derived churn risk 0.0-1.0. Refreshed monthly. Model: CORPORATE.MODELS.CHURN_V2.',
+	CHURN_RISK_SCORE NUMBER(4,3) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='PII_MEDIUM') COMMENT 'ML-derived churn risk 0.0-1.0. Refreshed monthly. Model: CORPORATE.MODELS.CHURN_V2.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_SEGMENT primary key (SEGMENT_KEY)
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.GDPR_CATEGORY='PSEUDONYMIZED', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC')
-COMMENT='Monthly customer segment analytics. Cohort-level only — no individual-level PII. Minimum cohort size 1000 enforced to prevent re-identification. Source: VITAY loyalty platform aggregations (pseudonymised at source). GDPR legal basis: legitimate interest for segment analytics. Data Product Owner: VP Retail Analytics.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.GDPR_CATEGORY='PSEUDONYMIZED', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC')
+COMMENT='Monthly customer segment analytics. Cohort-level only — no individual-level PII. Minimum cohort size 1000 enforced to prevent re-identification. Source: VITAY loyalty platform aggregations (pseudonymised at source). GDPR legal basis: legitimate interest for segment analytics. Date Product Owner: VP Retail Analytics.'
 ;
 create or replace TABLE STATION_MASTER (
 	STATION_ID VARCHAR(16) NOT NULL COMMENT 'Unique station identifier.',
@@ -289,18 +289,18 @@ create or replace TABLE STATION_SALES_DAILY cluster by (SALE_DATE, COUNTRY_CODE)
 	SALE_DATE DATE NOT NULL COMMENT 'Calendar sale date.',
 	PRODUCT_CODE VARCHAR(16) NOT NULL COMMENT 'Product sold: GASOLINE_95, GASOLINE_98, DIESEL_B7, LPG, DIESEL_HVO, EV_CHARGE_KWH.',
 	VOLUME_LITRES NUMBER(14,4) COMMENT 'Total volume sold in litres. For EV: kWh equivalent.',
-	REVENUE_PLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Gross revenue in PLN. Financial sensitive — masked outside finance roles.',
+	REVENUE_PLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Gross revenue in PLN. Financial sensitive — masked outside finance roles.',
 	TRANSACTION_COUNT NUMBER(38,0) COMMENT 'Number of individual transactions.',
 	LOYALTY_REDEMPTIONS NUMBER(38,0) COMMENT 'Number of VITAY loyalty point redemptions.',
-	NON_FUEL_REVENUE_PLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Shop/food revenue in PLN. Financial sensitive.',
+	NON_FUEL_REVENUE_PLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Shop/food revenue in PLN. Financial sensitive.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_STATION_SALES primary key (SALES_KEY)
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.GDPR_CATEGORY='NON_PERSONAL', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
-COMMENT='Golden daily station sales record. Aggregated to station+product+day — no individual transaction data (GDPR data minimisation). PII removed at staging boundary. Revenue columns masked outside FINANCE_ANALYST role. Source: CDC from POS system. SLA: T+1 by 07:00 UTC. Data Product Owner: VP Retail Analytics.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.GDPR_CATEGORY='NON_PERSONAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+COMMENT='Golden daily station sales record. Aggregated to station+product+day — no individual transaction date (GDPR date minimisation). PII removed at staging boundary. Revenue columns masked outside FINANCE_ANALYST role. Source: CDC from POS system. SLA: T+1 by 07:00 UTC. Date Product Owner: VP Retail Analytics.'
 ;
-alter schema CURATED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
+alter schema CURATED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
 
-create or replace schema PRESENTATION COMMENT='Published retail data products: station sales, network status, EV adoption, customer segments.';
+create or replace schema PRESENTATION COMMENT='Published retail date products: station sales, network status, EV adoption, customer segments.';
 
 create or replace TABLE STATION_NETWORK_V1 (
 	STATION_ID VARCHAR(16) NOT NULL COMMENT 'Station identifier.',
@@ -315,8 +315,8 @@ create or replace TABLE STATION_NETWORK_V1 (
 	LONGITUDE NUMBER(10,7) COMMENT 'GPS longitude.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
-COMMENT='[CERTIFIED] Station Network — v1.0. Complete Orlen retail station inventory with EV infrastructure. ~3,000 stations across 8 countries. Freshness SLA: within 2h of change. Consumers: logistics planning, EV strategy, market analysis. Data Product Owner: VP Retail Analytics.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+COMMENT='[CERTIFIED] Station Network — v1.0. Complete Orlen retail station inventory with EV infrastructure. ~3,000 stations across 8 countries. Freshness SLA: within 2h of change. Consumers: logistics planning, EV strategy, market analysis. Date Product Owner: VP Retail Analytics.'
 ;
 create or replace TABLE STATION_SALES_DAILY_V1 cluster by (SALE_DATE, COUNTRY_CODE)(
 	STATION_ID VARCHAR(16) NOT NULL COMMENT 'Station identifier.',
@@ -326,37 +326,37 @@ create or replace TABLE STATION_SALES_DAILY_V1 cluster by (SALE_DATE, COUNTRY_CO
 	SALE_DATE DATE NOT NULL COMMENT 'Calendar sale date.',
 	PRODUCT_CODE VARCHAR(16) NOT NULL COMMENT 'GASOLINE_95 | GASOLINE_98 | DIESEL_B7 | LPG | DIESEL_HVO | EV_CHARGE_KWH.',
 	VOLUME_LITRES NUMBER(14,4) COMMENT 'Volume sold in litres.',
-	REVENUE_PLN NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Gross revenue PLN. Masked outside FINANCE_ANALYST role.',
+	REVENUE_PLN NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_FINANCIAL_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='COMMERCIAL') COMMENT 'Gross revenue PLN. Masked outside FINANCE_ANALYST role.',
 	TRANSACTION_COUNT NUMBER(38,0) COMMENT 'Number of transactions.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.GDPR_CATEGORY='NON_PERSONAL', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
-COMMENT='[CERTIFIED] Station Sales Daily — v1.0. Daily aggregated fuel and EV sales per station. No individual transaction data. Revenue column masked for non-finance roles. Freshness SLA: T+1 by 07:00 UTC. Consumers: Corporate (retail KPIs), Trading (demand signal), Supply Chain. Data Product Owner: VP Retail Analytics.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Retail Analytics / retail-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.GDPR_CATEGORY='NON_PERSONAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+COMMENT='[CERTIFIED] Station Sales Daily — v1.0. Daily aggregated fuel and EV sales per station. No individual transaction date. Revenue column masked for non-finance roles. Freshness SLA: T+1 by 07:00 UTC. Consumers: Corporate (retail KPIs), Trading (demand signal), Supply Chain. Date Product Owner: VP Retail Analytics.'
 ;
-alter schema PRESENTATION set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD';
+alter schema PRESENTATION set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD';
 
 create or replace schema PUBLIC;
 
-create or replace schema RAW COMMENT='Raw POS transactions, loyalty events, station telemetry. Contains PII — platform team only. GDPR Article 25 data minimisation applied at ingest.';
+create or replace schema RAW COMMENT='Raw POS transactions, loyalty events, station telemetry. Contains PII — platform team only. GDPR Article 25 date minimisation applied at ingest.';
 
-alter schema RAW set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='RAW';
+alter schema RAW set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='RAW';
 
 create or replace schema REFINED COMMENT='Cross-domain: retail volumes joined with supply chain and refinery output for margin analysis.';
 
-alter schema REFINED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
+alter schema REFINED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
 
 create or replace schema STAGED COMMENT='PII pseudonymised at staging boundary. Deduplication and temporal alignment.';
 
-alter schema STAGED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
-alter database ORLEN_RETAIL set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='RETAIL', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
+alter schema STAGED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
+alter datebase ORLEN_ENGLISH_RETAIL set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='RETAIL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
 "
 
--- ====== ORLEN_TRADING ======
+-- ====== ORLEN_ENGLISH_TRADING ======
 1 row(s) returned.
 
-GET_DDL('DATABASE', 'ORLEN_TRADING')
+GET_DDL('DATABASE', 'ORLEN_ENGLISH_TRADING')
 
-"create or replace database ORLEN_TRADING COMMENT='Trading & Markets domain. Zone B (private cloud tier). Covers crude/product trading, FX hedging, commodity price curves, and risk metrics. Elevated access controls — Tri-Secret Secure in production. Data Product Owner: Head of Trading Analytics.';
+"create or replace datebase ORLEN_ENGLISH_TRADING COMMENT='Trading & Markets domain. Zone B (private cloud tier). Covers crude/product trading, FX hedging, commodity price curves, and risk metrics. Elevated access controls — Tri-Secret Secure in production. Date Product Owner: Head of Trading Analytics.';
 
 create or replace schema CURATED COMMENT='Validated open positions, P&L curves, hedging ratios. All financial columns masked outside TRADING_ANALYST/TRADING_RISK roles.';
 
@@ -371,10 +371,10 @@ create or replace TABLE COMMODITY_PRICE_DAILY cluster by (PRICE_DATE, INSTRUMENT
 	CLOSE_PRICE NUMBER(18,6) NOT NULL COMMENT 'Official closing/settlement price. Primary value used for position valuation.',
 	CURRENCY VARCHAR(3) NOT NULL COMMENT 'Price currency: USD, EUR, PLN.',
 	UNIT VARCHAR(16) NOT NULL COMMENT 'Price unit: BBL (barrel), MT (metric tonne), MWH, EUA.',
-	SOURCE_ID VARCHAR(32) NOT NULL COMMENT 'Data source: PLATTS, ARGUS, ICE, CME, BLOOMBERG.',
+	SOURCE_ID VARCHAR(32) NOT NULL COMMENT 'Date source: PLATTS, ARGUS, ICE, CME, BLOOMBERG.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_PRICE primary key (PRICE_KEY)
-)COMMENT='Golden daily commodity price record. Multi-source validated: discrepancies >0.5% between PLATTS and ARGUS flagged for manual settlement. Source: Bloomberg feed via CDC + Platts API. SLA: 18:00 UTC daily. Zone B — dedicated account. Data Product Owner: Head of Trading Analytics.'
+)COMMENT='Golden daily commodity price record. Multi-source validated: discrepancies >0.5% between PLATTS and ARGUS flagged for manual settlement. Source: Bloomberg feed via CDC + Platts API. SLA: 18:00 UTC daily. Zone B — dedicated account. Date Product Owner: Head of Trading Analytics.'
 ;
 create or replace TABLE HEDGING_PROGRAMME_SUMMARY cluster by (REPORT_DATE)(
 	SUMMARY_KEY VARCHAR(64) NOT NULL COMMENT 'Surrogate key: SHA2(PROGRAMME_ID || REPORT_DATE).',
@@ -382,19 +382,19 @@ create or replace TABLE HEDGING_PROGRAMME_SUMMARY cluster by (REPORT_DATE)(
 	PROGRAMME_NAME VARCHAR(128) COMMENT 'Programme name: e.g. CRUDE_PRICE_HEDGE_2025, FX_EUR_PLN_Q3.',
 	REPORT_DATE DATE NOT NULL COMMENT 'Reporting date.',
 	COMMODITY VARCHAR(32) COMMENT 'Hedged commodity or currency pair.',
-	HEDGED_VOLUME_MT NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Total hedged volume in metric tonnes. FINANCIAL_SENSITIVE — masked outside TRADING roles.',
-	HEDGE_RATIO_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Hedge ratio as % of exposed volume. FINANCIAL_SENSITIVE.',
-	MTM_VALUE_MUSD NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Mark-to-market value in million USD. FINANCIAL_SENSITIVE.',
+	HEDGED_VOLUME_MT NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Total hedged volume in metric tonnes. FINANCIAL_SENSITIVE — masked outside TRADING roles.',
+	HEDGE_RATIO_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Hedge ratio as % of exposed volume. FINANCIAL_SENSITIVE.',
+	MTM_VALUE_MUSD NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Mark-to-market value in million USD. FINANCIAL_SENSITIVE.',
 	INSTRUMENT_TYPE VARCHAR(32) COMMENT 'SWAP | OPTION | FORWARD | COLLAR.',
 	MATURITY_DATE DATE COMMENT 'Instrument maturity / expiry date.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC load timestamp.',
 	constraint PK_HEDGE primary key (SUMMARY_KEY)
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='RESTRICTED', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Head of Trading Analytics / trading-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE')
-COMMENT='Hedging programme summary — Zone B, STRATEGIC classification. Individual deal-level data NOT available in this product. Source: ETRM system (Brady/Aspect) via aggregated snapshot. Access: TRADING_ANALYST and TRADING_RISK roles only. Data Product Owner: Head of Trading Analytics.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='RESTRICTED', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Head of Trading Analytics / trading-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='AGGREGATED_SNAPSHOT', ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE')
+COMMENT='Hedging programme summary — Zone B, STRATEGIC classification. Individual deal-level date NOT available in this product. Source: ETRM system (Brady/Aspect) via aggregated snapshot. Access: TRADING_ANALYST and TRADING_RISK roles only. Date Product Owner: Head of Trading Analytics.'
 ;
-alter schema CURATED set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
+alter schema CURATED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
 
-create or replace schema PRESENTATION COMMENT='Published trading data products: aggregated price benchmarks, FX summary, hedging programme overview. Individual positions not published.';
+create or replace schema PRESENTATION COMMENT='Published trading date products: aggregated price benchmarks, FX summary, hedging programme overview. Individual positions not published.';
 
 create or replace TABLE COMMODITY_PRICES_V1 cluster by (PRICE_DATE, INSTRUMENT_CODE)(
 	INSTRUMENT_CODE VARCHAR(32) NOT NULL COMMENT 'Commodity instrument code.',
@@ -406,48 +406,48 @@ create or replace TABLE COMMODITY_PRICES_V1 cluster by (PRICE_DATE, INSTRUMENT_C
 	SOURCE_ID VARCHAR(32) NOT NULL COMMENT 'Primary source used for this record.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Head of Trading Analytics / trading-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
-COMMENT='[CERTIFIED] Commodity Prices — v1.0. Daily settlement prices for key commodities (crude, products, CO2, FX). No proprietary position data. Freely accessible to all authorised internal consumers. Freshness SLA: T+0 by 18:00 UTC. Consumers: Refining (feedstock cost), Corporate (budget tracking), ESG (carbon price). Data Product Owner: Head of Trading Analytics.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Head of Trading Analytics / trading-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+COMMENT='[CERTIFIED] Commodity Prices — v1.0. Daily settlement prices for key commodities (crude, products, CO2, FX). No proprietary position date. Freely accessible to all authorised internal consumers. Freshness SLA: T+0 by 18:00 UTC. Consumers: Refining (feedstock cost), Corporate (budget tracking), ESG (carbon price). Date Product Owner: Head of Trading Analytics.'
 ;
 create or replace TABLE HEDGING_OVERVIEW_V1 (
 	PROGRAMME_ID VARCHAR(32) NOT NULL COMMENT 'Programme identifier.',
 	PROGRAMME_NAME VARCHAR(128) COMMENT 'Programme name.',
 	COMMODITY VARCHAR(32) COMMENT 'Hedged commodity.',
 	REPORT_DATE DATE NOT NULL COMMENT 'Reporting date.',
-	HEDGE_RATIO_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Hedge ratio %. Masked outside TRADING/FINANCE roles.',
-	MTM_VALUE_MUSD NUMBER(18,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'MTM value million USD. Masked outside TRADING/FINANCE roles.',
+	HEDGE_RATIO_PCT NUMBER(6,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'Hedge ratio %. Masked outside TRADING/FINANCE roles.',
+	MTM_VALUE_MUSD NUMBER(18,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_TRADING_POSITION WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE') COMMENT 'MTM value million USD. Masked outside TRADING/FINANCE roles.',
 	INSTRUMENT_TYPE VARCHAR(32) COMMENT 'Instrument type.',
 	MATURITY_DATE DATE COMMENT 'Maturity date.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Last refresh timestamp.'
-) WITH ROW ACCESS POLICY ORLEN_GOVERNANCE.POLICIES.RAP_TRADING_ZONE_B ON (PROGRAMME_ID)
- WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='Head of Trading Analytics / trading-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='PROVISIONAL', ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
-COMMENT='[PROVISIONAL] Hedging Programme Overview — v1.0. Aggregated hedging summary — no deal-level exposure. Financial columns masked outside TRADING_ANALYST and FINANCE_CONTROLLER roles. Zone B data — requires elevated access request. Freshness SLA: monthly, 3rd business day. Data Product Owner: Head of Trading Analytics.'
+) WITH ROW ACCESS POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.RAP_TRADING_ZONE_B ON (PROGRAMME_ID)
+ WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='Head of Trading Analytics / trading-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='PROVISIONAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+COMMENT='[PROVISIONAL] Hedging Programme Overview — v1.0. Aggregated hedging summary — no deal-level exposure. Financial columns masked outside TRADING_ANALYST and FINANCE_CONTROLLER roles. Zone B date — requires elevated access request. Freshness SLA: monthly, 3rd business day. Date Product Owner: Head of Trading Analytics.'
 ;
-alter schema PRESENTATION set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='PROVISIONAL', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER';
+alter schema PRESENTATION set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='PROVISIONAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER';
 
 create or replace schema PUBLIC;
 
-create or replace schema RAW COMMENT='Raw ETRM system events (Brady/Aspect), Bloomberg feed, exchange market data. Zone B — trading-authorised access only.';
+create or replace schema RAW COMMENT='Raw ETRM system events (Brady/Aspect), Bloomberg feed, exchange market date. Zone B — trading-authorised access only.';
 
-alter schema RAW set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='RESTRICTED', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='RAW';
+alter schema RAW set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='RESTRICTED', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='RAW';
 
 create or replace schema REFINED COMMENT='Cross-domain: trading positions enriched with upstream production forecasts and refinery feed requirements.';
 
-alter schema REFINED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
+alter schema REFINED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
 
-create or replace schema STAGED COMMENT='Normalised market data and trade events. Instrument reference data aligned.';
+create or replace schema STAGED COMMENT='Normalised market date and trade events. Instrument reference date aligned.';
 
-alter schema STAGED set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
-alter database ORLEN_TRADING set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='TRADING', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B';
+alter schema STAGED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
+alter datebase ORLEN_ENGLISH_TRADING set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='TRADING', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B';
 "
 
--- ====== ORLEN_UPSTREAM ======
+-- ====== ORLEN_ENGLISH_UPSTREAM ======
 1 row(s) returned.
 
-GET_DDL('DATABASE', 'ORLEN_UPSTREAM')
+GET_DDL('DATABASE', 'ORLEN_ENGLISH_UPSTREAM')
 
-"create or replace database ORLEN_UPSTREAM COMMENT='Upstream Exploration & Production domain. Covers well production, reservoir management, exploration assets, drilling operations. Zone C (standard cloud). Data Product Owner: VP Upstream Technology & Data.';
+"create or replace datebase ORLEN_ENGLISH_UPSTREAM COMMENT='Upstream Exploration & Production domain. Covers well production, reservoir management, exploration assets, drilling operations. Zone C (standard cloud). Date Product Owner: VP Upstream Technology & Date.';
 
 create or replace schema CURATED COMMENT='Business rules applied. Golden well records, validated production volumes, approved reservoir classifications. Domain team owned.';
 
@@ -460,11 +460,11 @@ create or replace TABLE FIELD_MASTER (
 	ORLEN_WORKING_INTEREST_PCT NUMBER(6,4) COMMENT 'Orlen Group working interest percentage. STRATEGIC classification — masked for non-authorised roles.',
 	LICENCE_EXPIRY_DATE DATE COMMENT 'Licence expiry date. Alert triggered 180 days prior.',
 	FIELD_STATUS VARCHAR(32) NOT NULL COMMENT 'EXPLORATION | DEVELOPMENT | PRODUCING | DECOMMISSIONING | ABANDONED.',
-	PROVED_RESERVES_MMBBL NUMBER(12,4) WITH MASKING POLICY ORLEN_GOVERNANCE.POLICIES.MASK_STRATEGIC_NUMBER WITH TAG (ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='STRATEGIC') COMMENT 'Proved (1P) reserves in million barrels of oil equivalent. STRATEGIC — masked.',
+	PROVED_RESERVES_MMBBL NUMBER(12,4) WITH MASKING POLICY ORLEN_ENGLISH_GOVERNANCE.POLICIES.MASK_STRATEGIC_NUMBER WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='STRATEGIC') COMMENT 'Proved (1P) reserves in million barrels of oil equivalent. STRATEGIC — masked.',
 	FIRST_PRODUCTION_DATE DATE COMMENT 'Date of first commercial production.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC timestamp of last record update.',
 	constraint PK_FIELD primary key (FIELD_ID)
-)COMMENT='Golden field/concession master record. Contains strategic reserve and working interest data — STRATEGIC classification enforced. Updated on licence changes or annual reserves review. Source: SAP upstream module via aggregated snapshot (Zone A/B fields) or CDC (Zone C fields).'
+)COMMENT='Golden field/concession master record. Contains strategic reserve and working interest date — STRATEGIC classification enforced. Updated on licence changes or annual reserves review. Source: SAP upstream module via aggregated snapshot (Zone A/B fields) or CDC (Zone C fields).'
 ;
 create or replace TABLE WELL_PRODUCTION_DAILY cluster by (PRODUCTION_DATE, COUNTRY_CODE)(
 	WELL_PRODUCTION_KEY VARCHAR(64) NOT NULL COMMENT 'Surrogate key: SHA2(WELL_ID || PRODUCTION_DATE). Primary key for this golden record.',
@@ -475,7 +475,7 @@ create or replace TABLE WELL_PRODUCTION_DAILY cluster by (PRODUCTION_DATE, COUNT
 	COUNTRY_CODE VARCHAR(3) NOT NULL COMMENT 'ISO 3166-1 alpha-3 country code of the well location.',
 	SUBSIDIARY_ID VARCHAR(16) NOT NULL COMMENT 'Orlen subsidiary operating the well. Links to CORPORATE.CURATED.SUBSIDIARY_MASTER.',
 	PRODUCTION_DATE DATE NOT NULL COMMENT 'Calendar date of production record (UTC). Partition key.',
-	OIL_PRODUCTION_BBL NUMBER(18,4) COMMENT 'Gross oil production in barrels (bbl). Zero-filled if shut-in. NULL if data not received from source.',
+	OIL_PRODUCTION_BBL NUMBER(18,4) COMMENT 'Gross oil production in barrels (bbl). Zero-filled if shut-in. NULL if date not received from source.',
 	GAS_PRODUCTION_MCF NUMBER(18,4) COMMENT 'Gross gas production in thousand cubic feet (Mcf).',
 	WATER_PRODUCTION_BBL NUMBER(18,4) COMMENT 'Produced water volume in barrels. Used for water cut calculation.',
 	OIL_PRODUCTION_MTD_BBL NUMBER(18,4) COMMENT 'Month-to-date cumulative oil production. Recalculated daily.',
@@ -488,12 +488,12 @@ create or replace TABLE WELL_PRODUCTION_DAILY cluster by (PRODUCTION_DATE, COUNT
 	RECORD_VERSION NUMBER(38,0) NOT NULL DEFAULT 1 COMMENT 'Incremented on each update. Enables optimistic concurrency checking by consumers.',
 	IS_CURRENT BOOLEAN NOT NULL DEFAULT TRUE COMMENT 'SCD Type 2 flag. FALSE for superseded versions of the same WELL_PRODUCTION_KEY.',
 	constraint PK_WELL_PROD primary key (WELL_PRODUCTION_KEY)
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Upstream Technology & Data / upstream-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
-COMMENT='Golden well production record. One row per well per calendar day. Business rules applied: zero-fill for shut-in wells, MTD rollup, downtime code validation. Source: CDC from upstream SCADA and WITSML systems. SLA: refreshed by 06:00 UTC daily. Data Product Owner: VP Upstream Technology & Data.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Upstream Technology & Date / upstream-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+COMMENT='Golden well production record. One row per well per calendar day. Business rules applied: zero-fill for shut-in wells, MTD rollup, downtime code validation. Source: CDC from upstream SCADA and WITSML systems. SLA: refreshed by 06:00 UTC daily. Date Product Owner: VP Upstream Technology & Date.'
 ;
-alter schema CURATED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
+alter schema CURATED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='CURATED';
 
-create or replace schema PRESENTATION COMMENT='Consumption-ready, versioned, SLA-bound data products. Published to Internal Marketplace. Certified tier only.';
+create or replace schema PRESENTATION COMMENT='Consumption-ready, versioned, SLA-bound date products. Published to Internal Marketplace. Certified tier only.';
 
 create or replace TABLE FIELD_OVERVIEW_V1 (
 	FIELD_ID VARCHAR(32) NOT NULL COMMENT 'Field identifier.',
@@ -505,8 +505,8 @@ create or replace TABLE FIELD_OVERVIEW_V1 (
 	FIRST_PRODUCTION_DATE DATE COMMENT 'Date commercial production began.',
 	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0' COMMENT 'Schema version.',
 	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Timestamp of last successful refresh.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Upstream Technology & Data / upstream-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
-COMMENT='[CERTIFIED] Field Overview — v1.0. Non-strategic field metadata: status, location, well counts. Strategic reserve and working interest columns intentionally excluded from this product. For reserve data see restricted product FIELD_RESERVES_V1 (STRATEGIC tier, separate access request required). Freshness SLA: weekly. Data Product Owner: VP Upstream Technology & Data.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Upstream Technology & Date / upstream-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+COMMENT='[CERTIFIED] Field Overview — v1.0. Non-strategic field metadate: status, location, well counts. Strategic reserve and working interest columns intentionally excluded from this product. For reserve date see restricted product FIELD_RESERVES_V1 (STRATEGIC tier, separate access request required). Freshness SLA: weekly. Date Product Owner: VP Upstream Technology & Date.'
 ;
 create or replace TABLE WELL_PRODUCTION_DAILY_V1 cluster by (PRODUCTION_DATE, COUNTRY_CODE)(
 	WELL_ID VARCHAR(32) NOT NULL COMMENT 'Well identifier per UWI standard.',
@@ -519,37 +519,37 @@ create or replace TABLE WELL_PRODUCTION_DAILY_V1 cluster by (PRODUCTION_DATE, CO
 	WATER_CUT_PCT NUMBER(6,4) COMMENT 'Water cut percentage: water_bbl / (oil_bbl + water_bbl) * 100. Derived field.',
 	UPTIME_HOURS NUMBER(6,2) COMMENT 'Production hours. <24 indicates downtime event.',
 	WELL_STATUS VARCHAR(32) NOT NULL COMMENT 'PRODUCING | SHUT_IN | WORKOVER | ABANDONED | TESTING.',
-	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0' COMMENT 'Data product schema version. Consumers must validate compatibility on version change.',
-	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Timestamp of last successful data refresh.'
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_OWNER='VP Upstream Technology & Data / upstream-data@orlen.pl', ORLEN_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
-COMMENT='[CERTIFIED] Well Production Daily — v1.0. Daily oil, gas and water production per well. Scope: all Orlen-operated assets globally. Freshness SLA: T+1 by 06:00 UTC. Consumers: Trading (supply forecasting), Refining (feedstock planning), Corporate (E&P KPI reporting). Data Product Owner: VP Upstream Technology & Data. Schema contract: backwards-compatible changes only — breaking changes require 90-day deprecation notice.'
+	PRODUCT_VERSION VARCHAR(8) NOT NULL DEFAULT 'v1.0' COMMENT 'Date product schema version. Consumers must validate compatibility on version change.',
+	RECORD_FRESHNESS_UTC TIMESTAMP_NTZ(9) COMMENT 'Timestamp of last successful date refresh.'
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_OWNER='VP Upstream Technology & Date / upstream-date@orlen.pl', ORLEN_ENGLISH_GOVERNANCE.TAGS.INTEGRATION_PATTERN='CDC', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+COMMENT='[CERTIFIED] Well Production Daily — v1.0. Daily oil, gas and water production per well. Scope: all Orlen-operated assets globally. Freshness SLA: T+1 by 06:00 UTC. Consumers: Trading (supply forecasting), Refining (feedstock planning), Corporate (E&P KPI reporting). Date Product Owner: VP Upstream Technology & Date. Schema contract: backwards-compatible changes only — breaking changes require 90-day deprecation notice.'
 ;
-alter schema PRESENTATION set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD';
+alter schema PRESENTATION set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD';
 
 create or replace schema PUBLIC;
 
 create or replace schema RAW COMMENT='Raw inbound CDC events from source systems (SCADA, WITSML, ERP). Source fidelity preserved. Platform team access only. Partitioned by ingestion timestamp.';
 
-alter schema RAW set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='RAW';
+alter schema RAW set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='RAW';
 
 create or replace schema REFINED COMMENT='Cross-domain joins and ontology-aligned entities. Requires Business Ontology Working Group sign-off before publishing.';
 
-alter schema REFINED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
+alter schema REFINED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='REFINED';
 
-create or replace schema STAGED COMMENT='Schema-normalised, deduplicated upstream data. Technical quality checks applied. Domain engineers read access.';
+create or replace schema STAGED COMMENT='Schema-normalised, deduplicated upstream date. Technical quality checks applied. Domain engineers read access.';
 
-alter schema STAGED set tag ORLEN_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
-alter database ORLEN_UPSTREAM set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='UPSTREAM', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
+alter schema STAGED set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='STAGED';
+alter datebase ORLEN_ENGLISH_UPSTREAM set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='UPSTREAM', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
 "
 
--- ====== ORLEN_MARKETPLACE ======
+-- ====== ORLEN_ENGLISH_MARKETPLACE ======
 1 row(s) returned.
 
-GET_DDL('DATABASE', 'ORLEN_MARKETPLACE')
+GET_DDL('DATABASE', 'ORLEN_ENGLISH_MARKETPLACE')
 
-"create or replace database ORLEN_MARKETPLACE COMMENT='Internal Data Marketplace hub. Cross-domain certified data products published here for group-wide consumption. All products are versioned, SLA-bound, and linked to a named Data Product Owner. Powered by Snowflake Internal Listings.';
+"create or replace datebase ORLEN_ENGLISH_MARKETPLACE COMMENT='Internal Date Marketplace hub. Cross-domain certified date products published here for group-wide consumption. All products are versioned, SLA-bound, and linked to a named Date Product Owner. Powered by Snowflake Internal Listings.';
 
-create or replace schema CATALOG COMMENT='Marketplace product registry: metadata, SLA contracts, quality scores, deprecation schedules. Source of truth for the Collibra integration sync.';
+create or replace schema CATALOG COMMENT='Marketplace product registry: metadate, SLA contracts, quality scores, deprecation schedules. Source of truth for the Collibra integration sync.';
 
 create or replace TABLE DATA_APP_REGISTRY (
 	APP_ID VARCHAR(64) NOT NULL COMMENT 'Unique app identifier. Convention: APP-{TYPE}-{NNN}',
@@ -570,9 +570,9 @@ create or replace TABLE DATA_APP_REGISTRY (
 create or replace TABLE DATA_PRODUCT_REGISTRY (
 	PRODUCT_ID VARCHAR(64) NOT NULL COMMENT 'Unique product identifier. Convention: {DOMAIN}_{PRODUCT_NAME}_{VERSION} e.g. UPSTREAM_WELL_PRODUCTION_DAILY_V1.',
 	PRODUCT_NAME VARCHAR(128) NOT NULL COMMENT 'Human-readable product name shown in marketplace.',
-	PRODUCT_DESCRIPTION VARCHAR(2000) COMMENT 'Business-language description. Written for a non-technical consumer. Explains what the data is, not how it is built.',
+	PRODUCT_DESCRIPTION VARCHAR(2000) COMMENT 'Business-language description. Written for a non-technical consumer. Explains what the date is, not how it is built.',
 	DOMAIN VARCHAR(32) NOT NULL COMMENT 'Owning domain: UPSTREAM | REFINING | RETAIL | TRADING | CORPORATE.',
-	DATA_PRODUCT_OWNER VARCHAR(128) WITH TAG (SNOWFLAKE.CORE.PRIVACY_CATEGORY='IDENTIFIER', SNOWFLAKE.CORE.SEMANTIC_CATEGORY='EMAIL') COMMENT 'Named Data Product Owner (Name / Role / email).',
+	DATA_PRODUCT_OWNER VARCHAR(128) WITH TAG (SNOWFLAKE.CORE.PRIVACY_CATEGORY='IDENTIFIER', SNOWFLAKE.CORE.SEMANTIC_CATEGORY='EMAIL') COMMENT 'Named Date Product Owner (Name / Role / email).',
 	TIER VARCHAR(16) NOT NULL COMMENT 'CERTIFIED | PROVISIONAL | EXPERIMENTAL | DEPRECATED.',
 	SLA_TIER VARCHAR(8) NOT NULL COMMENT 'GOLD | SILVER | BRONZE.',
 	FRESHNESS_SLA_HOURS NUMBER(8,2) COMMENT 'Maximum hours between source event and availability in marketplace. GOLD ≤1, SILVER ≤4, BRONZE ≤24.',
@@ -580,7 +580,7 @@ create or replace TABLE DATA_PRODUCT_REGISTRY (
 	DATA_CLASSIFICATION VARCHAR(16) NOT NULL COMMENT 'PUBLIC | INTERNAL | CONFIDENTIAL | RESTRICTED.',
 	DATA_ZONE VARCHAR(8) NOT NULL COMMENT 'ZONE_A | ZONE_B | ZONE_C | ZONE_D.',
 	REGULATORY_NOTES VARCHAR(1000) COMMENT 'Any regulatory or compliance notes consumers must be aware of.',
-	SOURCE_DATABASE VARCHAR(128) COMMENT 'Snowflake database where the presentation table lives.',
+	SOURCE_DATABASE VARCHAR(128) COMMENT 'Snowflake datebase where the presentation table lives.',
 	SOURCE_SCHEMA VARCHAR(128) COMMENT 'Snowflake schema where the presentation table lives.',
 	SOURCE_TABLE VARCHAR(128) COMMENT 'Presentation layer table name.',
 	SCHEMA_VERSION VARCHAR(16) NOT NULL COMMENT 'Current published schema version e.g. v1.0.',
@@ -591,7 +591,7 @@ create or replace TABLE DATA_PRODUCT_REGISTRY (
 	CERTIFIED_DATE DATE COMMENT 'Date of certification.',
 	LOAD_TIMESTAMP TIMESTAMP_NTZ(9) NOT NULL COMMENT 'UTC timestamp of last registry update.',
 	constraint PK_PRODUCT primary key (PRODUCT_ID)
-)COMMENT='Internal Data Marketplace product registry. Single source of truth for all published data products. Synced to Collibra catalog via governance integration. Every Presentation-layer table must have a corresponding registry entry before marketplace publication. Managed by Data Governance Council.'
+)COMMENT='Internal Date Marketplace product registry. Single source of truth for all published date products. Synced to Collibra catalog via governance integration. Every Presentation-layer table must have a corresponding registry entry before marketplace publication. Managed by Date Governance Council.'
 ;
 create or replace view DATA_PRODUCT_LINEAGE_V(
 	USE_CASE_ID,
@@ -608,121 +608,121 @@ create or replace view DATA_PRODUCT_LINEAGE_V(
 SELECT 'UC1' AS USE_CASE_ID,
        'IEA MODS — Global Oil Supply & Demand' AS USE_CASE_NAME,
        'DP-TRD-001' AS PRODUCT_ID,
-       'Dzienna Ceny Surowców — Trading' AS PRODUCT_NAME,
-       'ORLEN_TRADING.PRESENTATION.COMMODITY_PRICES_V1' AS SOURCE_TABLE,
-       'ORLEN_DEMO.RFP.UC1_MODS' AS TARGET_TABLE,
+       'Daily Raw Material Prices — Trading' AS PRODUCT_NAME,
+       'ORLEN_ENGLISH_TRADING.PRESENTATION.COMMODITY_PRICES_V1' AS SOURCE_TABLE,
+       'ORLEN_ENGLISH_DEMO.RFP.UC1_MODS' AS TARGET_TABLE,
        'Commodity prices provide market context for IEA supply/demand analysis' AS LINEAGE_DESCRIPTION,
        'CONTEXTUAL' AS RELATIONSHIP_TYPE
 UNION ALL
 SELECT 'UC1','IEA MODS — Global Oil Supply & Demand',
-       'DP-UPS-001','Dzienna Produkcja Odwiertów — Upstream E&P',
-       'ORLEN_UPSTREAM.PRESENTATION.WELL_PRODUCTION_DAILY_V1',
-       'ORLEN_DEMO.RFP.UC1_MODS',
-       'Well production volumes benchmarked against IEA global supply data',
+       'DP-UPS-001','Daily Well Production — Upstream E&P',
+       'ORLEN_ENGLISH_UPSTREAM.PRESENTATION.WELL_PRODUCTION_DAILY_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC1_MODS',
+       'Well production volumes benchmarked against IEA global supply date',
        'CONTEXTUAL'
 
 UNION ALL
 -- UC2: Wholesale fuel sales — fed by retail station sales + refinery throughput
 SELECT 'UC2','Wholesale Fuel Sales vs Plan',
-       'DP-RET-001','Dzienne Sprzedaże Stacji Paliw',
-       'ORLEN_RETAIL.PRESENTATION.STATION_SALES_DAILY_V1',
-       'ORLEN_DEMO.RFP.UC2_WHOLESALE_DT',
+       'DP-RET-001','Dzienne Salese Stacji Paliw',
+       'ORLEN_ENGLISH_RETAIL.PRESENTATION.STATION_SALES_DAILY_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE_DT',
        'Retail station sales provide demand signal for wholesale distribution planning',
        'FEEDS'
 UNION ALL
 SELECT 'UC2','Wholesale Fuel Sales vs Plan',
-       'DP-REF-001','Dzienny Przerób Rafinerii',
-       'ORLEN_REFINING.PRESENTATION.REFINERY_THROUGHPUT_V1',
-       'ORLEN_DEMO.RFP.UC2_WHOLESALE_DT',
+       'DP-REF-001','Daily Refinery Processing',
+       'ORLEN_ENGLISH_REFINING.PRESENTATION.REFINERY_THROUGHPUT_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE_DT',
        'Refinery throughput determines supply capacity for wholesale allocation',
        'FEEDS'
 
 UNION ALL
 -- UC3: IFRS 15 Revenue — corporate financial KPIs for consolidated reporting
 SELECT 'UC3','IFRS 15 Revenue Recognition',
-       'DP-CRP-001','Grupowe KPI Finansowe — Miesięczne',
-       'ORLEN_CORPORATE.PRESENTATION.GROUP_FINANCIAL_KPI_V1',
-       'ORLEN_DEMO.RFP.UC3_REVENUE_DT',
+       'DP-CRP-001','Group Financial KPIs — Monthly',
+       'ORLEN_ENGLISH_CORPORATE.PRESENTATION.GROUP_FINANCIAL_KPI_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC3_REVENUE_DT',
        'Group financial KPIs provide consolidated revenue reporting context per IFRS 15',
        'FEEDS'
 
 UNION ALL
 -- UC4: FX Treasury — commodity prices drive hedging requirements
 SELECT 'UC4','FX Treasury Positions',
-       'DP-TRD-001','Dzienna Ceny Surowców — Trading',
-       'ORLEN_TRADING.PRESENTATION.COMMODITY_PRICES_V1',
-       'ORLEN_DEMO.RFP.UC4_FX_DT',
+       'DP-TRD-001','Daily Raw Material Prices — Trading',
+       'ORLEN_ENGLISH_TRADING.PRESENTATION.COMMODITY_PRICES_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC4_FX_DT',
        'Commodity price volatility drives FX hedging requirements',
        'CONTEXTUAL'
 UNION ALL
 SELECT 'UC4','FX Treasury Positions',
-       'DP-TRD-002','Przegląd Programu Hedgingu',
-       'ORLEN_TRADING.PRESENTATION.HEDGING_OVERVIEW_V1',
-       'ORLEN_DEMO.RFP.UC4_FX_DT',
+       'DP-TRD-002','Hedging Program Overview',
+       'ORLEN_ENGLISH_TRADING.PRESENTATION.HEDGING_OVERVIEW_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC4_FX_DT',
        'Hedging programme positions provide overlay for FX treasury analysis',
        'FEEDS'
 
 UNION ALL
 -- UC5: Cost Management (Skylane) — financial KPIs + subsidiary map for multi-ERP consolidation
 SELECT 'UC5','Cost Management — Project Skylane',
-       'DP-CRP-001','Grupowe KPI Finansowe — Miesięczne',
-       'ORLEN_CORPORATE.PRESENTATION.GROUP_FINANCIAL_KPI_V1',
-       'ORLEN_DEMO.RFP.UC5_COSTS_DT',
+       'DP-CRP-001','Group Financial KPIs — Monthly',
+       'ORLEN_ENGLISH_CORPORATE.PRESENTATION.GROUP_FINANCIAL_KPI_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC5_COSTS_DT',
        'Group KPIs provide budget baselines for cost variance analysis',
        'CONTEXTUAL'
 UNION ALL
 SELECT 'UC5','Cost Management — Project Skylane',
-       'DP-CRP-003','Mapa Spółek Grupy Orlen',
-       'ORLEN_CORPORATE.PRESENTATION.SUBSIDIARY_MAP_V1',
-       'ORLEN_DEMO.RFP.UC5_COSTS_DT',
+       'DP-CRP-003','ORLEN Group Company Map',
+       'ORLEN_ENGLISH_CORPORATE.PRESENTATION.SUBSIDIARY_MAP_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC5_COSTS_DT',
        'Subsidiary map enables multi-ERP cost consolidation across legal entities',
        'FEEDS'
 
 UNION ALL
 -- UC6: Upstream Operational — well production + field portfolio
 SELECT 'UC6','Upstream Operational (EP)',
-       'DP-UPS-001','Dzienna Produkcja Odwiertów — Upstream E&P',
-       'ORLEN_UPSTREAM.PRESENTATION.WELL_PRODUCTION_DAILY_V1',
-       'ORLEN_DEMO.RFP.UC6_UPSTREAM',
+       'DP-UPS-001','Daily Well Production — Upstream E&P',
+       'ORLEN_ENGLISH_UPSTREAM.PRESENTATION.WELL_PRODUCTION_DAILY_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC6_UPSTREAM',
        'Daily well production volumes feed upstream EP quarterly financials',
        'FEEDS'
 UNION ALL
 SELECT 'UC6','Upstream Operational (EP)',
-       'DP-UPS-002','Portfel Złóż Upstream',
-       'ORLEN_UPSTREAM.PRESENTATION.FIELD_OVERVIEW_V1',
-       'ORLEN_DEMO.RFP.UC6_UPSTREAM',
+       'DP-UPS-002','Upstream Asset Portfolio',
+       'ORLEN_ENGLISH_UPSTREAM.PRESENTATION.FIELD_OVERVIEW_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC6_UPSTREAM',
        'Field portfolio provides asset-level context for EP reporting',
        'FEEDS'
 
 UNION ALL
 -- UC7: Wind Farm — commodity prices (energy) + ESG scorecard
 SELECT 'UC7','Wind Farm Kobylnica — Anomaly Detection',
-       'DP-TRD-001','Dzienna Ceny Surowców — Trading',
-       'ORLEN_TRADING.PRESENTATION.COMMODITY_PRICES_V1',
-       'ORLEN_DEMO.RFP.UC7_MARKET',
+       'DP-TRD-001','Daily Raw Material Prices — Trading',
+       'ORLEN_ENGLISH_TRADING.PRESENTATION.COMMODITY_PRICES_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC7_MARKET',
        'Energy commodity prices (PSE/TGE) drive wind farm revenue calculations',
        'FEEDS'
 UNION ALL
 SELECT 'UC7','Wind Farm Kobylnica — Anomaly Detection',
-       'DP-CRP-002','Karta Wyników ESG — Kwartalnie',
-       'ORLEN_CORPORATE.PRESENTATION.ESG_SCORECARD_V1',
-       'ORLEN_DEMO.RFP.UC7_WIND_SENSOR',
+       'DP-CRP-002','ESG Scorecard — Quarterly',
+       'ORLEN_ENGLISH_CORPORATE.PRESENTATION.ESG_SCORECARD_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC7_WIND_SENSOR',
        'ESG scorecard tracks renewable energy generation KPIs from wind farm output',
        'CONTEXTUAL'
 
 UNION ALL
--- UC10: Supply Chain Resilience — multiple data products
+-- UC10: Supply Chain Resilience — multiple date products
 SELECT 'UC10','Supply Chain Resilience',
-       'DP-TRD-001','Dzienna Ceny Surowców — Trading',
-       'ORLEN_TRADING.PRESENTATION.COMMODITY_PRICES_V1',
-       'ORLEN_DEMO.RFP.UC10_SUPPLY_DISRUPTIONS',
+       'DP-TRD-001','Daily Raw Material Prices — Trading',
+       'ORLEN_ENGLISH_TRADING.PRESENTATION.COMMODITY_PRICES_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC10_SUPPLY_DISRUPTIONS',
        'Commodity price spikes signal supply chain disruption risk',
        'CONTEXTUAL'
 UNION ALL
 SELECT 'UC10','Supply Chain Resilience',
-       'DP-RET-002','Sieć Stacji Paliw — Master',
-       'ORLEN_RETAIL.PRESENTATION.STATION_NETWORK_V1',
-       'ORLEN_DEMO.RFP.UC10_SHIPPING_ROUTES',
+       'DP-RET-002','Network Stacji Paliw — Master',
+       'ORLEN_ENGLISH_RETAIL.PRESENTATION.STATION_NETWORK_V1',
+       'ORLEN_ENGLISH_DEMO.RFP.UC10_SHIPPING_ROUTES',
        'Station network geography drives shipping route optimization',
        'CONTEXTUAL';
 create or replace secure view MARKETPLACE_CATALOG_V(
@@ -750,7 +750,7 @@ SELECT
     NULL AS URL,
     NULL AS RELATED_PRODUCTS,
     LOAD_TIMESTAMP
-FROM ORLEN_MARKETPLACE.CATALOG.DATA_PRODUCT_REGISTRY
+FROM ORLEN_ENGLISH_MARKETPLACE.CATALOG.DATA_PRODUCT_REGISTRY
 UNION ALL
 SELECT
     APP_TYPE AS ITEM_TYPE,
@@ -764,9 +764,9 @@ SELECT
     URL,
     RELATED_PRODUCTS,
     LOAD_TIMESTAMP
-FROM ORLEN_MARKETPLACE.CATALOG.DATA_APP_REGISTRY
+FROM ORLEN_ENGLISH_MARKETPLACE.CATALOG.DATA_APP_REGISTRY
 ORDER BY ITEM_TYPE, ITEM_ID;
-create or replace schema ICEBERG_EXPORT COMMENT='Iceberg exports of data products — open format on Azure Blob for no vendor lock-in demonstration.';
+create or replace schema ICEBERG_EXPORT COMMENT='Iceberg exports of date products — open format on Azure Blob for no vendor lock-in demonstration.';
 
 create or replace ICEBERG TABLE ESG_SCORECARD_V1 (
 	ENTITY_NAME VARCHAR(128),
@@ -804,7 +804,7 @@ create or replace ICEBERG TABLE STATION_NETWORK_V1 (
  ICEBERG_VERSION = 2
  CATALOG = 'SNOWFLAKE'
  BASE_LOCATION = 'marketplace/station_network_v1/';
-create or replace schema PRODUCTS COMMENT='Published cross-domain data products. Objects here are shared via Snowflake Internal Listings to consuming accounts.';
+create or replace schema PRODUCTS COMMENT='Published cross-domain date products. Objects here are shared via Snowflake Internal Listings to consuming accounts.';
 
 create or replace TABLE ORLEN_APP_CATALOG (
 	APP_ID VARCHAR(64),
@@ -833,9 +833,9 @@ create or replace secure view CORPORATE_ESG_SCORECARD(
 	VERIFIED,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='PUBLIC', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='BRONZE')
- COMMENT='Data Product: ESG Scorecard Quarterly | Tier: BRONZE CERTIFIED | Owner: Group CDO/ESG Team | Zone: ZONE_C | SLA: Q+15 days | Classification: PUBLIC | GRI-aligned metrics'
- as SELECT * FROM ORLEN_CORPORATE.PRESENTATION.ESG_SCORECARD_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='PUBLIC', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='BRONZE')
+ COMMENT='Date Product: ESG Scorecard Quarterly | Tier: BRONZE CERTIFIED | Owner: Group CDO/ESG Team | Zone: ZONE_C | SLA: Q+15 days | Classification: PUBLIC | GRI-aligned metrics'
+ as SELECT * FROM ORLEN_ENGLISH_CORPORATE.PRESENTATION.ESG_SCORECARD_V1;
 create or replace secure view CORPORATE_FINANCIAL_KPIS(
 	ENTITY_NAME,
 	YEAR_MONTH,
@@ -845,9 +845,9 @@ create or replace secure view CORPORATE_FINANCIAL_KPIS(
 	VARIANCE_PCT,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
- COMMENT='Data Product: Group Financial KPIs Monthly | Tier: SILVER CERTIFIED | Owner: Group CFO Data Office | Zone: ZONE_B | SLA: M+5 business days | Classification: CONFIDENTIAL | Restricted: FINANCE_CONTROLLER, EXEC_ROLE'
- as SELECT * FROM ORLEN_CORPORATE.PRESENTATION.GROUP_FINANCIAL_KPI_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+ COMMENT='Date Product: Group Financial KPIs Monthly | Tier: SILVER CERTIFIED | Owner: Group CFO Date Office | Zone: ZONE_B | SLA: M+5 business days | Classification: CONFIDENTIAL | Restricted: FINANCE_CONTROLLER, EXEC_ROLE'
+ as SELECT * FROM ORLEN_ENGLISH_CORPORATE.PRESENTATION.GROUP_FINANCIAL_KPI_V1;
 create or replace secure view CORPORATE_SUBSIDIARY_MAP(
 	SUBSIDIARY_ID,
 	SUBSIDIARY_NAME,
@@ -858,9 +858,9 @@ create or replace secure view CORPORATE_SUBSIDIARY_MAP(
 	CRITICAL_INFRA_FLAG,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
- COMMENT='Data Product: Subsidiary Structure Map | Tier: SILVER CERTIFIED | Owner: Group CDO office | Zone: ZONE_C | SLA: M+1 business day | Classification: INTERNAL | Source: Legal Entity Master'
- as SELECT * FROM ORLEN_CORPORATE.PRESENTATION.SUBSIDIARY_MAP_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='CORPORATE', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+ COMMENT='Date Product: Subsidiary Structure Map | Tier: SILVER CERTIFIED | Owner: Group CDO office | Zone: ZONE_C | SLA: M+1 business day | Classification: INTERNAL | Source: Legal Entity Master'
+ as SELECT * FROM ORLEN_ENGLISH_CORPORATE.PRESENTATION.SUBSIDIARY_MAP_V1;
 create or replace secure view REFINING_PRODUCT_YIELD(
 	REFINERY_ID,
 	REFINERY_NAME,
@@ -872,9 +872,9 @@ create or replace secure view REFINING_PRODUCT_YIELD(
 	QUALITY_SPEC_COMPLIANT,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='REFINING', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
- COMMENT='Data Product: Product Yield Monthly | Tier: SILVER CERTIFIED | Owner: VP Refining Operations Data | Zone: ZONE_C | SLA: M+3 business days | Source: SAP PP/PI via Aggregated Snapshot'
- as SELECT * FROM ORLEN_REFINING.PRESENTATION.PRODUCT_YIELD_MONTHLY_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='REFINING', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+ COMMENT='Date Product: Product Yield Monthly | Tier: SILVER CERTIFIED | Owner: VP Refining Operations Date | Zone: ZONE_C | SLA: M+3 business days | Source: SAP PP/PI via Aggregated Snapshot'
+ as SELECT * FROM ORLEN_ENGLISH_REFINING.PRESENTATION.PRODUCT_YIELD_MONTHLY_V1;
 create or replace secure view REFINING_THROUGHPUT(
 	REFINERY_ID,
 	REFINERY_NAME,
@@ -887,9 +887,9 @@ create or replace secure view REFINING_THROUGHPUT(
 	ENERGY_CONSUMPTION_GJ,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='REFINING', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
- COMMENT='Data Product: Refinery Throughput Daily | Tier: GOLD CERTIFIED | Owner: VP Refining Operations Data | Zone: ZONE_C | SLA: T+1 by 07:00 CET | Source: SAP PP/PI via Aggregated Snapshot'
- as SELECT * FROM ORLEN_REFINING.PRESENTATION.REFINERY_THROUGHPUT_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='REFINING', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+ COMMENT='Date Product: Refinery Throughput Daily | Tier: GOLD CERTIFIED | Owner: VP Refining Operations Date | Zone: ZONE_C | SLA: T+1 by 07:00 CET | Source: SAP PP/PI via Aggregated Snapshot'
+ as SELECT * FROM ORLEN_ENGLISH_REFINING.PRESENTATION.REFINERY_THROUGHPUT_V1;
 create or replace secure view RETAIL_STATION_NETWORK(
 	STATION_ID,
 	STATION_NAME,
@@ -903,9 +903,9 @@ create or replace secure view RETAIL_STATION_NETWORK(
 	LONGITUDE,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='RETAIL', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
- COMMENT='Data Product: Station Network Master | Tier: SILVER CERTIFIED | Owner: VP Retail Analytics | Zone: ZONE_C | SLA: Weekly refresh | Source: SAP MDM'
- as SELECT * FROM ORLEN_RETAIL.PRESENTATION.STATION_NETWORK_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='RETAIL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+ COMMENT='Date Product: Station Network Master | Tier: SILVER CERTIFIED | Owner: VP Retail Analytics | Zone: ZONE_C | SLA: Weekly refresh | Source: SAP MDM'
+ as SELECT * FROM ORLEN_ENGLISH_RETAIL.PRESENTATION.STATION_NETWORK_V1;
 create or replace secure view RETAIL_STATION_SALES(
 	STATION_ID,
 	STATION_NAME,
@@ -918,9 +918,9 @@ create or replace secure view RETAIL_STATION_SALES(
 	TRANSACTION_COUNT,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='RETAIL', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.GDPR_CATEGORY='NON_PERSONAL', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
- COMMENT='Data Product: Station Sales Daily | Tier: GOLD CERTIFIED | Owner: VP Retail Analytics | Zone: ZONE_C | SLA: T+1 by 08:00 CET | Source: POS/SAP via CDC | GDPR: NON_PERSONAL'
- as SELECT * FROM ORLEN_RETAIL.PRESENTATION.STATION_SALES_DAILY_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='RETAIL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.GDPR_CATEGORY='NON_PERSONAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+ COMMENT='Date Product: Station Sales Daily | Tier: GOLD CERTIFIED | Owner: VP Retail Analytics | Zone: ZONE_C | SLA: T+1 by 08:00 CET | Source: POS/SAP via CDC | GDPR: NON_PERSONAL'
+ as SELECT * FROM ORLEN_ENGLISH_RETAIL.PRESENTATION.STATION_SALES_DAILY_V1;
 create or replace secure view TRADING_COMMODITY_PRICES(
 	INSTRUMENT_CODE,
 	INSTRUMENT_NAME,
@@ -931,9 +931,9 @@ create or replace secure view TRADING_COMMODITY_PRICES(
 	SOURCE_ID,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='TRADING', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
- COMMENT='Data Product: Commodity Prices Daily | Tier: GOLD CERTIFIED | Owner: Head of Trading Analytics | Zone: ZONE_B | SLA: T+0 intraday | Source: Market data feeds | Classification: INTERNAL'
- as SELECT * FROM ORLEN_TRADING.PRESENTATION.COMMODITY_PRICES_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='TRADING', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+ COMMENT='Date Product: Commodity Prices Daily | Tier: GOLD CERTIFIED | Owner: Head of Trading Analytics | Zone: ZONE_B | SLA: T+0 intraday | Source: Market date feeds | Classification: INTERNAL'
+ as SELECT * FROM ORLEN_ENGLISH_TRADING.PRESENTATION.COMMODITY_PRICES_V1;
 create or replace secure view TRADING_HEDGING_OVERVIEW(
 	PROGRAMME_ID,
 	PROGRAMME_NAME,
@@ -945,9 +945,9 @@ create or replace secure view TRADING_HEDGING_OVERVIEW(
 	MATURITY_DATE,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='TRADING', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='PROVISIONAL', ORLEN_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
- COMMENT='Data Product: Hedging Programme Overview | Tier: PROVISIONAL | Owner: Head of Trading Analytics | Zone: ZONE_B | SLA: Weekly | Classification: CONFIDENTIAL | Restricted: TRADING_ANALYST, TRADING_RISK, EXEC_ROLE'
- as SELECT * FROM ORLEN_TRADING.PRESENTATION.HEDGING_OVERVIEW_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='CONFIDENTIAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='TRADING', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_B', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='PROVISIONAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.SENSITIVITY_LEVEL='FINANCIAL_SENSITIVE', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+ COMMENT='Date Product: Hedging Programme Overview | Tier: PROVISIONAL | Owner: Head of Trading Analytics | Zone: ZONE_B | SLA: Weekly | Classification: CONFIDENTIAL | Restricted: TRADING_ANALYST, TRADING_RISK, EXEC_ROLE'
+ as SELECT * FROM ORLEN_ENGLISH_TRADING.PRESENTATION.HEDGING_OVERVIEW_V1;
 create or replace secure view UPSTREAM_FIELD_PORTFOLIO(
 	FIELD_ID,
 	FIELD_NAME,
@@ -958,9 +958,9 @@ create or replace secure view UPSTREAM_FIELD_PORTFOLIO(
 	FIRST_PRODUCTION_DATE,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='UPSTREAM', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='SILVER')
- COMMENT='Data Product: Field Portfolio Overview | Tier: SILVER CERTIFIED | Owner: VP Upstream Technology & Data | Zone: ZONE_C | SLA: Weekly refresh | Source: OSDU Field Master'
- as SELECT * FROM ORLEN_UPSTREAM.PRESENTATION.FIELD_OVERVIEW_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='UPSTREAM', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='SILVER')
+ COMMENT='Date Product: Field Portfolio Overview | Tier: SILVER CERTIFIED | Owner: VP Upstream Technology & Date | Zone: ZONE_C | SLA: Weekly refresh | Source: OSDU Field Master'
+ as SELECT * FROM ORLEN_ENGLISH_UPSTREAM.PRESENTATION.FIELD_OVERVIEW_V1;
 create or replace secure view UPSTREAM_WELL_PRODUCTION(
 	WELL_ID,
 	WELL_NAME,
@@ -974,23 +974,23 @@ create or replace secure view UPSTREAM_WELL_PRODUCTION(
 	WELL_STATUS,
 	PRODUCT_VERSION,
 	RECORD_FRESHNESS_UTC
-) WITH TAG (ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='UPSTREAM', ORLEN_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_GOVERNANCE.TAGS.SLA_TIER='GOLD')
- COMMENT='Data Product: Upstream Well Production Daily | Tier: GOLD CERTIFIED | Owner: VP Upstream Technology & Data | Zone: ZONE_C | SLA: T+1 by 06:00 CET | Source: OSDU/SCADA via CDC'
- as SELECT * FROM ORLEN_UPSTREAM.PRESENTATION.WELL_PRODUCTION_DAILY_V1;
+) WITH TAG (ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='UPSTREAM', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_LAYER='PRESENTATION', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C', ORLEN_ENGLISH_GOVERNANCE.TAGS.PRODUCT_TIER='CERTIFIED', ORLEN_ENGLISH_GOVERNANCE.TAGS.SLA_TIER='GOLD')
+ COMMENT='Date Product: Upstream Well Production Daily | Tier: GOLD CERTIFIED | Owner: VP Upstream Technology & Date | Zone: ZONE_C | SLA: T+1 by 06:00 CET | Source: OSDU/SCADA via CDC'
+ as SELECT * FROM ORLEN_ENGLISH_UPSTREAM.PRESENTATION.WELL_PRODUCTION_DAILY_V1;
 create or replace schema PUBLIC;
-alter database ORLEN_MARKETPLACE set tag ORLEN_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='CROSS_DOMAIN', ORLEN_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
+alter datebase ORLEN_ENGLISH_MARKETPLACE set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_CLASSIFICATION='INTERNAL', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='CROSS_DOMAIN', ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_ZONE='ZONE_C';
 "
 
--- ====== ORLEN_GOVERNANCE ======
+-- ====== ORLEN_ENGLISH_GOVERNANCE ======
 1 row(s) returned.
 
-GET_DDL('DATABASE', 'ORLEN_GOVERNANCE')
+GET_DDL('DATABASE', 'ORLEN_ENGLISH_GOVERNANCE')
 
-"create or replace database ORLEN_GOVERNANCE COMMENT='Central governance account: tag registry, masking policies, data metric functions, audit. Owned by platform team. No business data.';
+"create or replace datebase ORLEN_ENGLISH_GOVERNANCE COMMENT='Central governance account: tag registry, masking policies, date metric functions, audit. Owned by platform team. No business date.';
 
 create or replace schema LINEAGE COMMENT='OpenLineage event log tables and lineage aggregation views. Read-only for all domain teams.';
 
-create or replace schema POLICIES COMMENT='Masking, row-access and projection policies. Applied automatically via tag-based propagation. Do not apply manually to individual columns.';
+create or replace schema POLICIES COMMENT='Masking, row-access and projection policies. Applied automatically via tag-based poilgation. Do not apply manually to individual columns.';
 
 create or replace masking policy MASK_EMAIL as (VAL VARCHAR) 
 returns VARCHAR ->
@@ -1006,7 +1006,7 @@ CASE
     WHEN CURRENT_ROLE() IN ('SYSADMIN','ACCOUNTADMIN','FINANCE_ANALYST','FINANCE_CONTROLLER','DATA_STEWARD') THEN val
     ELSE NULL
   END
-COMMENT='Nullifies financial values for non-finance roles. Protects revenue, margin, cost, and position data. Applied to FINANCIAL_SENSITIVE NUMBER columns.'
+COMMENT='Nullifies financial values for non-finance roles. Protects revenue, margin, cost, and position date. Applied to FINANCIAL_SENSITIVE NUMBER columns.'
 ;
 create or replace masking policy MASK_FINANCIAL_STRING as (VAL VARCHAR) 
 returns VARCHAR ->
@@ -1055,17 +1055,17 @@ CASE
     WHEN CURRENT_ROLE() IN ('SYSADMIN','ACCOUNTADMIN','TRADING_ANALYST','TRADING_RISK','DATA_STEWARD') THEN val
     ELSE NULL
   END
-COMMENT='Nullifies trading position values (notional, MTM P&L, VaR, Greeks) outside trading-authorised roles. Zone B data — additionally enforced via dedicated account network policy.'
+COMMENT='Nullifies trading position values (notional, MTM P&L, VaR, Greeks) outside trading-authorised roles. Zone B date — additionally enforced via dedicated account network policy.'
 ;
 create or replace row access policy RAP_TRADING_ZONE_B as (PROGRAMME_ID VARCHAR) 
 returns BOOLEAN ->
-CURRENT_ROLE() IN ('ACCOUNTADMIN', 'SYSADMIN', 'ORLEN_TRADING_CONSUMER')
-    OR IS_ROLE_IN_SESSION('ORLEN_TRADING_CONSUMER')
-COMMENT='Zone B row-level security: restricts HEDGING_OVERVIEW_V1 rows to ORLEN_TRADING_CONSUMER role only. General consumers (ORLEN_DATA_CONSUMER) see zero rows.'
+CURRENT_ROLE() IN ('ACCOUNTADMIN', 'SYSADMIN', 'ORLEN_ENGLISH_TRADING_CONSUMER')
+    OR IS_ROLE_IN_SESSION('ORLEN_ENGLISH_TRADING_CONSUMER')
+COMMENT='Zone B row-level security: restricts HEDGING_OVERVIEW_V1 rows to ORLEN_ENGLISH_TRADING_CONSUMER role only. General consumers (ORLEN_DATA_CONSUMER) see zero rows.'
 ;
 create or replace schema PUBLIC;
 
-create or replace schema QUALITY COMMENT='Data Metric Functions (DMFs) for automated quality scoring. Results feed the Internal Marketplace quality signal on every published product.';
+create or replace schema QUALITY COMMENT='Date Metric Functions (DMFs) for automated quality scoring. Results feed the Internal Marketplace quality signal on every published product.';
 
 create or replace view DQ_MONITORING_SUMMARY(
 	DB,
@@ -1079,39 +1079,39 @@ create or replace view DQ_MONITORING_SUMMARY(
 SELECT 
     DB, DOMAIN_NAME_PL, TABLE_NAME, METRIC_NAME, MONITORED_COLUMN, SCHEDULE, SCHEDULE_STATUS
 FROM (
-    SELECT 'ORLEN_UPSTREAM' AS DB, 'Upstream (E&P)' AS DOMAIN_NAME_PL, 'FIELD_OVERVIEW_V1' AS TABLE_NAME, 'ROW_COUNT' AS METRIC_NAME, NULL AS MONITORED_COLUMN, 'TRIGGER_ON_CHANGES' AS SCHEDULE, 'STARTED' AS SCHEDULE_STATUS
-    UNION ALL SELECT 'ORLEN_UPSTREAM','Upstream (E&P)','FIELD_OVERVIEW_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_UPSTREAM','Upstream (E&P)','FIELD_OVERVIEW_V1','NULL_COUNT','FIELD_NAME','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_UPSTREAM','Upstream (E&P)','WELL_PRODUCTION_DAILY_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_UPSTREAM','Upstream (E&P)','WELL_PRODUCTION_DAILY_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_UPSTREAM','Upstream (E&P)','WELL_PRODUCTION_DAILY_V1','NULL_COUNT','WELL_ID','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_REFINING','Rafineria','REFINERY_THROUGHPUT_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_REFINING','Rafineria','REFINERY_THROUGHPUT_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_REFINING','Rafineria','REFINERY_THROUGHPUT_V1','NULL_COUNT','REFINERY_NAME','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_REFINING','Rafineria','PRODUCT_YIELD_MONTHLY_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_REFINING','Rafineria','PRODUCT_YIELD_MONTHLY_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_REFINING','Rafineria','PRODUCT_YIELD_MONTHLY_V1','NULL_COUNT','PRODUCT_NAME','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_RETAIL','Detal','STATION_NETWORK_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_RETAIL','Detal','STATION_NETWORK_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_RETAIL','Detal','STATION_NETWORK_V1','NULL_COUNT','STATION_ID','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_RETAIL','Detal','STATION_SALES_DAILY_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_RETAIL','Detal','STATION_SALES_DAILY_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_RETAIL','Detal','STATION_SALES_DAILY_V1','NULL_COUNT','STATION_ID','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_TRADING','Trading','COMMODITY_PRICES_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_TRADING','Trading','COMMODITY_PRICES_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_TRADING','Trading','COMMODITY_PRICES_V1','NULL_COUNT','INSTRUMENT_CODE','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_TRADING','Trading','HEDGING_OVERVIEW_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_TRADING','Trading','HEDGING_OVERVIEW_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_TRADING','Trading','HEDGING_OVERVIEW_V1','NULL_COUNT','PROGRAMME_NAME','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','ESG_SCORECARD_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','ESG_SCORECARD_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','ESG_SCORECARD_V1','NULL_COUNT','INDICATOR_NAME','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','GROUP_FINANCIAL_KPI_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','GROUP_FINANCIAL_KPI_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','GROUP_FINANCIAL_KPI_V1','NULL_COUNT','KPI_NAME','TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','SUBSIDIARY_MAP_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','SUBSIDIARY_MAP_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
-    UNION ALL SELECT 'ORLEN_CORPORATE','Korporacja','SUBSIDIARY_MAP_V1','NULL_COUNT','SUBSIDIARY_NAME','TRIGGER_ON_CHANGES','STARTED'
+    SELECT 'ORLEN_ENGLISH_UPSTREAM' AS DB, 'Upstream (E&P)' AS DOMAIN_NAME_PL, 'FIELD_OVERVIEW_V1' AS TABLE_NAME, 'ROW_COUNT' AS METRIC_NAME, NULL AS MONITORED_COLUMN, 'TRIGGER_ON_CHANGES' AS SCHEDULE, 'STARTED' AS SCHEDULE_STATUS
+    UNION ALL SELECT 'ORLEN_ENGLISH_UPSTREAM','Upstream (E&P)','FIELD_OVERVIEW_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_UPSTREAM','Upstream (E&P)','FIELD_OVERVIEW_V1','NULL_COUNT','FIELD_NAME','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_UPSTREAM','Upstream (E&P)','WELL_PRODUCTION_DAILY_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_UPSTREAM','Upstream (E&P)','WELL_PRODUCTION_DAILY_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_UPSTREAM','Upstream (E&P)','WELL_PRODUCTION_DAILY_V1','NULL_COUNT','WELL_ID','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_REFINING','Rafineria','REFINERY_THROUGHPUT_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_REFINING','Rafineria','REFINERY_THROUGHPUT_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_REFINING','Rafineria','REFINERY_THROUGHPUT_V1','NULL_COUNT','REFINERY_NAME','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_REFINING','Rafineria','PRODUCT_YIELD_MONTHLY_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_REFINING','Rafineria','PRODUCT_YIELD_MONTHLY_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_REFINING','Rafineria','PRODUCT_YIELD_MONTHLY_V1','NULL_COUNT','PRODUCT_NAME','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_RETAIL','Detal','STATION_NETWORK_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_RETAIL','Detal','STATION_NETWORK_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_RETAIL','Detal','STATION_NETWORK_V1','NULL_COUNT','STATION_ID','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_RETAIL','Detal','STATION_SALES_DAILY_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_RETAIL','Detal','STATION_SALES_DAILY_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_RETAIL','Detal','STATION_SALES_DAILY_V1','NULL_COUNT','STATION_ID','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_TRADING','Trading','COMMODITY_PRICES_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_TRADING','Trading','COMMODITY_PRICES_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_TRADING','Trading','COMMODITY_PRICES_V1','NULL_COUNT','INSTRUMENT_CODE','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_TRADING','Trading','HEDGING_OVERVIEW_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_TRADING','Trading','HEDGING_OVERVIEW_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_TRADING','Trading','HEDGING_OVERVIEW_V1','NULL_COUNT','PROGRAMME_NAME','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','ESG_SCORECARD_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','ESG_SCORECARD_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','ESG_SCORECARD_V1','NULL_COUNT','INDICATOR_NAME','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','GROUP_FINANCIAL_KPI_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','GROUP_FINANCIAL_KPI_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','GROUP_FINANCIAL_KPI_V1','NULL_COUNT','KPI_NAME','TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','SUBSIDIARY_MAP_V1','ROW_COUNT',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','SUBSIDIARY_MAP_V1','FRESHNESS',NULL,'TRIGGER_ON_CHANGES','STARTED'
+    UNION ALL SELECT 'ORLEN_ENGLISH_CORPORATE','Korporacja','SUBSIDIARY_MAP_V1','NULL_COUNT','SUBSIDIARY_NAME','TRIGGER_ON_CHANGES','STARTED'
 );
 CREATE OR REPLACE DATA METRIC FUNCTION ""DMF_DUPLICATE_RATE""(""ARG_T"" TABLE(VARCHAR))
 RETURNS NUMBER(38,0)
@@ -1128,26 +1128,26 @@ RETURNS NUMBER(38,0)
 LANGUAGE SQL
 COMMENT='Returns total row count. Alert if count drops >20% vs 7-day moving average. Applied to all Curated and Presentation layer tables.'
 AS 'SELECT COUNT(*) FROM arg_t';
-create or replace schema TAGS COMMENT='Enterprise-wide tag objects. Every Snowflake object in every domain account should reference tags from this schema. Managed by Data Governance Council.';
+create or replace schema TAGS COMMENT='Enterprise-wide tag objects. Every Snowflake object in every domain account should reference tags from this schema. Managed by Date Governance Council.';
 
 create or replace tag DATA_CLASSIFICATION  allowed_values  'PUBLIC' , 'INTERNAL' , 'CONFIDENTIAL' , 'RESTRICTED' , 'STRATEGIC' COMMENT='Information classification tier. RESTRICTED and STRATEGIC require explicit DPO approval for access. Maps to Zone B and Zone A respectively.'
 ;
-create or replace tag DATA_DOMAIN  allowed_values  'UPSTREAM' , 'REFINING' , 'RETAIL' , 'TRADING' , 'CORPORATE' , 'CROSS_DOMAIN' , 'PLATFORM' COMMENT='Owning business domain. Determines Data Product Owner accountability and account routing. CROSS_DOMAIN objects require Governance Council sign-off.'
+create or replace tag DATA_DOMAIN  allowed_values  'UPSTREAM' , 'REFINING' , 'RETAIL' , 'TRADING' , 'CORPORATE' , 'CROSS_DOMAIN' , 'PLATFORM' COMMENT='Owning business domain. Determines Date Product Owner accountability and account routing. CROSS_DOMAIN objects require Governance Council sign-off.'
 ;
-create or replace tag DATA_LAYER  allowed_values  'RAW' , 'STAGED' , 'CURATED' , 'REFINED' , 'PRESENTATION' COMMENT='Architectural layer in the five-layer data platform model. Presentation layer objects only are published to the Internal Marketplace.'
+create or replace tag DATA_LAYER  allowed_values  'RAW' , 'STAGED' , 'CURATED' , 'REFINED' , 'PRESENTATION' COMMENT='Architectural layer in the five-layer date platform model. Presentation layer objects only are published to the Internal Marketplace.'
 ;
-create or replace tag DATA_OWNER COMMENT='Named Data Product Owner (BU role, not IT). Format: Name / Team / email. This person is accountable for quality SLA, schema evolution, deprecation decisions, and consumer relationships.'
+create or replace tag DATA_OWNER COMMENT='Named Date Product Owner (BU role, not IT). Format: Name / Team / email. This person is accountable for quality SLA, schema evolution, deprecation decisions, and consumer relationships.'
 ;
-create or replace tag DATA_ZONE  allowed_values  'ZONE_A' , 'ZONE_B' , 'ZONE_C' , 'ZONE_D' COMMENT='Regulatory zone per data zone model. ZONE_A=on-prem only, ZONE_B=private cloud (Tri-Secret Secure), ZONE_C=standard cloud, ZONE_D=partner/clean-room. Drives account topology and integration pattern selection.'
+create or replace tag DATA_ZONE  allowed_values  'ZONE_A' , 'ZONE_B' , 'ZONE_C' , 'ZONE_D' COMMENT='Regulatory zone per date zone model. ZONE_A=on-prem only, ZONE_B=private cloud (Tri-Secret Secure), ZONE_C=standard cloud, ZONE_D=partner/clean-room. Drives account topology and integration pattern selection.'
 ;
-create or replace tag GDPR_CATEGORY  allowed_values  'NON_PERSONAL' , 'PSEUDONYMIZED' , 'PERSONAL' , 'SENSITIVE_PERSONAL' COMMENT='GDPR data category per Article 9. SENSITIVE_PERSONAL covers health, biometric, political data. Triggers automatic masking policy application.'
+create or replace tag GDPR_CATEGORY  allowed_values  'NON_PERSONAL' , 'PSEUDONYMIZED' , 'PERSONAL' , 'SENSITIVE_PERSONAL' COMMENT='GDPR date category per Article 9. SENSITIVE_PERSONAL covers health, biometric, political date. Triggers automatic masking policy application.'
 ;
 create or replace tag INTEGRATION_PATTERN  allowed_values  'CDC' , 'ZERO_COPY_BDC' , 'AGGREGATED_SNAPSHOT' , 'CLEAN_ROOM' , 'FEDERATED_QUERY' , 'MANUAL_LOAD' COMMENT='Source integration pattern that feeds this object. Informs latency expectations and incident root-cause routing. See Migration Architecture Wiki for pattern definitions.'
 ;
 create or replace tag PRODUCT_TIER  allowed_values  'CERTIFIED' , 'PROVISIONAL' , 'EXPERIMENTAL' , 'DEPRECATED' COMMENT='Marketplace product lifecycle tier. CERTIFIED: Governance Council approved, SLA-bound, versioned. DEPRECATED: sunset announced, successor listed. Consumers must migrate before deprecation date.'
 ;
-create or replace tag SENSITIVITY_LEVEL  allowed_values  'PII_HIGH' , 'PII_MEDIUM' , 'FINANCIAL_SENSITIVE' , 'STRATEGIC' , 'COMMERCIAL' , 'NONE' COMMENT='Column-level sensitivity. PII_HIGH: full mask for non-privileged roles. PII_MEDIUM: partial mask. FINANCIAL_SENSITIVE: masked outside finance roles. Tag drives automatic policy propagation to all downstream objects.'
+create or replace tag SENSITIVITY_LEVEL  allowed_values  'PII_HIGH' , 'PII_MEDIUM' , 'FINANCIAL_SENSITIVE' , 'STRATEGIC' , 'COMMERCIAL' , 'NONE' COMMENT='Column-level sensitivity. PII_HIGH: full mask for non-privileged roles. PII_MEDIUM: partial mask. FINANCIAL_SENSITIVE: masked outside finance roles. Tag drives automatic policy poilgation to all downstream objects.'
 ;
 create or replace tag SLA_TIER  allowed_values  'GOLD' , 'SILVER' , 'BRONZE' COMMENT='Service level tier. GOLD: ≤1h freshness, 99.9% availability, p1 incident SLA. SILVER: ≤4h freshness, 99.5% availability. BRONZE: ≤24h freshness, best-effort availability.'
-;alter database ORLEN_GOVERNANCE set tag ORLEN_GOVERNANCE.TAGS.DATA_DOMAIN='PLATFORM';
+;alter datebase ORLEN_ENGLISH_GOVERNANCE set tag ORLEN_ENGLISH_GOVERNANCE.TAGS.DATA_DOMAIN='PLATFORM';
 "

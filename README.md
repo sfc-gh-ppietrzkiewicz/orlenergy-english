@@ -15,18 +15,18 @@ Full-stack data platform for GK ORLEN (PKN ORLEN S.A.) built on Snowflake.
 └────────────────────────────┬────────────────────────────────────────┘
                              │ External Access Integrations
 ┌────────────────────────────▼────────────────────────────────────────┐
-│  ORLEN_DEMO (Main)                                                   │
+│  ORLEN_ENGLISH_DEMO (Main)                                                   │
 │  ├── SAP_LANDING: CDC simulator (FAGLFLEXA, VBRP, ACDOCA_FX, COEP) │
 │  ├── RFP: 36 tables (UC1-UC13 data + live prices + KB)             │
 │  ├── CSIRE: Energy market regulation (smart meter, KPIs)            │
 │  └── Other: DROGI, EV, APP, DEV (geospatial + EV planning)         │
 ├─────────────────────────────────────────────────────────────────────┤
 │  DOMAIN DATABASES (5)                                                │
-│  ORLEN_CORPORATE | ORLEN_REFINING | ORLEN_RETAIL                    │
-│  ORLEN_TRADING | ORLEN_UPSTREAM                                      │
+│  ORLEN_ENGLISH_CORPORATE | ORLEN_ENGLISH_REFINING | ORLEN_ENGLISH_RETAIL                    │
+│  ORLEN_ENGLISH_TRADING | ORLEN_ENGLISH_UPSTREAM                                      │
 ├─────────────────────────────────────────────────────────────────────┤
-│  ORLEN_GOVERNANCE: Tags, policies, DQ metrics                        │
-│  ORLEN_MARKETPLACE: Data products catalog + Iceberg export           │
+│  ORLEN_ENGLISH_GOVERNANCE: Tags, policies, DQ metrics                        │
+│  ORLEN_ENGLISH_MARKETPLACE: Data products catalog + Iceberg export           │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -94,8 +94,8 @@ snow sql -f 06-cortex-search/search-service.sql
 # Then PUT each app to its stage
 
 # 9. Resume tasks
-ALTER TASK ORLEN_DEMO.RFP.PSE_MARKET_DAILY_REFRESH RESUME;
-ALTER TASK ORLEN_DEMO.RFP.OPENMETEO_DAILY_REFRESH RESUME;
+ALTER TASK ORLEN_ENGLISH_DEMO.RFP.PSE_MARKET_DAILY_REFRESH RESUME;
+ALTER TASK ORLEN_ENGLISH_DEMO.RFP.OPENMETEO_DAILY_REFRESH RESUME;
 -- (resume others as needed)
 ```
 

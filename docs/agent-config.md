@@ -18,7 +18,7 @@ User question → Cortex Complete (classify into UC1-UC13)
 ```
 
 ### Cortex Search (RAG):
-- Service: `ORLEN_DEMO.RFP.ORLEN_KB_SEARCH`
+- Service: `ORLEN_ENGLISH_DEMO.RFP.ORLEN_KB_SEARCH`
 - Documents: 97 (from RFP_KNOWLEDGE_BASE table)
 - Embedding: snowflake-arctic-embed-m-v1.5
 - Attributes: TITLE, CATEGORY, UC_TAGS, SOURCE_URL
@@ -61,7 +61,7 @@ User question → Cortex Complete (classify into UC1-UC13)
 -- No Cortex Agents found (UC0 uses inline CORTEX.COMPLETE routing)
 -- Cortex Analyst: used via semantic views (no separate service object)
 
--- Views in ORLEN_DEMO.RFP (used by agents + ML):
+-- Views in ORLEN_ENGLISH_DEMO.RFP (used by agents + ML):
 18 row(s) returned.
 
 TABLE_SCHEMA,TABLE_NAME

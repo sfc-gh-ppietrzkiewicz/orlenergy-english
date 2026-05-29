@@ -1,9 +1,7 @@
-"""
-UC10 — Supply Chain Resilience
-Dywersyfikacja dostaw surowców — analiza ryzyka Bliski Wschód,
-alternatywni dostawcy, Snowflake Marketplace intelligence.
-Interesariusz: Dyrektor ds. Łańcucha Dostaw · Zarządzanie łańcuchem dostaw.
-"""
+"""UC10 - Supply Chain Resilience
+Diversification of raw material supplies - risk analysis Middle East,
+alternative suppliers, Snowflake Marketplace intelligence.
+Stakeholder: Chief Supply Chain Officer · Supply Chain Management."""
 
 import streamlit as st
 import pandas as pd
@@ -54,12 +52,12 @@ with st.sidebar:
 
     commodities = session.sql(
         "SELECT DISTINCT COMMODITY FROM ("
-        "  SELECT COMMODITY FROM ORLEN_DEMO.RFP.UC10_SHIPPING_ROUTES"
+        "  SELECT COMMODITY FROM ORLEN_ENGLISH_DEMO.RFP.UC10_SHIPPING_ROUTES"
         "  UNION"
-        "  SELECT COMMODITY FROM ORLEN_DEMO.RFP.UC10_SUPPLY_DISRUPTIONS"
+        "  SELECT COMMODITY FROM ORLEN_ENGLISH_DEMO.RFP.UC10_SUPPLY_DISRUPTIONS"
         ") ORDER BY 1"
     ).to_pandas()["COMMODITY"].tolist()
-    sel_commodity = st.multiselect("Surowiec", commodities, default=commodities)
+    sel_commodity = st.multiselect("Raw material", commodities, default=commodities)
 
     severity_opts = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
     sel_severity = st.multiselect("Min. istotność", severity_opts, default=["CRITICAL", "HIGH"])
@@ -74,9 +72,9 @@ with st.sidebar:
     st.markdown("---")
 
     sidebar_manual([
-        {"heading": "Cel dashboardu",
-         "body": "<p>Analiza dywersyfikacji łańcucha dostaw surowców Grupy ORLEN. "
-                 "Odpowiada: <b>jakie jest ryzyko koncentracji dostawców i tras?</b></p>"},
+        {"heading": "Target dashboardu",
+         "body": "<p>Analysis of the diversification of the ORLEN Group's raw material supply chain."
+                 "Answers: <b>what is the risk of supplier and route concentration?</b></p>"},
         {"heading": "Metryki (KPI)",
          "body": "<ul>"
                  "<li><b>Indeks dywersyfikacji</b> — HHI dostawców (im niższy, tym lepiej)</li>"
@@ -84,25 +82,25 @@ with st.sidebar:
                  "<li><b>Ryzyko geopolityczne</b> — scoring regionów dostawczych</li>"
                  "<li><b>Lead time</b> — średni czas dostawy wg trasy</li>"
                  "</ul>"},
-        {"heading": "Jak czytać wykresy",
+        {"heading": "How to read charts",
          "body": "<ul>"
-                 "<li><b>Mapa dostawców</b> — geolokalizacja źródeł surowców</li>"
+                 "<li><b>Map dostawców</b> — geolokalizacja źródeł raw materials</li>"
                  "<li><b>Risk heatmap</b> — macierz ryzyko vs wpływ wg regionu</li>"
                  "<li><b>Alternatywy</b> — porównanie dostawców zamiennych</li>"
                  "</ul>"},
         {"heading": "Filtry",
-         "body": "<p>Wybierz <b>surowiec</b>, <b>region</b> i <b>scenariusz ryzyka</b>.</p>"},
+         "body": "<p>Wybierz <b>surowiec</b>, <b>region</b> i <b>spriceriusz ryzyka</b>.</p>"},
         {"heading": "Decyzje biznesowe",
          "body": "<ul>"
                  "<li>Plan dywersyfikacji dostawców (cel: HHI < 2500)</li>"
-                 "<li>Scenariusze disruption (Bliski Wschód, Morze Czerwone)</li>"
+                 "<li>Spriceriusze disruption (Bliski Wschód, Morze Czerwone)</li>"
                  "<li>Kwalifikacja alternatywnych dostawców z Marketplace</li>"
                  "</ul>"},
     ])
 
     st.link_button(
         "\u2190 Powrot do Hub",
-        url="https://app.snowflake.com/sfseeurope/me_demo_603/#/streamlit-apps/ORLEN_DEMO.RFP.LANDING",
+        url="https://app.snowflake.com/sfseeurope/me_demo_603/#/streamlit-apps/ORLEN_ENGLISH_DEMO.RFP.LANDING",
         use_container_width=True,
     )
 
@@ -110,7 +108,7 @@ with st.sidebar:
 col_logo, col_title = st.columns([1, 8])
 with col_logo:
     st.markdown(
-        f'<img src="data:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:80px; margin-top:4px;">',
+        f'<img src="date:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:80px; margin-top:4px;">',
         unsafe_allow_html=True,
     )
 with col_title:
@@ -119,7 +117,7 @@ with col_title:
      border-left: 5px solid #E30613; padding: 14px 26px; border-radius: 6px; margin-bottom: 22px;">
   <h2 style="color: #FFFFFF; margin: 0; font-size: 1.25rem;">\U0001f6e2\ufe0f Odporność łańcucha dostaw — Monitor zakłóceń Bliski Wschód</h2>
   <p style="color: #AAAAAA; margin: 5px 0 0; font-size: 0.80rem;">
-    Dywersyfikacja dostaw surowców &nbsp;\u00b7&nbsp; Analiza ryzyka geopolitycznego
+    Diversification of raw material supplies &nbsp;\u00b7&nbsp; Geopolitical risk analysis
     &nbsp;\u00b7&nbsp; Wywiad rynkowy Snowflake Marketplace</p>
 </div>
 """, unsafe_allow_html=True)
@@ -128,41 +126,41 @@ with col_title:
 st.markdown(
     "<div style='background:#1a1a1a;border:1px solid #333;border-left:4px solid #E30613;"
     "border-radius:0 8px 8px 0;padding:8px 18px;display:inline-block;margin-bottom:20px;'>"
-    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Główny interesariusz</span><br>"
-    "<span style='color:#888;font-size:12px;'>Dyrektor ds. Łańcucha Dostaw · Dywersyfikacja i bezpieczeństwo dostaw</span>"
+    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Key stakeholder</span><br>"
+    "<span style='color:#888;font-size:12px;'>Supply Chain Director · Dywersyfikacja i bezpieczeństwo dostaw</span>"
     "</div>",
     unsafe_allow_html=True,
 )
 
-# ── Cached Data Loaders ───────────────────────────────────────────────────────
-@st.cache_data(ttl=300)
+# ── Cached Date Loaders ───────────────────────────────────────────────────────
+@st.cache_date(ttl=300)
 def load_disruptions():
-    return session.sql("SELECT * FROM ORLEN_DEMO.RFP.UC10_SUPPLY_DISRUPTIONS ORDER BY EVENT_DATE DESC").to_pandas()
+    return session.sql("SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC10_SUPPLY_DISRUPTIONS ORDER BY EVENT_DATE DESC").to_pandas()
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_routes():
-    return session.sql("SELECT * FROM ORLEN_DEMO.RFP.UC10_SHIPPING_ROUTES").to_pandas()
+    return session.sql("SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC10_SHIPPING_ROUTES").to_pandas()
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_suppliers():
-    return session.sql("SELECT * FROM ORLEN_DEMO.RFP.UC10_ALTERNATIVE_SUPPLIERS ORDER BY COMMODITY, DIVERSIFICATION_PRIORITY DESC").to_pandas()
+    return session.sql("SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC10_ALTERNATIVE_SUPPLIERS ORDER BY COMMODITY, DIVERSIFICATION_PRIORITY DESC").to_pandas()
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_marketplace():
-    return session.sql("SELECT * FROM ORLEN_DEMO.RFP.UC10_MARKETPLACE_CATALOG ORDER BY PRIORITY DESC").to_pandas()
+    return session.sql("SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC10_MARKETPLACE_CATALOG ORDER BY PRIORITY DESC").to_pandas()
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_mods_me():
     return session.sql("""
-        SELECT * FROM ORLEN_DEMO.RFP.UC1_MODS
+        SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC1_MODS
         WHERE REGION = 'Middle East'
         ORDER BY REPORT_DATE, COUNTRY
     """).to_pandas()
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_mods_importers():
     return session.sql("""
-        SELECT * FROM ORLEN_DEMO.RFP.UC1_MODS
+        SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC1_MODS
         WHERE COUNTRY IN ('China','India','Japan','Poland','Germany')
         ORDER BY REPORT_DATE, COUNTRY
     """).to_pandas()
@@ -177,7 +175,7 @@ mods_importers_df = load_mods_importers()
 
 # ── Tabs ─────────────────────────────────────────────────────────────────────
 tab1, tab2, tab3, tab4 = st.tabs([
-    "\u26a0\ufe0f  Centrum dowodzenia",
+    "\u26a0\ufe0f  Command center",
     "\U0001f4ca  Ryzyko dostaw",
     "\U0001f504  Alternatywni dostawcy",
     "\U0001f6d2  Wywiad rynkowy Marketplace",
@@ -205,16 +203,16 @@ with tab1:
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         st.metric("Zagrożone dostawy", f"{total_impact:,.0f} tys. b/d",
-                  delta=f"{critical_count} zdarzeń krytycznych", delta_color="inverse")
+                  delta=f"{critical_count} critical events", delta_color="inverse")
     with c2:
-        st.metric("Aktywne zakłócenia", str(len(active)),
-                  delta=f"{ongoing_count} trwających · {monitoring_count} monitorowanych", delta_color="inverse")
+        st.metric("Active interference", str(len(active)),
+                  delta=f"{ongoing_count} ongoing · {monitoring_count} monitored", delta_color="inverse")
     with c3:
-        st.metric("Trasy zagrożone", str(len(routes_at_risk)),
-                  delta=f"z {len(routes_df)} tras łącznie")
+        st.metric("Routes at risk", str(len(routes_at_risk)),
+                  delta=f"of {len(routes_df)} routes in total")
     with c4:
         st.metric("Trasy alternatywne", str(len(alt_routes)),
-                  delta="Omijające wąskie gardła", delta_color="normal")
+                  delta="Bypassing bottlenecks", delta_color="normal")
 
     st.divider()
 
@@ -251,7 +249,7 @@ with tab1:
         if not by_comm.empty:
             top_comm = by_comm.index[0]
             top_val = by_comm.iloc[0]
-            lines.append(f"<strong>Najbardziej zagrożony surowiec:</strong> {top_comm} ({top_val:,.0f} tys. b/d)")
+            lines.append(f"<strong>The most endangered raw material:</strong> {top_comm} ({top_val:,.0f} thousand b/d)")
 
         # Latest event
         latest = df.sort_values("EVENT_DATE", ascending=False).iloc[0]
@@ -270,23 +268,23 @@ with tab1:
     col_l, col_r = st.columns(2)
     with col_l:
         with st.container(border=True):
-            st.markdown("**Aktywne zakłócenia**")
+            st.markdown("**Active interference**")
             if not active.empty:
                 display_cols = ["EVENT_DATE", "EVENT_NAME", "COMMODITY", "SEVERITY", "SUPPLY_IMPACT_KBPD", "STATUS"]
-                st.dataframe(active[display_cols], hide_index=True, use_container_width=True, height=300)
+                st.dateframe(active[display_cols], hide_index=True, use_container_width=True, height=300)
             else:
-                st.info("Brak aktywnych zakłóceń dla wybranych filtrów.")
+                st.info("No active interference for selected filters.")
 
     with col_r:
         with st.container(border=True):
-            st.markdown("**Wpływ na dostawy wg surowca**")
+            st.markdown("**Impact on deliveries by raw material**")
             if not active.empty:
                 impact_by_commodity = active.groupby("COMMODITY")["SUPPLY_IMPACT_KBPD"].sum().reset_index()
                 impact_by_commodity = impact_by_commodity.sort_values("SUPPLY_IMPACT_KBPD", ascending=True)
                 fig = px.bar(
                     impact_by_commodity, x="SUPPLY_IMPACT_KBPD", y="COMMODITY",
                     orientation="h", color_discrete_sequence=["#E30613"],
-                    labels={"SUPPLY_IMPACT_KBPD": "Zagrożone dostawy (tys. b/d)", "COMMODITY": ""},
+                    labels={"SUPPLY_IMPACT_KBPD": "Supplies at risk (thousand b/d)", "COMMODITY": ""},
                 )
                 fig.update_layout(
                     plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
@@ -294,7 +292,7 @@ with tab1:
                 )
                 st.plotly_chart(fig, use_container_width=True)
             else:
-                st.info("Brak danych o wpływie dla wybranych filtrów.")
+                st.info("No data o wpływie dla wybranych filtrów.")
 
     st.divider()
     with st.container(border=True):
@@ -305,7 +303,7 @@ with tab1:
         route_display = route_display.drop(columns=["IS_ALTERNATIVE"])
         if sel_commodity:
             route_display = route_display[route_display["COMMODITY"].isin(sel_commodity)]
-        st.dataframe(route_display.sort_values(["RISK_LEVEL", "TRANSIT_DAYS"]),
+        st.dateframe(route_display.sort_values(["RISK_LEVEL", "TRANSIT_DAYS"]),
                      hide_index=True, use_container_width=True, height=400)
 
 
@@ -313,16 +311,16 @@ with tab1:
 # TAB 2 — SUPPLY RISK ANALYSIS (IEA MODS DATA)
 # ══════════════════════════════════════════════════════════════════════════════
 with tab2:
-    st.markdown("**Zależność od dostaw z Bliskiego Wschodu — dane IEA MODS**")
+    st.markdown("**Dependency on supplies from the Middle East - IEA MODS date**")
     narrative(
-        "Dane IEA Monthly Oil Data Service (juz zintegrowane w UC1) pozwalaja na monitoring "
+        "Data IEA Monthly Oil Date Service (juz zintegrowane w UC1) pozwalaja na monitoring "
         "zaleznosci ORLEN od dostawcow z Bliskiego Wschodu. Ponizej analiza podazy producentow Bliskiego Wschodu, "
-        "eksportu netto regionu oraz popytu glownych odbiorcow surowcow z Bliskiego Wschodu "
+        "eksportu netto regionu oraz demandu glownych odbiorcow surowcow z Bliskiego Wschodu "
         "(Chiny, Indie, Japonia, Polska, Niemcy)."
     )
-    info_tip("Porównaj podaż Bliskiego Wschodu vs popyt odbiorców — pokazuje, czy region pokrywa zapotrzebowanie kluczowych importerów.")
+    info_tip("Compare Middle East supply vs buyer demand - shows whether the region meets the demand of key importers.")
 
-    # Filter to key producers only — Crude Oil (jedyna dostępna grupa dla BW)
+    # Filter to key producers only — Crude Oil (jedyna accessna grupa dla BW)
     key_producers = ["Saudi Arabia", "Iraq", "United Arab Emirates", "Iran", "Kuwait"]
     me_producers = mods_me_df[
         (mods_me_df["COUNTRY"].isin(key_producers)) &
@@ -331,28 +329,28 @@ with tab2:
 
     # Filter importers — Crude Oil
     key_importers = ["China", "India", "Japan", "Poland", "Germany"]
-    imp_data = mods_importers_df[
+    imp_date = mods_importers_df[
         (mods_importers_df["COUNTRY"].isin(key_importers)) &
         (mods_importers_df["PRODUCT_GROUP"] == "Crude Oil")
     ].copy()
 
     IMPORTER_LABELS = {"China": "Chiny", "India": "Indie", "Japan": "Japonia", "Poland": "Polska", "Germany": "Niemcy"}
-    imp_data["KRAJ"] = imp_data["COUNTRY"].map(IMPORTER_LABELS)
+    imp_date["KRAJ"] = imp_date["COUNTRY"].map(IMPORTER_LABELS)
 
     mc1, mc2, mc3 = st.columns(3)
     with mc1:
         total_supply = me_producers.groupby("REPORT_DATE")["SUPPLY_KBPD"].sum()
         latest_supply = total_supply.iloc[-1] if len(total_supply) > 0 else 0
-        st.metric("Podaż Bliskiego Wschodu (ostatnia)", f"{latest_supply:,.0f} tys. b/d")
+        st.metric("Middle East Supply (Latest)", f"{latest_supply:,.0f} tys. b/d")
     with mc2:
-        demand_valid = imp_data.dropna(subset=["DEMAND_KBPD"])
+        demand_valid = imp_date.dropna(subset=["DEMAND_KBPD"])
         demand_valid = demand_valid[demand_valid["DEMAND_KBPD"] != 0]
         if not demand_valid.empty:
             total_demand = demand_valid.groupby("REPORT_DATE")["DEMAND_KBPD"].sum()
             latest_demand = total_demand.iloc[-1]
         else:
             latest_demand = 0
-        st.metric("Popyt kluczowych odbiorców", f"{latest_demand:,.0f} tys. b/d",
+        st.metric("Demand from key customers", f"{latest_demand:,.0f} tys. b/d",
                   delta="Chiny · Indie · Japonia · Polska · Niemcy", delta_color="off")
     with mc3:
         imports_valid = me_producers.dropna(subset=["NET_IMPORTS_KBPD"])
@@ -364,7 +362,7 @@ with tab2:
             latest_imports = 0
         export_abs = abs(latest_imports)
         st.metric("Eksport netto Bliskiego Wschodu (ostatni)", f"{export_abs:,.0f} tys. b/d",
-                  delta="Nadwyżka eksportowa regionu", delta_color="normal")
+                  delta="The region's export surplus", delta_color="normal")
 
     st.divider()
 
@@ -374,7 +372,7 @@ with tab2:
     me_prod_12m = me_producers[pd.to_datetime(me_producers["REPORT_DATE"]) >= cutoff_12m]
 
     with st.container(border=True):
-        st.markdown("**Podaż Bliskiego Wschodu wg kraju**")
+        st.markdown("**Middle East supply by country**")
         if not me_prod_12m.empty:
             fig_supply = go.Figure()
             for country, color in zip(me_prod_12m["COUNTRY"].unique(), PLOTLY_COLORS):
@@ -389,13 +387,13 @@ with tab2:
                 plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                 font_color="#ccc", height=380, margin=dict(l=0, r=10, t=10, b=0),
                 legend=dict(orientation="h", yanchor="bottom", y=-0.28),
-                yaxis=dict(title="Podaż (tys. b/d)", gridcolor="rgba(255,255,255,0.07)"),
+                yaxis=dict(title="Supply (tys. b/d)", gridcolor="rgba(255,255,255,0.07)"),
                 xaxis=dict(title=""),
             )
             st.plotly_chart(fig_supply, use_container_width=True)
 
     with st.container(border=True):
-        st.markdown("**Eksport netto Bliskiego Wschodu wg kraju**")
+        st.markdown("**Eksport netto Bliskiego Wschodu wg countryu**")
         if not me_prod_12m.empty:
             fig_imports = go.Figure()
             for country, color in zip(me_prod_12m["COUNTRY"].unique(), PLOTLY_COLORS):
@@ -416,9 +414,9 @@ with tab2:
             st.plotly_chart(fig_imports, use_container_width=True)
 
     with st.container(border=True):
-        st.markdown("**Popyt kluczowych odbiorców (ostatnie 12 miesięcy z danymi)**")
-        if not imp_data.empty:
-            imp_with_demand = imp_data.dropna(subset=["DEMAND_KBPD"]).copy()
+        st.markdown("**Demand from key customers (ostatnie 12 miesięcy z danymi)**")
+        if not imp_date.empty:
+            imp_with_demand = imp_date.dropna(subset=["DEMAND_KBPD"]).copy()
             imp_with_demand = imp_with_demand[imp_with_demand["DEMAND_KBPD"] != 0]
             last_12_dates = sorted(imp_with_demand["REPORT_DATE"].unique())[-12:]
             imp_12m = imp_with_demand[imp_with_demand["REPORT_DATE"].isin(last_12_dates)].copy()
@@ -428,7 +426,7 @@ with tab2:
                 x="MIESIAC", y="DEMAND_KBPD", color="KRAJ",
                 barmode="stack",
                 color_discrete_sequence=PLOTLY_COLORS,
-                labels={"DEMAND_KBPD": "Popyt (tys. b/d)", "MIESIAC": "", "KRAJ": "Kraj"},
+                labels={"DEMAND_KBPD": "Demand (tys. b/d)", "MIESIAC": "", "KRAJ": "Country"},
             )
             fig_demand.update_layout(
                 plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
@@ -439,7 +437,7 @@ with tab2:
             )
             st.plotly_chart(fig_demand, use_container_width=True)
         else:
-            st.info("Brak danych popytu dla wybranej grupy produktowej.")
+            st.info("No data demandu dla wybranej grupy productowej.")
 
 
 
@@ -468,30 +466,30 @@ with tab3:
         for sub_tab, commodity in zip(sub_tabs, commodity_tabs):
             with sub_tab:
                 com_df = sup_filtered[sup_filtered["COMMODITY"] == commodity].copy()
-                com_df["PRIORYTET"] = com_df["DIVERSIFICATION_PRIORITY"].map({"HIGH": "Wysoki", "MEDIUM": "Średni", "LOW": "Niski"})
+                com_df["PRIORYTET"] = com_df["DIVERSIFICATION_PRIORITY"].map({"HIGH": "Wysoki", "MEDIUM": "Mediocre", "LOW": "Niski"})
                 com_df["BEZ_CHOKEPOINT"] = com_df["CHOKEPOINT_FREE"].map({True: "Tak", False: "Nie"})
 
                 sc1, sc2, sc3 = st.columns(3)
                 with sc1:
-                    st.metric("Dostępni dostawcy", str(len(com_df)))
+                    st.metric("Accessni dostawcy", str(len(com_df)))
                 with sc2:
                     total_export = com_df["AVAILABLE_FOR_EXPORT_KBPD"].sum()
                     st.metric("Łączna zdolność eksportowa", f"{total_export:,.0f} tys. b/d")
                 with sc3:
                     avg_transit = com_df["TRANSIT_DAYS_TO_POLAND"].mean()
-                    st.metric("Śr. czas tranzytu do Polski", f"{avg_transit:.0f} dni")
+                    st.metric("Wed. transit time to Poland", f"{avg_transit:.0f} dni")
 
                 col_chart, col_table = st.columns([1, 1.2])
                 with col_chart:
                     with st.container(border=True):
-                        st.markdown(f"**Zdolność eksportowa wg kraju**")
+                        st.markdown(f"**Export capacity by country**")
                         fig_sup = px.bar(
                             com_df.sort_values("AVAILABLE_FOR_EXPORT_KBPD", ascending=True),
                             x="AVAILABLE_FOR_EXPORT_KBPD", y="SUPPLIER_COUNTRY",
                             orientation="h",
                             color="PRIORYTET",
-                            color_discrete_map={"Wysoki": "#E30613", "Średni": "#F5A623", "Niski": "#29B5E8"},
-                            labels={"AVAILABLE_FOR_EXPORT_KBPD": "Dostępne na eksport (tys. b/d)", "SUPPLIER_COUNTRY": "", "PRIORYTET": "Priorytet"},
+                            color_discrete_map={"Wysoki": "#E30613", "Mediocre": "#F5A623", "Niski": "#29B5E8"},
+                            labels={"AVAILABLE_FOR_EXPORT_KBPD": "Available for export (thousand b/d)", "SUPPLIER_COUNTRY": "", "PRIORYTET": "Priorytet"},
                         )
                         fig_sup.update_layout(
                             plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
@@ -505,32 +503,32 @@ with tab3:
                         st.markdown(f"**Szczegóły dostawców**")
                         table_df = com_df[["SUPPLIER_COUNTRY", "SUPPLIER_ENTITY", "AVAILABLE_FOR_EXPORT_KBPD",
                                            "TRANSIT_DAYS_TO_POLAND", "BEZ_CHOKEPOINT", "COST_INDEX", "QUALITY_GRADE"]].copy()
-                        table_df.columns = ["Kraj", "Podmiot", "Eksport (tys. b/d)", "Tranzyt (dni)", "Bez wąskich gardeł", "Indeks kosztów", "Klasa jakości"]
-                        st.dataframe(table_df, hide_index=True, use_container_width=True, height=300)
+                        table_df.columns = ["Country", "Podmiot", "Eksport (tys. b/d)", "Tranzyt (dni)", "No bottlenecks", "Cost Index", "Quality class"]
+                        st.dateframe(table_df, hide_index=True, use_container_width=True, height=300)
     else:
-        st.info("Brak dostawców dla wybranych filtrów surowcowych.")
+        st.info("No suppliers for selected raw material filters.")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # TAB 4 — MARKETPLACE INTELLIGENCE
 # ══════════════════════════════════════════════════════════════════════════════
 with tab4:
-    st.markdown("**Snowflake Marketplace — dostawcy danych łańcucha dostaw**")
+    st.markdown("**Snowflake Marketplace - Supply Chain Date Providers**")
     narrative(
-        "Dzieki <strong>Snowflake Marketplace</strong> ORLEN moze uzyskac dostep do zewnetrznych baz danych "
+        "Dzieki <strong>Snowflake Marketplace</strong> ORLEN moze uprofitac dostep do zewnetrznych baz danych "
         "niemal natychmiast, bez koniecznosci budowania skomplikowanych procesow ETL. "
         "Kluczowi dostawcy danych: <strong>Kpler</strong> (cargo tracking w czasie rzeczywistym), "
-        "<strong>S&P Global</strong> (ceny Platts i analizy rynkowe), "
-        "<strong>ICIS</strong> (ceny chemikaliow), <strong>Argus Media</strong> (benchmarki cenowe)."
+        "<strong>S&P Global</strong> (prices Platts i analizy rynkowe), "
+        "<strong>ICIS</strong> (prices chemikaliow), <strong>Argus Media</strong> (benchmarki cenowe)."
     )
-    info_tip("Dostawcy On Marketplace dają natychmiastowy dostęp do danych — bez budowy ETL.")
+    info_tip("On Marketplace providers give you instant access to date - without ETL construction.")
 
     mp_on = marketplace_df[marketplace_df["ON_SNOWFLAKE_MARKETPLACE"] == True]
     mp_off = marketplace_df[marketplace_df["ON_SNOWFLAKE_MARKETPLACE"] == False]
 
     m1, m2, m3 = st.columns(3)
     with m1:
-        st.metric("Łącznie dostawców", str(len(marketplace_df)))
+        st.metric("Total suppliers", str(len(marketplace_df)))
     with m2:
         st.metric("Na Marketplace", str(len(mp_on)), delta="Natywna integracja", delta_color="normal")
     with m3:
@@ -539,26 +537,26 @@ with tab4:
     st.divider()
 
     with st.container(border=True):
-        st.markdown("**\u2705 Dostępne na Snowflake Marketplace — natychmiastowy dostęp**")
+        st.markdown("**\u2705 Accessne na Snowflake Marketplace — natychmiastowy access**")
         for _, row in mp_on.iterrows():
             with st.expander(f"\u2b50 {row['PROVIDER_NAME']} — {row['DATA_CATEGORY']}"):
                 st.markdown(f"**Zbiór danych:** {row['DATASET_NAME']}")
-                st.markdown(f"**Opis:** {row['DESCRIPTION']}")
+                st.markdown(f"**Description:** {row['DESCRIPTION']}")
                 st.markdown(f"**Surowce:** {row['COMMODITIES_COVERED']}")
                 st.markdown(f"**Integracja:** {row['INTEGRATION_METHOD']}")
                 st.markdown(f"**Zastosowanie ORLEN:** {row['USE_CASE_FOR_ORLEN']}")
                 st.markdown(f"**Priorytet:** `{row['PRIORITY']}`")
                 if row['MARKETPLACE_URL']:
-                    st.link_button("Otwórz ofertę Marketplace \u2192", url=row['MARKETPLACE_URL'])
+                    st.link_button("Open ofertę Marketplace \u2192", url=row['MARKETPLACE_URL'])
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     with st.container(border=True):
-        st.markdown("**\u26a0\ufe0f Dane poza Marketplace**")
+        st.markdown("**\u26a0\ufe0f Data poza Marketplace**")
         for _, row in mp_off.iterrows():
             with st.expander(f"{row['PROVIDER_NAME']} — {row['DATA_CATEGORY']}"):
                 st.markdown(f"**Zbiór danych:** {row['DATASET_NAME']}")
-                st.markdown(f"**Opis:** {row['DESCRIPTION']}")
+                st.markdown(f"**Description:** {row['DESCRIPTION']}")
                 st.markdown(f"**Surowce:** {row['COMMODITIES_COVERED']}")
                 st.markdown(f"**Integracja:** {row['INTEGRATION_METHOD']}")
                 st.markdown(f"**Zastosowanie ORLEN:** {row['USE_CASE_FOR_ORLEN']}")

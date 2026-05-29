@@ -1,5 +1,5 @@
--- API Loader Procedures (ORLEN_DEMO.RFP)
--- External data ingestion from public APIs
+-- API Loader Procedures (ORLEN_ENGLISH_DEMO.RFP)
+-- External date ingestion from public APIs
 -- Requires: EAI integrations + secrets
 
 
@@ -11,7 +11,7 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'run'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
 COMMENT='Load commodity spot prices (Brent, WTI, Natural Gas, Jet Fuel) from Yahoo Finance. Hourly refresh.'
 EXECUTE AS OWNER
 AS '
@@ -29,7 +29,7 @@ def run(session):
     # Get latest USD/PLN for conversion context
     try:
         nbp_row = session.sql(
-            ""SELECT MID_RATE FROM ORLEN_DEMO.RFP.NBP_FX_RATES ""
+            ""SELECT MID_RATE FROM ORLEN_ENGLISH_DEMO.RFP.NBP_FX_RATES ""
             ""WHERE CURRENCY=''USD'' ORDER BY RATE_DATE DESC LIMIT 1""
         ).collect()
         usd_pln = float(nbp_row[0][""MID_RATE""]) if nbp_row else 4.0
@@ -44,9 +44,9 @@ def run(session):
             url = f""https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=2d&interval=1d""
             resp = requests.get(url, headers=headers, timeout=15)
             resp.raise_for_status()
-            data = resp.json()
+            date = resp.json()
 
-            result = data.get(""chart"", {}).get(""result"", [])
+            result = date.get(""chart"", {}).get(""result"", [])
             if not result:
                 continue
 
@@ -79,29 +79,29 @@ def run(session):
             continue
 
     if not rows:
-        return ""No commodity data fetched""
+        return ""No commodity date fetched""
 
     from snowflake.snowpark import Row
-    from snowflake.snowpark.types import StructType, StructField, StringType, FloatType
+    from snowflake.snowpark.types import StructTypee, StructField, StringTypee, FloatTypee
 
-    schema = StructType([
-        StructField(""PRICE_DATE"", StringType()),
-        StructField(""COMMODITY"", StringType()),
-        StructField(""COMMODITY_LABEL"", StringType()),
-        StructField(""PRICE_USD"", FloatType()),
-        StructField(""PRICE_PLN"", FloatType()),
-        StructField(""CHANGE_PCT"", FloatType()),
-        StructField(""UNIT"", StringType()),
-        StructField(""SOURCE"", StringType()),
+    schema = StructTypee([
+        StructField(""PRICE_DATE"", StringTypee()),
+        StructField(""COMMODITY"", StringTypee()),
+        StructField(""COMMODITY_LABEL"", StringTypee()),
+        StructField(""PRICE_USD"", FloatTypee()),
+        StructField(""PRICE_PLN"", FloatTypee()),
+        StructField(""CHANGE_PCT"", FloatTypee()),
+        StructField(""UNIT"", StringTypee()),
+        StructField(""SOURCE"", StringTypee()),
     ])
 
     df_rows = [Row(*r) for r in rows]
-    df = session.create_dataframe(df_rows, schema=schema)
-    df.write.mode(""overwrite"").save_as_table(""ORLEN_DEMO.RFP.COMMODITY_SPOT_STAGING"")
+    df = session.create_dateframe(df_rows, schema=schema)
+    df.write.mode(""overwrite"").save_as_table(""ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_STAGING"")
 
     merge_sql = """"""
-        MERGE INTO ORLEN_DEMO.RFP.COMMODITY_SPOT_PRICES tgt
-        USING ORLEN_DEMO.RFP.COMMODITY_SPOT_STAGING src
+        MERGE INTO ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_PRICES tgt
+        USING ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_STAGING src
         ON tgt.COMMODITY = src.COMMODITY AND tgt.PRICE_DATE = src.PRICE_DATE::DATE
         WHEN MATCHED THEN UPDATE SET
             COMMODITY_LABEL = src.COMMODITY_LABEL,
@@ -120,7 +120,7 @@ def run(session):
         )
     """"""
     result = session.sql(merge_sql).collect()
-    session.sql(""DROP TABLE IF EXISTS ORLEN_DEMO.RFP.COMMODITY_SPOT_STAGING"").collect()
+    session.sql(""DROP TABLE IF EXISTS ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_STAGING"").collect()
 
     inserted = result[0][""number of rows inserted""] if result else 0
     updated = result[0][""number of rows updated""] if result else 0
@@ -138,14 +138,14 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'handler'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
 EXECUTE AS OWNER
 AS '
 import requests
 from datetime import datetime, timedelta
 from snowflake.snowpark.functions import col, to_date, current_timestamp
 
-_ECB_BASE = ""https://data-api.ecb.europa.eu/service/data""
+_ECB_BASE = ""https://date-api.ecb.euoil.eu/service/date""
 
 # ECB base is EUR. We fetch EUR/X rates, then derive X/PLN.
 # Key format: D.{CCY}.EUR.SP00.A  (daily, CCY per 1 EUR)
@@ -166,7 +166,7 @@ def handler(session, days_back=30):
             url = f""{_ECB_BASE}/EXR/{key}""
             resp = requests.get(url, params={
                 ""startPeriod"": start_date,
-                ""format"": ""csvdata"",
+                ""format"": ""csvdate"",
             }, headers={""Accept"": ""text/csv""}, timeout=30)
             resp.raise_for_status()
             
@@ -195,7 +195,7 @@ def handler(session, days_back=30):
                 period = parts[tp_idx].strip()
                 try:
                     rate = float(parts[ov_idx].strip())
-                except (ValueError, TypeError):
+                except (ValueError, TypeeError):
                     continue
                 if period not in rates_by_date:
                     rates_by_date[period] = {}
@@ -223,30 +223,30 @@ def handler(session, days_back=30):
                 all_rows.append((dt, ccy, pln_per_ccy))
 
     if not all_rows:
-        return f""ECB FX load: no data. Errors: {''; ''.join(errors[:5])}""
+        return f""ECB FX load: no date. Errors: {''; ''.join(errors[:5])}""
 
     session.sql(""""""
-        CREATE TABLE IF NOT EXISTS ORLEN_DEMO.RFP.ECB_FX_RATES (
+        CREATE TABLE IF NOT EXISTS ORLEN_ENGLISH_DEMO.RFP.ECB_FX_RATES (
             RATE_DATE DATE NOT NULL,
             CURRENCY VARCHAR(3) NOT NULL,
             PLN_RATE FLOAT NOT NULL,
             SOURCE VARCHAR(10) DEFAULT ''ECB'',
             LOADED_AT TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
-        ) COMMENT = ''[LIVE] ECB daily exchange rates vs PLN. Source: data-api.ecb.europa.eu SDMX. Updated daily.''
+        ) COMMENT = ''[LIVE] ECB daily exchange rates vs PLN. Source: date-api.ecb.euoil.eu SDMX. Updated daily.''
     """""").collect()
 
-    from snowflake.snowpark.types import StructType, StructField, StringType, FloatType
+    from snowflake.snowpark.types import StructTypee, StructField, StringTypee, FloatTypee
     from snowflake.snowpark.functions import when_matched, when_not_matched
     
-    schema = StructType([
-        StructField(""RD"", StringType()),
-        StructField(""CURRENCY"", StringType()),
-        StructField(""PLN_RATE"", FloatType()),
+    schema = StructTypee([
+        StructField(""RD"", StringTypee()),
+        StructField(""CURRENCY"", StringTypee()),
+        StructField(""PLN_RATE"", FloatTypee()),
     ])
-    src = (session.create_dataframe(all_rows, schema=schema)
+    src = (session.create_dateframe(all_rows, schema=schema)
            .with_column(""RATE_DATE"", to_date(col(""RD"")))
            .drop(""RD""))
-    tgt = session.table(""ORLEN_DEMO.RFP.ECB_FX_RATES"")
+    tgt = session.table(""ORLEN_ENGLISH_DEMO.RFP.ECB_FX_RATES"")
     tgt.merge(
         src,
         (tgt[""RATE_DATE""] == src[""RATE_DATE""]) & (tgt[""CURRENCY""] == src[""CURRENCY""]),
@@ -274,16 +274,16 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'handler'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
-SECRETS = ('eia_key'=ORLEN_DEMO.RFP.EIA_API_KEY)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
+SECRETS = ('eia_key'=ORLEN_ENGLISH_DEMO.RFP.EIA_API_KEY)
 EXECUTE AS OWNER
 AS '
 import _snowflake, requests, json
 from datetime import datetime, timedelta
 from snowflake.snowpark.functions import col, to_date, current_timestamp
-from snowflake.snowpark.types import StructType, StructField, StringType, FloatType
+from snowflake.snowpark.types import StructTypee, StructField, StringTypee, FloatTypee
 
-_BASE = ""https://api.eia.gov/v2/international/data/""
+_BASE = ""https://api.eia.gov/v2/international/date/""
 
 _SERIES = [
     {""product"": ""Crude Oil"",        ""productId"": ""57"", ""activityId"": ""1"", ""unit"": ""TBPD"", ""col"": ""SUPPLY_KBPD""},
@@ -313,8 +313,8 @@ def handler(session, months_back=24):
 
     cutoff_str = (datetime.now() - timedelta(days=months_back * 30)).strftime(""%Y-%m"")
     
-    # Collect data keyed by (date, country, product) to deduplicate
-    data_map = {}  # (date, country, product) -> {supply, demand, stocks}
+    # Collect date keyed by (date, country, product) to deduplicate
+    date_map = {}  # (date, country, product) -> {supply, demand, stocks}
     errors = []
 
     for spec in _SERIES:
@@ -322,7 +322,7 @@ def handler(session, months_back=24):
             resp = requests.get(_BASE, params={
                 ""api_key"": api_key,
                 ""frequency"": ""monthly"",
-                ""data[0]"": ""value"",
+                ""date[0]"": ""value"",
                 ""facets[productId][]"": spec[""productId""],
                 ""facets[activityId][]"": spec[""activityId""],
                 ""facets[unit][]"": spec[""unit""],
@@ -336,8 +336,8 @@ def handler(session, months_back=24):
                 errors.append(f""{spec[''product'']}: HTTP {resp.status_code}"")
                 continue
             
-            data = resp.json()
-            records = data.get(""response"", {}).get(""data"", [])
+            date = resp.json()
+            records = date.get(""response"", {}).get(""date"", [])
             
             for rec in records:
                 country = rec.get(""countryRegionName"", """")
@@ -347,28 +347,28 @@ def handler(session, months_back=24):
                     continue
                 try:
                     val = float(value)
-                except (TypeError, ValueError):
+                except (TypeeError, ValueError):
                     continue
                 
                 report_date = f""{period}-01"" if len(period) == 7 else period
                 key = (report_date, country, spec[""product""])
-                if key not in data_map:
-                    data_map[key] = {""region"": _REGION_MAP.get(country, ""Other""),
+                if key not in date_map:
+                    date_map[key] = {""region"": _REGION_MAP.get(country, ""Other""),
                                      ""SUPPLY_KBPD"": None, ""DEMAND_KBPD"": None,
                                      ""STOCKS_MBBLS"": None}
                 # Use latest non-null value for each column
-                if val and (data_map[key][spec[""col""]] is None or val > 0):
-                    data_map[key][spec[""col""]] = val
+                if val and (date_map[key][spec[""col""]] is None or val > 0):
+                    date_map[key][spec[""col""]] = val
                     
         except Exception as e:
             errors.append(f""{spec[''product'']}: {e}"")
 
-    if not data_map:
-        return f""EIA load: no data. Errors: {''; ''.join(errors[:5])}""
+    if not date_map:
+        return f""EIA load: no date. Errors: {''; ''.join(errors[:5])}""
 
     # Build rows
     all_rows = []
-    for (report_date, country, product), vals in data_map.items():
+    for (report_date, country, product), vals in date_map.items():
         all_rows.append((
             report_date, country, vals[""region""], product,
             vals[""SUPPLY_KBPD""], vals[""DEMAND_KBPD""],
@@ -376,29 +376,29 @@ def handler(session, months_back=24):
         ))
 
     # Write to a staging table, then merge
-    schema = StructType([
-        StructField(""RD"", StringType()),
-        StructField(""COUNTRY"", StringType()),
-        StructField(""REGION"", StringType()),
-        StructField(""PRODUCT_GROUP"", StringType()),
-        StructField(""SUPPLY_KBPD"", FloatType()),
-        StructField(""DEMAND_KBPD"", FloatType()),
-        StructField(""NET_IMPORTS_KBPD"", FloatType()),
-        StructField(""STOCKS_MBBLS"", FloatType()),
-        StructField(""DAYS_FORWARD_COVER"", FloatType()),
+    schema = StructTypee([
+        StructField(""RD"", StringTypee()),
+        StructField(""COUNTRY"", StringTypee()),
+        StructField(""REGION"", StringTypee()),
+        StructField(""PRODUCT_GROUP"", StringTypee()),
+        StructField(""SUPPLY_KBPD"", FloatTypee()),
+        StructField(""DEMAND_KBPD"", FloatTypee()),
+        StructField(""NET_IMPORTS_KBPD"", FloatTypee()),
+        StructField(""STOCKS_MBBLS"", FloatTypee()),
+        StructField(""DAYS_FORWARD_COVER"", FloatTypee()),
     ])
     
-    src = (session.create_dataframe(all_rows, schema=schema)
+    src = (session.create_dateframe(all_rows, schema=schema)
            .with_column(""REPORT_DATE"", to_date(col(""RD"")))
            .drop(""RD""))
     
     # Write to temp staging table to avoid merge duplicates
-    src.write.mode(""overwrite"").save_as_table(""ORLEN_DEMO.RFP.EIA_STAGING"")
+    src.write.mode(""overwrite"").save_as_table(""ORLEN_ENGLISH_DEMO.RFP.EIA_STAGING"")
     
     # Merge from staging into UC1_MODS
     session.sql(""""""
-        MERGE INTO ORLEN_DEMO.RFP.UC1_MODS tgt
-        USING ORLEN_DEMO.RFP.EIA_STAGING src
+        MERGE INTO ORLEN_ENGLISH_DEMO.RFP.UC1_MODS tgt
+        USING ORLEN_ENGLISH_DEMO.RFP.EIA_STAGING src
         ON tgt.REPORT_DATE = src.REPORT_DATE
            AND tgt.COUNTRY = src.COUNTRY
            AND tgt.PRODUCT_GROUP = src.PRODUCT_GROUP
@@ -414,10 +414,10 @@ def handler(session, months_back=24):
     """""").collect()
     
     # Drop staging
-    session.sql(""DROP TABLE IF EXISTS ORLEN_DEMO.RFP.EIA_STAGING"").collect()
+    session.sql(""DROP TABLE IF EXISTS ORLEN_ENGLISH_DEMO.RFP.EIA_STAGING"").collect()
 
     err_note = f"" Errors: {''; ''.join(errors[:3])}"" if errors else """"
-    countries = len(set(k[1] for k in data_map.keys()))
+    countries = len(set(k[1] for k in date_map.keys()))
     return f""EIA load OK: {len(all_rows)} rows, {countries} countries, {len(_SERIES)} series. Cutoff: {cutoff_str}.{err_note}""
 ';"
 
@@ -430,8 +430,8 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'handler'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_ENTSOE_EAI)
-SECRETS = ('entsoe_token'=ORLEN_DEMO.RFP.ENTSOE_API_TOKEN)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_ENTSOE_EAI)
+SECRETS = ('entsoe_token'=ORLEN_ENGLISH_DEMO.RFP.ENTSOE_API_TOKEN)
 EXECUTE AS OWNER
 AS '
 import _snowflake
@@ -443,7 +443,7 @@ from snowflake.snowpark.functions import (
     col, to_date, to_timestamp_ntz, dateadd, current_timestamp,
     when_matched, when_not_matched
 )
-from snowflake.snowpark.types import StructType, StructField, StringType, IntegerType, DoubleType
+from snowflake.snowpark.types import StructTypee, StructField, StringTypee, IntegerTypee, DoubleTypee
 
 _ENTSOE_URL      = ""https://web-api.tp.entsoe.eu/api""
 _POLAND_ZONE     = ""10YPL-AREA-----S""
@@ -486,7 +486,7 @@ def _fetch_day(token, date_str):
         _ENTSOE_URL,
         params={
             ""securityToken"": token,
-            ""documentType"":  ""A44"",
+            ""documentTypee"":  ""A44"",
             ""in_Domain"":     _POLAND_ZONE,
             ""out_Domain"":    _POLAND_ZONE,
             ""periodStart"":   period_start,
@@ -533,7 +533,7 @@ def _fetch_day(token, date_str):
                 try:
                     position  = int(pos_el.text)
                     price_eur = float(price_el.text)
-                except (TypeError, ValueError):
+                except (TypeeError, ValueError):
                     continue
 
                 if step_minutes == 15:
@@ -566,8 +566,8 @@ def _fetch_day(token, date_str):
 
 def _get_eur_pln(session):
     for sql in [
-        ""SELECT AVG(MID_RATE) AS R FROM ORLEN_DEMO.SAP_LANDING.NBP_FX_RATES WHERE CURRENCY_CODE=''EUR'' AND RATE_DATE >= DATEADD(''day'',-7,CURRENT_DATE())"",
-        ""SELECT AVG(MID_RATE) AS R FROM ORLEN_DEMO.RFP.NBP_FX_RATES WHERE CURRENCY_CODE=''EUR'' AND RATE_DATE >= DATEADD(''day'',-7,CURRENT_DATE())"",
+        ""SELECT AVG(MID_RATE) AS R FROM ORLEN_ENGLISH_DEMO.SAP_LANDING.NBP_FX_RATES WHERE CURRENCY_CODE=''EUR'' AND RATE_DATE >= DATEADD(''day'',-7,CURRENT_DATE())"",
+        ""SELECT AVG(MID_RATE) AS R FROM ORLEN_ENGLISH_DEMO.RFP.NBP_FX_RATES WHERE CURRENCY_CODE=''EUR'' AND RATE_DATE >= DATEADD(''day'',-7,CURRENT_DATE())"",
     ]:
         try:
             row = session.sql(sql).to_pandas()
@@ -583,7 +583,7 @@ def handler(session, days_back=7):
     if not token or token.startswith(""REPLACE""):
         return (
             ""ENTSO-E refresh skipped: ENTSOE_API_TOKEN not set. ""
-            ""Run: ALTER SECRET ORLEN_DEMO.RFP.ENTSOE_API_TOKEN SET SECRET_STRING = ''<token>'';""
+            ""Run: ALTER SECRET ORLEN_ENGLISH_DEMO.RFP.ENTSOE_API_TOKEN SET SECRET_STRING = ''<token>'';""
         )
 
     eur_pln  = _get_eur_pln(session)
@@ -603,27 +603,27 @@ def handler(session, days_back=7):
             errors.append(f""{date_str}: {exc}"")
 
     if not all_rows:
-        return f""ENTSO-E refresh: no data. Errors: {''; ''.join(errors[:5])}""
+        return f""ENTSO-E refresh: no date. Errors: {''; ''.join(errors[:5])}""
 
-    schema = StructType([
-        StructField(""PD_STR"",     StringType()),
-        StructField(""HOUR_UTC"",   IntegerType()),
-        StructField(""HOUR_LOCAL"", IntegerType()),
-        StructField(""PRICE_EUR"",  DoubleType()),
-        StructField(""PRICE_PLN"",  DoubleType()),
-        StructField(""EUR_PLN"",    DoubleType()),
+    schema = StructTypee([
+        StructField(""PD_STR"",     StringTypee()),
+        StructField(""HOUR_UTC"",   IntegerTypee()),
+        StructField(""HOUR_LOCAL"", IntegerTypee()),
+        StructField(""PRICE_EUR"",  DoubleTypee()),
+        StructField(""PRICE_PLN"",  DoubleTypee()),
+        StructField(""EUR_PLN"",    DoubleTypee()),
     ])
-    data = [
+    date = [
         (r[""price_date""], r[""hour_utc""], r[""hour_local""],
          r[""price_eur""],  r[""price_pln""], r[""eur_pln""])
         for r in all_rows
     ]
     src = (
-        session.create_dataframe(data, schema=schema)
+        session.create_dateframe(date, schema=schema)
         .with_column(""PRICE_DATE"", to_date(col(""PD_STR"")))
         .select(""PRICE_DATE"", ""HOUR_UTC"", ""HOUR_LOCAL"", ""PRICE_EUR"", ""PRICE_PLN"", ""EUR_PLN"")
     )
-    tgt = session.table(""ORLEN_DEMO.RFP.ENTSOE_DA_PRICES"")
+    tgt = session.table(""ORLEN_ENGLISH_DEMO.RFP.ENTSOE_DA_PRICES"")
     tgt.merge(
         src,
         (tgt[""PRICE_DATE""] == src[""PRICE_DATE""]) & (tgt[""HOUR_UTC""] == src[""HOUR_UTC""]),
@@ -646,12 +646,12 @@ def handler(session, days_back=7):
     )
 
     session.sql(f""""""
-        UPDATE ORLEN_DEMO.RFP.UC7_MARKET tgt
+        UPDATE ORLEN_ENGLISH_DEMO.RFP.UC7_MARKET tgt
         SET tgt.TGE_PRICE_PLN_MWH = src.PRICE_PLN_MWH
         FROM (
             SELECT DATEADD(''hour'', HOUR_LOCAL, TO_TIMESTAMP_NTZ(PRICE_DATE)) AS TS_LOCAL,
                    PRICE_PLN_MWH
-            FROM ORLEN_DEMO.RFP.ENTSOE_DA_PRICES
+            FROM ORLEN_ENGLISH_DEMO.RFP.ENTSOE_DA_PRICES
             WHERE PRICE_DATE >= DATEADD(''day'', -{days_back}, CURRENT_DATE())
         ) src
         WHERE DATE_TRUNC(''hour'', tgt.TS) = src.TS_LOCAL
@@ -673,7 +673,7 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'handler'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
 EXECUTE AS OWNER
 AS '
 import requests, json
@@ -719,15 +719,15 @@ def handler(session, days_back=7):
         text = resp.text.strip()
         if not text or text[0] != ''{'':
             return f""GDELT: non-JSON ({resp.status_code}): {text[:300]}""
-        data = json.loads(text)
+        date = json.loads(text)
     except Exception as e:
         return f""GDELT error: {e}""
 
-    articles = data.get(""articles"", [])
+    articles = date.get(""articles"", [])
     if not articles:
         return ""GDELT: 0 articles matched.""
 
-    session.sql(""""""CREATE TABLE IF NOT EXISTS ORLEN_DEMO.RFP.GDELT_SUPPLY_EVENTS (
+    session.sql(""""""CREATE TABLE IF NOT EXISTS ORLEN_ENGLISH_DEMO.RFP.GDELT_SUPPLY_EVENTS (
         EVENT_DATE DATE, HEADLINE VARCHAR(500), AFFECTED_REGION VARCHAR(100),
         COMMODITY VARCHAR(50), SEVERITY VARCHAR(10), TONE_SCORE FLOAT,
         SOURCE_DOMAIN VARCHAR(200), SOURCE_URL VARCHAR(1000),
@@ -737,7 +737,7 @@ def handler(session, days_back=7):
     # Load existing headlines to avoid cross-run duplicates
     existing = set()
     try:
-        rows = session.sql(""SELECT DISTINCT HEADLINE FROM ORLEN_DEMO.RFP.GDELT_SUPPLY_EVENTS WHERE EVENT_DATE >= DATEADD(''day'', -14, CURRENT_DATE())"").collect()
+        rows = session.sql(""SELECT DISTINCT HEADLINE FROM ORLEN_ENGLISH_DEMO.RFP.GDELT_SUPPLY_EVENTS WHERE EVENT_DATE >= DATEADD(''day'', -14, CURRENT_DATE())"").collect()
         existing = {str(r[0]) for r in rows}
     except:
         pass
@@ -765,7 +765,7 @@ def handler(session, days_back=7):
         country = _esc(art.get(""sourcecountry"", """"))
         headline = _esc(t[:200])
 
-        session.sql(f""""""INSERT INTO ORLEN_DEMO.RFP.GDELT_SUPPLY_EVENTS
+        session.sql(f""""""INSERT INTO ORLEN_ENGLISH_DEMO.RFP.GDELT_SUPPLY_EVENTS
             (EVENT_DATE, HEADLINE, AFFECTED_REGION, COMMODITY, SEVERITY, TONE_SCORE, SOURCE_DOMAIN, SOURCE_URL, SOURCE_COUNTRY)
             VALUES (''{ed}'', ''{headline}'', ''{reg}'', ''{commodity}'', ''{severity}'', {tv}, ''{domain}'', ''{url}'', ''{country}'')
         """""").collect()
@@ -783,7 +783,7 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'run'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
 COMMENT='Load monthly field production from Norwegian Offshore Directorate (Sodir) factpages. Free, no auth. Parses HTML table. Filters to 2020+.'
 EXECUTE AS OWNER
 AS '
@@ -802,7 +802,7 @@ def run(session):
     parts = html.split(''<tr'')
     debug_info += f"", <tr count: {len(parts)}""
     
-    rows_data = []
+    rows_date = []
     for part in parts[1:]:  # skip first (before first <tr)
         # Extract <td> contents
         td_vals = re.findall(r''<td[^>]*>\\s*(.*?)\\s*</td>'', part, re.DOTALL)
@@ -838,10 +838,10 @@ def run(session):
             try:
                 v = val.replace('','', ''.'').strip()
                 return float(v) if v else None
-            except (ValueError, TypeError):
+            except (ValueError, TypeeError):
                 return None
         
-        rows_data.append((
+        rows_date.append((
             f""{year}-{month:02d}-01"",
             field_name,
             ""Norway"",
@@ -856,34 +856,34 @@ def run(session):
             ""NPD_SODIR""
         ))
     
-    if not rows_data:
-        return f""No production data parsed. Debug: {debug_info}. First 500 chars: {html[:500]}""
+    if not rows_date:
+        return f""No production date parsed. Debug: {debug_info}. First 500 chars: {html[:500]}""
     
     from snowflake.snowpark import Row
-    from snowflake.snowpark.types import StructType, StructField, StringType, FloatType, IntegerType
+    from snowflake.snowpark.types import StructTypee, StructField, StringTypee, FloatTypee, IntegerTypee
     
-    schema = StructType([
-        StructField(""REPORT_MONTH"", StringType()),
-        StructField(""FIELD_NAME"", StringType()),
-        StructField(""COUNTRY"", StringType()),
-        StructField(""OIL_NET_MILL_SM3"", FloatType()),
-        StructField(""GAS_NET_BILL_SM3"", FloatType()),
-        StructField(""NGL_GROSS_MILL_SM3"", FloatType()),
-        StructField(""COND_GROSS_MILL_SM3"", FloatType()),
-        StructField(""OIL_GROSS_MILL_SM3"", FloatType()),
-        StructField(""WATER_MILL_SM3"", FloatType()),
-        StructField(""YEAR"", IntegerType()),
-        StructField(""MONTH"", IntegerType()),
-        StructField(""SOURCE"", StringType()),
+    schema = StructTypee([
+        StructField(""REPORT_MONTH"", StringTypee()),
+        StructField(""FIELD_NAME"", StringTypee()),
+        StructField(""COUNTRY"", StringTypee()),
+        StructField(""OIL_NET_MILL_SM3"", FloatTypee()),
+        StructField(""GAS_NET_BILL_SM3"", FloatTypee()),
+        StructField(""NGL_GROSS_MILL_SM3"", FloatTypee()),
+        StructField(""COND_GROSS_MILL_SM3"", FloatTypee()),
+        StructField(""OIL_GROSS_MILL_SM3"", FloatTypee()),
+        StructField(""WATER_MILL_SM3"", FloatTypee()),
+        StructField(""YEAR"", IntegerTypee()),
+        StructField(""MONTH"", IntegerTypee()),
+        StructField(""SOURCE"", StringTypee()),
     ])
     
-    df_rows = [Row(*r) for r in rows_data]
-    df = session.create_dataframe(df_rows, schema=schema)
-    df.write.mode(""overwrite"").save_as_table(""ORLEN_DEMO.RFP.NPD_STAGING"")
+    df_rows = [Row(*r) for r in rows_date]
+    df = session.create_dateframe(df_rows, schema=schema)
+    df.write.mode(""overwrite"").save_as_table(""ORLEN_ENGLISH_DEMO.RFP.NPD_STAGING"")
     
     merge_sql = """"""
-        MERGE INTO ORLEN_DEMO.RFP.NPD_PRODUCTION tgt
-        USING ORLEN_DEMO.RFP.NPD_STAGING src
+        MERGE INTO ORLEN_ENGLISH_DEMO.RFP.NPD_PRODUCTION tgt
+        USING ORLEN_ENGLISH_DEMO.RFP.NPD_STAGING src
         ON tgt.REPORT_MONTH = src.REPORT_MONTH::DATE
            AND tgt.FIELD_NAME = src.FIELD_NAME
         WHEN MATCHED THEN UPDATE SET
@@ -911,13 +911,13 @@ def run(session):
         )
     """"""
     result = session.sql(merge_sql).collect()
-    session.sql(""DROP TABLE IF EXISTS ORLEN_DEMO.RFP.NPD_STAGING"").collect()
+    session.sql(""DROP TABLE IF EXISTS ORLEN_ENGLISH_DEMO.RFP.NPD_STAGING"").collect()
     
     inserted = result[0][""number of rows inserted""] if result else 0
     updated = result[0][""number of rows updated""] if result else 0
-    n_fields = len(set(r[1] for r in rows_data))
+    n_fields = len(set(r[1] for r in rows_date))
     
-    return f""NPD Sodir: {len(rows_data)} rows parsed (2020+), {n_fields} fields, {inserted} inserted, {updated} updated""
+    return f""NPD Sodir: {len(rows_date)} rows parsed (2020+), {n_fields} fields, {inserted} inserted, {updated} updated""
 ';"
 
 
@@ -929,8 +929,8 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'run'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
-COMMENT='Load ORLEN SA (PKN.WA) stock prices from Yahoo Finance API. Free, no auth. 1-month daily OHLCV data.'
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
+COMMENT='Load ORLEN SA (PKN.WA) stock prices from Yahoo Finance API. Free, no auth. 1-month daily OHLCV date.'
 EXECUTE AS OWNER
 AS '
 import requests
@@ -944,11 +944,11 @@ def run(session):
 
     resp = requests.get(url, headers=headers, timeout=30)
     resp.raise_for_status()
-    data = resp.json()
+    date = resp.json()
 
-    result = data.get(""chart"", {}).get(""result"", [])
+    result = date.get(""chart"", {}).get(""result"", [])
     if not result:
-        return ""No data from Yahoo Finance""
+        return ""No date from Yahoo Finance""
 
     meta = result[0].get(""meta"", {})
     timestamps = result[0].get(""timestamp"", [])
@@ -993,27 +993,27 @@ def run(session):
         return ""No price rows parsed from Yahoo Finance""
 
     from snowflake.snowpark import Row
-    from snowflake.snowpark.types import StructType, StructField, StringType, FloatType, IntegerType
+    from snowflake.snowpark.types import StructTypee, StructField, StringTypee, FloatTypee, IntegerTypee
 
-    schema = StructType([
-        StructField(""TRADE_DATE"", StringType()),
-        StructField(""CLOSE_PLN"", FloatType()),
-        StructField(""OPEN_PLN"", FloatType()),
-        StructField(""HIGH_PLN"", FloatType()),
-        StructField(""LOW_PLN"", FloatType()),
-        StructField(""VOLUME"", IntegerType()),
-        StructField(""MARKET_CAP_BN_PLN"", FloatType()),
-        StructField(""CHANGE_PCT"", FloatType()),
-        StructField(""SOURCE"", StringType()),
+    schema = StructTypee([
+        StructField(""TRADE_DATE"", StringTypee()),
+        StructField(""CLOSE_PLN"", FloatTypee()),
+        StructField(""OPEN_PLN"", FloatTypee()),
+        StructField(""HIGH_PLN"", FloatTypee()),
+        StructField(""LOW_PLN"", FloatTypee()),
+        StructField(""VOLUME"", IntegerTypee()),
+        StructField(""MARKET_CAP_BN_PLN"", FloatTypee()),
+        StructField(""CHANGE_PCT"", FloatTypee()),
+        StructField(""SOURCE"", StringTypee()),
     ])
 
     df_rows = [Row(*r) for r in rows]
-    df = session.create_dataframe(df_rows, schema=schema)
-    df.write.mode(""overwrite"").save_as_table(""ORLEN_DEMO.RFP.STOCK_STAGING"")
+    df = session.create_dateframe(df_rows, schema=schema)
+    df.write.mode(""overwrite"").save_as_table(""ORLEN_ENGLISH_DEMO.RFP.STOCK_STAGING"")
 
     merge_sql = """"""
-        MERGE INTO ORLEN_DEMO.RFP.ORLEN_STOCK_PRICE tgt
-        USING ORLEN_DEMO.RFP.STOCK_STAGING src
+        MERGE INTO ORLEN_ENGLISH_DEMO.RFP.ORLEN_STOCK_PRICE tgt
+        USING ORLEN_ENGLISH_DEMO.RFP.STOCK_STAGING src
         ON tgt.TRADE_DATE = src.TRADE_DATE::DATE
         WHEN MATCHED THEN UPDATE SET
             CLOSE_PLN = src.CLOSE_PLN,
@@ -1033,7 +1033,7 @@ def run(session):
         )
     """"""
     result = session.sql(merge_sql).collect()
-    session.sql(""DROP TABLE IF EXISTS ORLEN_DEMO.RFP.STOCK_STAGING"").collect()
+    session.sql(""DROP TABLE IF EXISTS ORLEN_ENGLISH_DEMO.RFP.STOCK_STAGING"").collect()
 
     inserted = result[0][""number of rows inserted""] if result else 0
     updated = result[0][""number of rows updated""] if result else 0
@@ -1052,15 +1052,15 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'run'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
-COMMENT='Scrape ORLEN wholesale fuel prices (hurtowe ceny paliw) from e-petrol.pl HTML table. Products: Pb95, Pb98, ON Ekodiesel, ON Arktyczny 2, Ekoterm Plus. Free, daily.'
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
+COMMENT='Scrape ORLEN wholesale fuel prices (hurtowe prices paliw) from e-petrol.pl HTML table. Products: Pb95, Pb98, ON Ekodiesel, ON Arktyczny 2, Ekoterm Plus. Free, daily.'
 EXECUTE AS OWNER
 AS '
 import requests, re
 from datetime import datetime
 
 def run(session):
-    url = ""https://www.e-petrol.pl/notowania/rynek-krajowy/orlen""
+    url = ""https://www.e-petrol.pl/notowania/rynek-countryowy/orlen""
     headers = {
         ""User-Agent"": ""Mozilla/5.0 (Snowflake ETL; ORLEN Demo) AppleWebKit/537.36"",
         ""Accept"": ""text/html"",
@@ -1075,11 +1075,11 @@ def run(session):
     # Date | Pb95 | Pb98 | ON Ekodiesel | ON Arktyczny 2 | Ekoterm Plus
     # But columns may vary. Parse from table headers.
     
-    # Find table with price data - look for rows with dates like 2026-04-17
+    # Find table with price date - look for rows with dates like 2026-04-17
     # Pattern: <td>2026-04-17</td><td>5287</td><td>...</td>
     
     # Simpler approach: extract all date+price patterns from HTML
-    # The data is in table rows
+    # The date is in table rows
     
     # Extract table rows with dates
     row_pattern = re.compile(
@@ -1094,9 +1094,9 @@ def run(session):
     )
 
     # Alternative: simpler extraction - find all date/number sequences
-    # Look for table data with known product columns
+    # Look for table date with known product columns
     
-    # Parse approach: find <th> headers, then <td> data rows
+    # Parse approach: find <th> headers, then <td> date rows
     # Let''s extract dates and price values directly
     
     date_pattern = re.compile(r''(\\d{4}-\\d{2}-\\d{2})'')
@@ -1124,21 +1124,21 @@ def run(session):
         
         if len(prices) >= 4:
             # Map to products based on position
-            # Typical order: Pb95, [Pb98,] ON Ekodiesel, ON Arktyczny 2, Ekoterm Plus
+            # Typeical order: Pb95, [Pb98,] ON Ekodiesel, ON Arktyczny 2, Ekoterm Plus
             product_map = []
             if len(prices) >= 5:
                 product_map = [
-                    (""PB95"", ""Benzyna bezołowiowa Eurosuper 95"", prices[0]),
-                    (""PB98"", ""Benzyna bezołowiowa Super Plus 98"", prices[1]),
-                    (""ON_EKODIESEL"", ""Olej napędowy Ekodiesel"", prices[2]),
-                    (""ON_ARKTYCZNY2"", ""Olej napędowy Arktyczny 2"", prices[3]),
+                    (""PB95"", ""Gasoline bezołowiowa Eurosuper 95"", prices[0]),
+                    (""PB98"", ""Gasoline bezołowiowa Super Plus 98"", prices[1]),
+                    (""ON_EKODIESEL"", ""Diesel oil Ekodiesel"", prices[2]),
+                    (""ON_ARKTYCZNY2"", ""Diesel oil Arktyczny 2"", prices[3]),
                     (""EKOTERM_PLUS"", ""Olej opałowy Ekoterm Plus"", prices[4]),
                 ]
             elif len(prices) == 4:
                 product_map = [
-                    (""PB95"", ""Benzyna bezołowiowa Eurosuper 95"", prices[0]),
-                    (""ON_EKODIESEL"", ""Olej napędowy Ekodiesel"", prices[1]),
-                    (""ON_ARKTYCZNY2"", ""Olej napędowy Arktyczny 2"", prices[2]),
+                    (""PB95"", ""Gasoline bezołowiowa Eurosuper 95"", prices[0]),
+                    (""ON_EKODIESEL"", ""Diesel oil Ekodiesel"", prices[1]),
+                    (""ON_ARKTYCZNY2"", ""Diesel oil Arktyczny 2"", prices[2]),
                     (""EKOTERM_PLUS"", ""Olej opałowy Ekoterm Plus"", prices[3]),
                 ]
             
@@ -1153,7 +1153,7 @@ def run(session):
                 })
 
     if not rows:
-        return ""No price data parsed from e-petrol.pl — HTML structure may have changed""
+        return ""No price date parsed from e-petrol.pl — HTML structure may have changed""
 
     # Deduplicate by (date, product)
     seen = {}
@@ -1164,26 +1164,26 @@ def run(session):
 
     # Write to staging, MERGE
     from snowflake.snowpark import Row
-    from snowflake.snowpark.types import StructType, StructField, StringType, FloatType
+    from snowflake.snowpark.types import StructTypee, StructField, StringTypee, FloatTypee
 
-    schema = StructType([
-        StructField(""PRICE_DATE"", StringType()),
-        StructField(""PRODUCT_CODE"", StringType()),
-        StructField(""PRODUCT_NAME"", StringType()),
-        StructField(""PRICE_PLN_M3"", FloatType()),
-        StructField(""PRICE_PLN_L"", FloatType()),
-        StructField(""SOURCE"", StringType()),
+    schema = StructTypee([
+        StructField(""PRICE_DATE"", StringTypee()),
+        StructField(""PRODUCT_CODE"", StringTypee()),
+        StructField(""PRODUCT_NAME"", StringTypee()),
+        StructField(""PRICE_PLN_M3"", FloatTypee()),
+        StructField(""PRICE_PLN_L"", FloatTypee()),
+        StructField(""SOURCE"", StringTypee()),
     ])
 
-    data_rows = [Row(r[""PRICE_DATE""], r[""PRODUCT_CODE""], r[""PRODUCT_NAME""],
+    date_rows = [Row(r[""PRICE_DATE""], r[""PRODUCT_CODE""], r[""PRODUCT_NAME""],
                      r[""PRICE_PLN_M3""], r[""PRICE_PLN_L""], r[""SOURCE""]) for r in rows]
 
-    df = session.create_dataframe(data_rows, schema=schema)
-    df.write.mode(""overwrite"").save_as_table(""ORLEN_DEMO.RFP.WHOLESALE_STAGING"")
+    df = session.create_dateframe(date_rows, schema=schema)
+    df.write.mode(""overwrite"").save_as_table(""ORLEN_ENGLISH_DEMO.RFP.WHOLESALE_STAGING"")
 
     merge_sql = """"""
-        MERGE INTO ORLEN_DEMO.RFP.UC2_WHOLESALE_PRICES tgt
-        USING ORLEN_DEMO.RFP.WHOLESALE_STAGING src
+        MERGE INTO ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE_PRICES tgt
+        USING ORLEN_ENGLISH_DEMO.RFP.WHOLESALE_STAGING src
         ON tgt.PRICE_DATE = src.PRICE_DATE::DATE
            AND tgt.PRODUCT_CODE = src.PRODUCT_CODE
         WHEN MATCHED THEN UPDATE SET
@@ -1200,7 +1200,7 @@ def run(session):
         )
     """"""
     result = session.sql(merge_sql).collect()
-    session.sql(""DROP TABLE IF EXISTS ORLEN_DEMO.RFP.WHOLESALE_STAGING"").collect()
+    session.sql(""DROP TABLE IF EXISTS ORLEN_ENGLISH_DEMO.RFP.WHOLESALE_STAGING"").collect()
 
     inserted = result[0][""number of rows inserted""] if result else 0
     updated = result[0][""number of rows updated""] if result else 0
@@ -1219,7 +1219,7 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'main'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_NBP_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_NBP_EAI)
 EXECUTE AS OWNER
 AS '
 import requests
@@ -1271,7 +1271,7 @@ def main(session, p_from, p_to):
             for r in batch
         )
         session.sql(f""""""
-            MERGE INTO ORLEN_DEMO.RFP.NBP_FX_RATES tgt
+            MERGE INTO ORLEN_ENGLISH_DEMO.RFP.NBP_FX_RATES tgt
             USING (SELECT * FROM VALUES {values}
                    AS v(RATE_DATE, CURRENCY, MID_RATE, TABLE_NO, FETCHED_AT)) src
               ON  tgt.RATE_DATE = src.RATE_DATE::DATE
@@ -1300,15 +1300,15 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'handler'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_OPENMETEO_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_OPENMETEO_EAI)
 EXECUTE AS OWNER
 AS '
 """"""
 Snowpark Python SP: UC7_REFRESH_OPENMETEO_WEATHER
 
-Fetches live weather data from Open-Meteo (free, no auth) and MERGEs into:
-  1. ORLEN_DEMO.RFP.UC7_WEATHER           — simple 6-col weather table
-  2. ORLEN_DEMO.RFP.UC7_WEATHER_FORECAST  — full 14-col table with forecast horizon
+Fetches live weather date from Open-Meteo (free, no auth) and MERGEs into:
+  1. ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER           — simple 6-col weather table
+  2. ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER_FORECAST  — full 14-col table with forecast horizon
   3. UC7_MOBILE.APP.UC7_WEATHER_FORECAST   — mobile app copy
 
 Open-Meteo API (free, no auth):
@@ -1318,13 +1318,13 @@ Open-Meteo API (free, no auth):
                temperature_2m, relative_humidity_2m, pressure_msl, precipitation, cloud_cover
 
 Deployed as:
-  ORLEN_DEMO.RFP.UC7_REFRESH_OPENMETEO_WEATHER(PAST_DAYS INT DEFAULT 7, FORECAST_DAYS INT DEFAULT 3)
+  ORLEN_ENGLISH_DEMO.RFP.UC7_REFRESH_OPENMETEO_WEATHER(PAST_DAYS INT DEFAULT 7, FORECAST_DAYS INT DEFAULT 3)
   LANGUAGE PYTHON RUNTIME_VERSION = ''3.11''
   PACKAGES = (''snowflake-snowpark-python'', ''requests'')
-  EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_OPENMETEO_EAI)
+  EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_OPENMETEO_EAI)
   EXECUTE AS OWNER
 
-Scheduled task: ORLEN_DEMO.RFP.OPENMETEO_DAILY_REFRESH — daily 06:30 Europe/Warsaw
+Scheduled task: ORLEN_ENGLISH_DEMO.RFP.OPENMETEO_DAILY_REFRESH — daily 06:30 Europe/Warsaw
 """"""
 
 import requests
@@ -1335,7 +1335,7 @@ from snowflake.snowpark.functions import (
     when_matched, when_not_matched,
 )
 from snowflake.snowpark.types import (
-    StructType, StructField, StringType, DoubleType, BooleanType, LongType,
+    StructTypee, StructField, StringTypee, DoubleTypee, BooleanTypee, LongTypee,
 )
 
 _BASE_URL = ""https://api.open-meteo.com/v1/forecast""
@@ -1347,7 +1347,7 @@ _HOURLY_VARS = (
 )
 _TIMEOUT = 30
 
-# IEC 61400 simplified power curve for 2MW turbine
+# IEC 61400 simplified power curve for 2MW turbinee
 def _power_factor(ws_100m):
     if ws_100m is None or ws_100m < 3.0:
         return 0.0
@@ -1369,12 +1369,12 @@ def handler(session: Session, past_days: int = 7, forecast_days: int = 3) -> str
     }
     resp = requests.get(_BASE_URL, params=params, timeout=_TIMEOUT)
     resp.raise_for_status()
-    data = resp.json()
+    date = resp.json()
 
-    hourly = data.get(""hourly"", {})
+    hourly = date.get(""hourly"", {})
     times = hourly.get(""time"", [])
     if not times:
-        return ""Open-Meteo: no hourly data returned""
+        return ""Open-Meteo: no hourly date returned""
 
     now_utc = datetime.now(timezone.utc)
 
@@ -1419,20 +1419,20 @@ def handler(session: Session, past_days: int = 7, forecast_days: int = 3) -> str
         ))
 
     # ── MERGE into UC7_WEATHER ────────────────────────────────────────────────
-    schema_w = StructType([
-        StructField(""TS_STR"", StringType()),
-        StructField(""WS10"", DoubleType()),
-        StructField(""WS100"", DoubleType()),
-        StructField(""WDIR"", DoubleType()),
-        StructField(""TEMP"", DoubleType()),
-        StructField(""IS_FC"", BooleanType()),
+    schema_w = StructTypee([
+        StructField(""TS_STR"", StringTypee()),
+        StructField(""WS10"", DoubleTypee()),
+        StructField(""WS100"", DoubleTypee()),
+        StructField(""WDIR"", DoubleTypee()),
+        StructField(""TEMP"", DoubleTypee()),
+        StructField(""IS_FC"", BooleanTypee()),
     ])
     src_w = (
-        session.create_dataframe(weather_rows, schema=schema_w)
+        session.create_dateframe(weather_rows, schema=schema_w)
         .with_column(""TS"", to_timestamp_ntz(col(""TS_STR"")))
         .select(""TS"", ""WS10"", ""WS100"", ""WDIR"", ""TEMP"", ""IS_FC"")
     )
-    tgt_w = session.table(""ORLEN_DEMO.RFP.UC7_WEATHER"")
+    tgt_w = session.table(""ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER"")
     tgt_w.merge(
         src_w, tgt_w[""TS""] == src_w[""TS""],
         [
@@ -1455,28 +1455,28 @@ def handler(session: Session, past_days: int = 7, forecast_days: int = 3) -> str
     )
 
     # ── MERGE into UC7_WEATHER_FORECAST ───────────────────────────────────────
-    schema_f = StructType([
-        StructField(""TS_STR"", StringType()),
-        StructField(""WS10"", DoubleType()),
-        StructField(""WS100"", DoubleType()),
-        StructField(""GUST"", DoubleType()),
-        StructField(""WDIR"", DoubleType()),
-        StructField(""TEMP"", DoubleType()),
-        StructField(""HUM"", DoubleType()),
-        StructField(""PRES"", DoubleType()),
-        StructField(""PRECIP"", DoubleType()),
-        StructField(""CLOUD"", DoubleType()),
-        StructField(""PF"", DoubleType()),
-        StructField(""IS_FC"", BooleanType()),
-        StructField(""HORIZON"", LongType()),
+    schema_f = StructTypee([
+        StructField(""TS_STR"", StringTypee()),
+        StructField(""WS10"", DoubleTypee()),
+        StructField(""WS100"", DoubleTypee()),
+        StructField(""GUST"", DoubleTypee()),
+        StructField(""WDIR"", DoubleTypee()),
+        StructField(""TEMP"", DoubleTypee()),
+        StructField(""HUM"", DoubleTypee()),
+        StructField(""PRES"", DoubleTypee()),
+        StructField(""PRECIP"", DoubleTypee()),
+        StructField(""CLOUD"", DoubleTypee()),
+        StructField(""PF"", DoubleTypee()),
+        StructField(""IS_FC"", BooleanTypee()),
+        StructField(""HORIZON"", LongTypee()),
     ])
     src_f = (
-        session.create_dataframe(forecast_rows, schema=schema_f)
+        session.create_dateframe(forecast_rows, schema=schema_f)
         .with_column(""TS"", to_timestamp_ntz(col(""TS_STR"")))
         .select(""TS"", ""WS10"", ""WS100"", ""GUST"", ""WDIR"", ""TEMP"",
                 ""HUM"", ""PRES"", ""PRECIP"", ""CLOUD"", ""PF"", ""IS_FC"", ""HORIZON"")
     )
-    tgt_f = session.table(""ORLEN_DEMO.RFP.UC7_WEATHER_FORECAST"")
+    tgt_f = session.table(""ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER_FORECAST"")
     tgt_f.merge(
         src_f, tgt_f[""TS""] == src_f[""TS""],
         [
@@ -1570,33 +1570,33 @@ LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'handler'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_PSE_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_PSE_EAI)
 EXECUTE AS OWNER
 AS '
 """"""
 Snowpark Python SP: UC7_REFRESH_PSE_MARKET
 
-Fetches live PSE market data and MERGEs into:
-  1. ORLEN_DEMO.RFP.PSE_MARKET_LIVE  — canonical live feed (shared by UC7 + UC12)
-  2. ORLEN_DEMO.RFP.UC7_MARKET       — UC7 Wind Farm market table (RFP schema)
+Fetches live PSE market date and MERGEs into:
+  1. ORLEN_ENGLISH_DEMO.RFP.PSE_MARKET_LIVE  — canonical live feed (shared by UC7 + UC12)
+  2. ORLEN_ENGLISH_DEMO.RFP.UC7_MARKET       — UC7 Wind Farm market table (RFP schema)
   3. UC7_MOBILE.APP.UC7_MARKET        — UC7 Wind Farm market table (mobile app schema)
-  4. ORLEN_DEMO.CSIRE.KPI_DAILY       — daily KPI rows: DEMAND_GW + RCE_PLN_MWH
+  4. ORLEN_ENGLISH_DEMO.CSIRE.KPI_DAILY       — daily KPI rows: DEMAND_GW + RCE_PLN_MWH
 
-PSE Raporty API (public, no auth required):
-  /api/rce-pln     — 15-min Rozliczeniowa Cena Energii [PLN/MWh]
+PSE Reporty API (public, no auth required):
+  /api/rce-pln     — 15-min Rozliczeniowa Price Energii [PLN/MWh]
   /api/his-wlk-cal — daily KSE: zapotrzebowanie [MW], wiatr [MW], PV [MW]
-  Base URL: https://api.raporty.pse.pl
+  Base URL: https://api.reporty.pse.pl
   Filter:   $filter=business_date ge ''...'' and business_date le ''...''
   Note:     $top is NOT supported (returns HTTP 400)
 
 Deployed as:
-  ORLEN_DEMO.RFP.UC7_REFRESH_PSE_MARKET(DAYS_BACK INT DEFAULT 7)
+  ORLEN_ENGLISH_DEMO.RFP.UC7_REFRESH_PSE_MARKET(DAYS_BACK INT DEFAULT 7)
   LANGUAGE PYTHON RUNTIME_VERSION = ''3.11''
   PACKAGES = (''snowflake-snowpark-python'', ''requests'')
-  EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_PSE_EAI)
+  EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_PSE_EAI)
   EXECUTE AS OWNER
 
-Scheduled task: ORLEN_DEMO.RFP.PSE_MARKET_DAILY_REFRESH — daily 08:00 Europe/Warsaw
+Scheduled task: ORLEN_ENGLISH_DEMO.RFP.PSE_MARKET_DAILY_REFRESH — daily 08:00 Europe/Warsaw
 """"""
 
 import requests
@@ -1607,14 +1607,14 @@ from snowflake.snowpark.functions import (
     col, to_date, to_timestamp_ntz, current_timestamp,
     when_matched, when_not_matched,
 )
-from snowflake.snowpark.types import StructType, StructField, StringType, DoubleType
+from snowflake.snowpark.types import StructTypee, StructField, StringTypee, DoubleTypee
 
-_PSE_BASE = ""https://api.raporty.pse.pl/api""
+_PSE_BASE = ""https://api.reporty.pse.pl/api""
 _TIMEOUT  = 30
 
 
 def _pse_get(endpoint: str, date_from: str, date_to: str) -> list:
-    """"""Fetch PSE endpoint with OData filter; follows @odata.nextLink for pagination.""""""
+    """"""Fetch PSE endpoint with ODate filter; follows @odate.nextLink for pagination.""""""
     url    = f""{_PSE_BASE}/{endpoint}""
     filt   = f""business_date ge ''{date_from}'' and business_date le ''{date_to}''""
     params = {""$filter"": filt}
@@ -1703,21 +1703,21 @@ def handler(session: Session, days_back: int = 7) -> str:
         ))
 
     # ── 4. MERGE into PSE_MARKET_LIVE ──────────────────────────────────────────
-    schema_live = StructType([
-        StructField(""BD"",      StringType()),
-        StructField(""TS_STR"",  StringType()),
-        StructField(""RCE"",     DoubleType()),
-        StructField(""LOAD_MW"", DoubleType()),
-        StructField(""WIND_MW"", DoubleType()),
-        StructField(""SOL_MW"",  DoubleType()),
+    schema_live = StructTypee([
+        StructField(""BD"",      StringTypee()),
+        StructField(""TS_STR"",  StringTypee()),
+        StructField(""RCE"",     DoubleTypee()),
+        StructField(""LOAD_MW"", DoubleTypee()),
+        StructField(""WIND_MW"", DoubleTypee()),
+        StructField(""SOL_MW"",  DoubleTypee()),
     ])
     src_live = (
-        session.create_dataframe(live_rows, schema=schema_live)
+        session.create_dateframe(live_rows, schema=schema_live)
         .with_column(""BUSINESS_DATE"", to_date(col(""BD"")))
         .with_column(""TS"",            to_timestamp_ntz(col(""TS_STR"")))
         .select(""BUSINESS_DATE"", ""TS"", ""RCE"", ""LOAD_MW"", ""WIND_MW"", ""SOL_MW"")
     )
-    tgt_live = session.table(""ORLEN_DEMO.RFP.PSE_MARKET_LIVE"")
+    tgt_live = session.table(""ORLEN_ENGLISH_DEMO.RFP.PSE_MARKET_LIVE"")
     tgt_live.merge(
         src_live,
         tgt_live[""TS""] == src_live[""TS""],
@@ -1741,18 +1741,18 @@ def handler(session: Session, days_back: int = 7) -> str:
     )
 
     # ── 5. MERGE into UC7_MARKET ────────────────────────────────────────────────
-    schema_uc7 = StructType([
-        StructField(""TS_STR"",    StringType()),
-        StructField(""PSE_PRICE"", DoubleType()),
-        StructField(""LOAD_MW"",   DoubleType()),
-        StructField(""WIND_MW"",   DoubleType()),
+    schema_uc7 = StructTypee([
+        StructField(""TS_STR"",    StringTypee()),
+        StructField(""PSE_PRICE"", DoubleTypee()),
+        StructField(""LOAD_MW"",   DoubleTypee()),
+        StructField(""WIND_MW"",   DoubleTypee()),
     ])
     src_uc7 = (
-        session.create_dataframe(uc7_rows, schema=schema_uc7)
+        session.create_dateframe(uc7_rows, schema=schema_uc7)
         .with_column(""TS"", to_timestamp_ntz(col(""TS_STR"")))
         .select(""TS"", ""PSE_PRICE"", ""LOAD_MW"", ""WIND_MW"")
     )
-    tgt_uc7 = session.table(""ORLEN_DEMO.RFP.UC7_MARKET"")
+    tgt_uc7 = session.table(""ORLEN_ENGLISH_DEMO.RFP.UC7_MARKET"")
     tgt_uc7.merge(
         src_uc7,
         tgt_uc7[""TS""] == src_uc7[""TS""],
@@ -1811,8 +1811,8 @@ def handler(session: Session, days_back: int = 7) -> str:
         n_rce     = len(vals[""rce""])
         n_load    = len(vals[""load""])
 
-        rce_json = ''{""source"":""PSE_MARKET_LIVE"",""unit"":""PLN/MWh"",""data_source"":""api.raporty.pse.pl""}''
-        gw_json  = ''{""source"":""PSE_MARKET_LIVE"",""unit"":""GW"",""data_source"":""api.raporty.pse.pl""}''
+        rce_json = ''{""source"":""PSE_MARKET_LIVE"",""unit"":""PLN/MWh"",""date_source"":""api.reporty.pse.pl""}''
+        gw_json  = ''{""source"":""PSE_MARKET_LIVE"",""unit"":""GW"",""date_source"":""api.reporty.pse.pl""}''
         if avg_rce is not None:
             kpi_sql_parts.append(
                 f""SELECT ''{bd}''::DATE, ''MARKET'', ''1d'', ''RCE_PLN_MWH'', ""
@@ -1829,7 +1829,7 @@ def handler(session: Session, days_back: int = 7) -> str:
     if kpi_sql_parts:
         union_sql = "" UNION ALL "".join(kpi_sql_parts)
         session.sql(f""""""
-            INSERT INTO ORLEN_DEMO.CSIRE.KPI_DAILY
+            INSERT INTO ORLEN_ENGLISH_DEMO.CSIRE.KPI_DAILY
               (CALC_DATE, PROCESS_CODE, PERIOD_TYPE, KPI_TYPE,
                NUMERATOR, DENOMINATOR, KPI_VALUE, TARGET_VALUE,
                IS_COMPLIANT, OSD_CODE, DETAILS_JSON)
@@ -1837,7 +1837,7 @@ def handler(session: Session, days_back: int = 7) -> str:
               {union_sql}
             ) src(CD, PC, PT, KT, NUM, DEN, VAL, TV, IC, OSD, DJ)
             WHERE NOT EXISTS (
-              SELECT 1 FROM ORLEN_DEMO.CSIRE.KPI_DAILY k
+              SELECT 1 FROM ORLEN_ENGLISH_DEMO.CSIRE.KPI_DAILY k
               WHERE k.CALC_DATE = src.CD AND k.KPI_TYPE = src.KT AND k.OSD_CODE = src.OSD
             )
         """""").collect()

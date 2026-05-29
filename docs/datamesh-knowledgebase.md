@@ -188,8 +188,8 @@ Each ORLEN data product includes:
 | Platform FinOps | D2 Finance | `ORLEN_FINOPS` | UC13 credit/token views | All domains (chargeback) |
 | Wind Farm Operations | D3 Energy | `ORLEN_WIND_FARM` | UC7_WIND_SENSOR, UC7_MARKET, UC7_WEATHER, SV_UC7 | Finance (revenue), AI Agent |
 | CSIRE Energy Market | D3 Energy | `ORLEN_CSIRE` | KPI_DAILY, PP_MASTER, PROCESS_MESSAGES | Compliance, Finance |
-| Upstream E&P | D4 Upstream | `ORLEN_UPSTREAM_EP` | UC6_UPSTREAM, SV_UC6_UPSTREAM | Finance (consolidation) |
-| Retail Network | D5 Retail | `ORLEN_RETAIL_NETWORK` | UC8_STATION_MASTER, SV_UC8 | Finance, AI Agent |
+| Upstream E&P | D4 Upstream | `ORLEN_ENGLISH_UPSTREAM_EP` | UC6_UPSTREAM, SV_UC6_UPSTREAM | Finance (consolidation) |
+| Retail Network | D5 Retail | `ORLEN_ENGLISH_RETAIL_NETWORK` | UC8_STATION_MASTER, SV_UC8 | Finance, AI Agent |
 | EV Site Planning | D5 Retail | `ORLEN_EV_PLANNING` | UC9 scored sites, EV_SITE_FINDER.* | Energy (grid capacity) |
 | NIS2 Compliance Posture | D6 Compliance | `ORLEN_NIS2_POSTURE` | NIS2 maturity scores, drill logs | All domains (audit) |
 | ORLEN Knowledge Base | D7 AI | `ORLEN_KNOWLEDGE_BASE` | RFP_KNOWLEDGE_BASE, ORLEN_KB_SEARCH | All domains (search) |
@@ -391,25 +391,25 @@ Each domain maintains a DQ metrics view that is included in the listing's featur
 
 | Current Location | Current Object | Target Database | Target Schema | Notes |
 |---|---|---|---|---|
-| `ORLEN_DEMO.SAP_LANDING.SAP_VBRP` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_VBRP` | Central ownership |
-| `ORLEN_DEMO.SAP_LANDING.SAP_FAGLFLEXA` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_FAGLFLEXA` | Central ownership |
-| `ORLEN_DEMO.SAP_LANDING.SAP_ACDOCA_FX` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_ACDOCA_FX` | Central ownership |
-| `ORLEN_DEMO.SAP_LANDING.SAP_COEP` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_COEP` | Central ownership |
-| `ORLEN_DEMO.SAP_LANDING.SAP_UC*_MAPPING` | Mapping tables | `INTEGRATION_DB.MAPPING` | `SAP_UC*_MAPPING` | Central ownership |
-| `ORLEN_DEMO.RFP.NBP_FX_RATES` | Live API | `SOURCE_DB.EXTERNAL_FEEDS` | `NBP_FX_RATES` | Central → INTEGRATION_DB.FX_RATES |
-| `ORLEN_DEMO.RFP.PSE_MARKET_LIVE` | Live API | `SOURCE_DB.EXTERNAL_FEEDS` | `PSE_MARKET_LIVE` | Central |
-| `ORLEN_DEMO.RFP.UC1_MODS` | Table | `DOWNSTREAM_DB.CURATED` | `UC1_MODS` | D1 ownership |
-| `ORLEN_DEMO.RFP.UC2_WHOLESALE_DT` | Dynamic Table | `DOWNSTREAM_DB.CURATED` | `UC2_WHOLESALE_DT` | D1 ownership; source from SOURCE_DB |
-| `ORLEN_DEMO.RFP.UC3_REVENUE_DT` | Dynamic Table | `FINANCE_DB.CURATED` | `UC3_REVENUE_DT` | D2 ownership |
-| `ORLEN_DEMO.RFP.UC4_FX_DT` | Dynamic Table | `FINANCE_DB.CURATED` | `UC4_FX_DT` | D2 ownership |
-| `ORLEN_DEMO.RFP.UC5_COSTS_DT` | Dynamic Table | `FINANCE_DB.CURATED` | `UC5_COSTS_DT` | D2 ownership |
-| `ORLEN_DEMO.RFP.UC6_UPSTREAM` | Table | `UPSTREAM_DB.CURATED` | `UC6_UPSTREAM` | D4 ownership |
-| `ORLEN_DEMO.RFP.UC7_*` | Tables + DTs | `ENERGY_DB.CURATED` | `UC7_*` | D3 ownership |
-| `ORLEN_DEMO.CSIRE.*` | Tables | `ENERGY_DB.CSIRE` | Same names | D3 ownership |
-| `ORLEN_DEMO.RFP.UC8_*` | Tables | `RETAIL_DB.CURATED` | `UC8_*` | D5 ownership |
-| `ORLEN_DEMO.EV_SITE_FINDER.*` | Tables | `RETAIL_DB.EV_SITE_FINDER` | Same names | D5 ownership |
-| `ORLEN_DEMO.RFP.UC10_*` | Tables | `DOWNSTREAM_DB.CURATED` | `UC10_*` | D1 ownership |
-| `ORLEN_DEMO.RFP.RFP_KNOWLEDGE_BASE` | Table | `AI_DB.KNOWLEDGE_BASE` | `RFP_KNOWLEDGE_BASE` | D7 ownership |
+| `ORLEN_ENGLISH_DEMO.SAP_LANDING.SAP_VBRP` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_VBRP` | Central ownership |
+| `ORLEN_ENGLISH_DEMO.SAP_LANDING.SAP_FAGLFLEXA` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_FAGLFLEXA` | Central ownership |
+| `ORLEN_ENGLISH_DEMO.SAP_LANDING.SAP_ACDOCA_FX` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_ACDOCA_FX` | Central ownership |
+| `ORLEN_ENGLISH_DEMO.SAP_LANDING.SAP_COEP` | CDC table | `SOURCE_DB.SAP_LANDING` | `SAP_COEP` | Central ownership |
+| `ORLEN_ENGLISH_DEMO.SAP_LANDING.SAP_UC*_MAPPING` | Mapping tables | `INTEGRATION_DB.MAPPING` | `SAP_UC*_MAPPING` | Central ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.NBP_FX_RATES` | Live API | `SOURCE_DB.EXTERNAL_FEEDS` | `NBP_FX_RATES` | Central → INTEGRATION_DB.FX_RATES |
+| `ORLEN_ENGLISH_DEMO.RFP.PSE_MARKET_LIVE` | Live API | `SOURCE_DB.EXTERNAL_FEEDS` | `PSE_MARKET_LIVE` | Central |
+| `ORLEN_ENGLISH_DEMO.RFP.UC1_MODS` | Table | `DOWNSTREAM_DB.CURATED` | `UC1_MODS` | D1 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE_DT` | Dynamic Table | `DOWNSTREAM_DB.CURATED` | `UC2_WHOLESALE_DT` | D1 ownership; source from SOURCE_DB |
+| `ORLEN_ENGLISH_DEMO.RFP.UC3_REVENUE_DT` | Dynamic Table | `FINANCE_DB.CURATED` | `UC3_REVENUE_DT` | D2 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.UC4_FX_DT` | Dynamic Table | `FINANCE_DB.CURATED` | `UC4_FX_DT` | D2 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.UC5_COSTS_DT` | Dynamic Table | `FINANCE_DB.CURATED` | `UC5_COSTS_DT` | D2 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.UC6_UPSTREAM` | Table | `UPSTREAM_DB.CURATED` | `UC6_UPSTREAM` | D4 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.UC7_*` | Tables + DTs | `ENERGY_DB.CURATED` | `UC7_*` | D3 ownership |
+| `ORLEN_ENGLISH_DEMO.CSIRE.*` | Tables | `ENERGY_DB.CSIRE` | Same names | D3 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.UC8_*` | Tables | `RETAIL_DB.CURATED` | `UC8_*` | D5 ownership |
+| `ORLEN_ENGLISH_DEMO.EV_SITE_FINDER.*` | Tables | `RETAIL_DB.EV_SITE_FINDER` | Same names | D5 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.UC10_*` | Tables | `DOWNSTREAM_DB.CURATED` | `UC10_*` | D1 ownership |
+| `ORLEN_ENGLISH_DEMO.RFP.RFP_KNOWLEDGE_BASE` | Table | `AI_DB.KNOWLEDGE_BASE` | `RFP_KNOWLEDGE_BASE` | D7 ownership |
 | `SNOWFLAKE.ACCOUNT_USAGE` | System views | Read directly | — | D6 (NIS2) + D2 (FinOps) |
 | `UC7_MOBILE.APP.*` | Tables + SPCS | `ENERGY_DB.MOBILE` | Same names | D3 ownership |
 
@@ -469,7 +469,7 @@ Each domain maintains a DQ metrics view that is included in the listing's featur
 
 ### Phase 2: Database Separation & Data Product Registration
 
-**Objective**: Move data from monolithic `ORLEN_DEMO.RFP` to domain databases.
+**Objective**: Move data from monolithic `ORLEN_ENGLISH_DEMO.RFP` to domain databases.
 
 **Steps**:
 1. Create domain databases (`DOWNSTREAM_DB`, `FINANCE_DB`, etc.) with 3-schema pattern (RAW, CURATED, PRODUCTS)
@@ -602,7 +602,7 @@ Based on Matthias Nicola's "Data Mesh — Top 10 Challenges" and ORLEN-specific 
 3. **Month 5-6**: Migrate **Energy domain** (UC7, UC12) — most live data feeds
 4. **Month 7-8**: Migrate **Downstream domain** (UC1, UC2, UC10) — largest data volume
 5. **Month 9-10**: Migrate remaining domains (Upstream, Retail, Compliance, AI)
-6. **Month 11-12**: Decommission `ORLEN_DEMO.RFP` monolith; full Internal Marketplace operation
+6. **Month 11-12**: Decommission `ORLEN_ENGLISH_DEMO.RFP` monolith; full Internal Marketplace operation
 
 ---
 

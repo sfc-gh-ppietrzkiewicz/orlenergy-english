@@ -7,8 +7,8 @@ All geo data is populated via APIs and procedures — no manual file downloads n
 Ensure these External Access Integrations are active:
 ```sql
 -- Required for geo data population
-ALTER EXTERNAL ACCESS INTEGRATION ORLEN_DEMO_OSM_EAI SET ENABLED = TRUE;
-ALTER EXTERNAL ACCESS INTEGRATION ORLEN_DEMO_GEOPORTAL_EAI SET ENABLED = TRUE;
+ALTER EXTERNAL ACCESS INTEGRATION ORLEN_ENGLISH_DEMO_OSM_EAI SET ENABLED = TRUE;
+ALTER EXTERNAL ACCESS INTEGRATION ORLEN_ENGLISH_DEMO_GEOPORTAL_EAI SET ENABLED = TRUE;
 ```
 
 ---
@@ -16,13 +16,13 @@ ALTER EXTERNAL ACCESS INTEGRATION ORLEN_DEMO_GEOPORTAL_EAI SET ENABLED = TRUE;
 ## 1. EV Charging Stations (~2,600 stations from OpenStreetMap)
 
 **Source:** OpenStreetMap Overpass API  
-**Procedure:** `ORLEN_DEMO.DEV.FETCH_EV_ALL()`  
-**EAI:** `ORLEN_DEMO_OSM_EAI`
+**Procedure:** `ORLEN_ENGLISH_DEMO.DEV.FETCH_EV_ALL()`  
+**EAI:** `ORLEN_ENGLISH_DEMO_OSM_EAI`
 
 ```sql
 -- Downloads all EV charging stations in Poland from OSM Overpass API
--- Takes ~2-3 minutes, populates ORLEN_DEMO.EV.EV_CHARGING_STATIONS
-CALL ORLEN_DEMO.DEV.FETCH_EV_ALL();
+-- Takes ~2-3 minutes, populates ORLEN_ENGLISH_DEMO.EV.EV_CHARGING_STATIONS
+CALL ORLEN_ENGLISH_DEMO.DEV.FETCH_EV_ALL();
 ```
 
 **What it does:**
@@ -35,11 +35,11 @@ CALL ORLEN_DEMO.DEV.FETCH_EV_ALL();
 ## 2. ORLEN Station Network (~3,100 stations from OpenStreetMap)
 
 **Source:** OpenStreetMap Overpass API  
-**Procedure:** `ORLEN_DEMO.DEV.FETCH_EV_CHARGING_DATA()` (also fetches Orlen branded stations)  
-**EAI:** `ORLEN_DEMO_OSM_EAI`
+**Procedure:** `ORLEN_ENGLISH_DEMO.DEV.FETCH_EV_CHARGING_DATA()` (also fetches Orlen branded stations)  
+**EAI:** `ORLEN_ENGLISH_DEMO_OSM_EAI`
 
 ```sql
-CALL ORLEN_DEMO.DEV.FETCH_EV_CHARGING_DATA();
+CALL ORLEN_ENGLISH_DEMO.DEV.FETCH_EV_CHARGING_DATA();
 ```
 
 ---
@@ -47,19 +47,19 @@ CALL ORLEN_DEMO.DEV.FETCH_EV_CHARGING_DATA();
 ## 3. Road Network BDot10k (~7.6 GB, 16 voivodeships)
 
 **Source:** GUGiK Geoportal (opendata.geoportal.gov.pl)  
-**Procedure:** `ORLEN_DEMO.DROGI.LOAD_ALL_VOIVODESHIPS()`  
-**EAI:** `ORLEN_DEMO_GEOPORTAL_EAI`  
+**Procedure:** `ORLEN_ENGLISH_DEMO.DROGI.LOAD_ALL_VOIVODESHIPS()`  
+**EAI:** `ORLEN_ENGLISH_DEMO_GEOPORTAL_EAI`  
 **Time:** ~30-60 minutes (downloads + parses GeoPackage files)
 
 ```sql
 -- Downloads BDot10k road data for all 16 Polish voivodeships
 -- Each voivodeship is ~300-800 MB, loaded into separate table
-CALL ORLEN_DEMO.DROGI.LOAD_ALL_VOIVODESHIPS();
+CALL ORLEN_ENGLISH_DEMO.DROGI.LOAD_ALL_VOIVODESHIPS();
 ```
 
 **Individual voivodeship (if needed):**
 ```sql
-CALL ORLEN_DEMO.DROGI.LOAD_VOIVODESHIP_GEODATA('zachodniopomorskie');
+CALL ORLEN_ENGLISH_DEMO.DROGI.LOAD_VOIVODESHIP_GEODATA('zachodniopomorskie');
 ```
 
 **Voivodeships loaded:** mazowieckie, malopolskie, wielkopolskie, podkarpackie, lubelskie, warminsko_mazurskie, pomorskie, kujawsko_pomorskie, podlaskie, dolnoslaskie, slaskie, zachodniopomorskie, lodzkie, swietokrzyskie, lubuskie, opolskie
@@ -77,7 +77,7 @@ CALL ORLEN_DEMO.DROGI.LOAD_VOIVODESHIP_GEODATA('zachodniopomorskie');
 -- The scoring combines: demand (traffic), grid (substations), competition, zoning
 
 -- Substations come from OSM:
-CALL ORLEN_DEMO.DEV.FETCH_EV_ALL();  -- includes substations
+CALL ORLEN_ENGLISH_DEMO.DEV.FETCH_EV_ALL();  -- includes substations
 
 -- H3 scoring is computed by the Streamlit app's backend queries
 -- The tables H3_GRID, H3_SCORED, SCORE_* are pre-computed results
@@ -93,8 +93,8 @@ The raw file is on the DROGI.UPLOAD stage.
 
 ```sql
 -- If table is empty, reload from stage:
-COPY INTO ORLEN_DEMO.RUCH_DROGOWY.DANE_RUCH_DROGOWY
-FROM @ORLEN_DEMO.DROGI.UPLOAD/ruch_drogowy/
+COPY INTO ORLEN_ENGLISH_DEMO.RUCH_DROGOWY.DANE_RUCH_DROGOWY
+FROM @ORLEN_ENGLISH_DEMO.DROGI.UPLOAD/ruch_drogowy/
 FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);
 ```
 
@@ -108,7 +108,7 @@ FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);
 ```sql
 -- Already populated by LOAD_ALL_VOIVODESHIPS
 -- If missing, re-run for one voivodeship:
-CALL ORLEN_DEMO.DROGI.LOAD_VOIVODESHIP_GEODATA('zachodniopomorskie');
+CALL ORLEN_ENGLISH_DEMO.DROGI.LOAD_VOIVODESHIP_GEODATA('zachodniopomorskie');
 ```
 
 ---
@@ -120,7 +120,7 @@ CALL ORLEN_DEMO.DROGI.LOAD_VOIVODESHIP_GEODATA('zachodniopomorskie');
 
 ```sql
 -- Pre-loaded. If empty, load from backup stage:
-COPY INTO ORLEN_DEMO.AIRSPACE.AIRSPACE_TRA FROM @ORLEN_DEMO.DROGI.UPLOAD/airspace/;
+COPY INTO ORLEN_ENGLISH_DEMO.AIRSPACE.AIRSPACE_TRA FROM @ORLEN_ENGLISH_DEMO.DROGI.UPLOAD/airspace/;
 ```
 
 ---
@@ -131,10 +131,10 @@ Run in this order to satisfy dependencies:
 
 ```sql
 -- 1. EV stations (no dependencies)
-CALL ORLEN_DEMO.DEV.FETCH_EV_ALL();
+CALL ORLEN_ENGLISH_DEMO.DEV.FETCH_EV_ALL();
 
 -- 2. Road network (no dependencies, but takes longest)
-CALL ORLEN_DEMO.DROGI.LOAD_ALL_VOIVODESHIPS();
+CALL ORLEN_ENGLISH_DEMO.DROGI.LOAD_ALL_VOIVODESHIPS();
 
 -- 3. Everything else is computed from 1+2 by the Streamlit apps
 ```

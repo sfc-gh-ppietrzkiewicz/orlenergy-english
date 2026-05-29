@@ -5,7 +5,7 @@
 
 CONNECTION="${1:-NESTLE_UAE}"
 BASE_DIR="$(dirname "$0")"
-STAGE="@ORLEN_DEMO.RFP.RFP_STAGE"
+STAGE="@ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE"
 
 echo "=== Downloading Orlen Streamlit Apps ==="
 echo "Connection: $CONNECTION"

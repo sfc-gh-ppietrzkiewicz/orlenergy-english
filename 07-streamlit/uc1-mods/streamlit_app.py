@@ -1,8 +1,6 @@
-"""
-UC1 — Raport MODS (Monthly Oil Data Service)
-Globalna analiza podaży/popytu na produkty naftowe z plików IEA MODS.
-Interesariusz: Wiceprezes ds. Downstream (decyzje handlowe i logistyczne).
-"""
+"""UC1 - MODS (Monthly Oil Date Service) Report
+Global supply/demand analysis for petroleum products from IEA MODS files.
+Stakeholder: Vice President for Downstream (commercial and logistics decisions)."""
 
 import streamlit as st
 import pandas as pd
@@ -14,16 +12,16 @@ from utils.orlen_theme import (
     info_tip, sidebar_manual,
 )
 
-st.set_page_config(page_title="UC1 — Raport MODS", page_icon="O", layout="wide")
+st.set_page_config(page_title="UC1 — MODS Report", page_icon="O", layout="wide")
 apply_theme()
 
 session = get_active_session()
 
-# ── Cached data loaders ───────────────────────────────────────────────────────
-_TABLE = "ORLEN_DEMO.RFP.UC1_MODS"
+# ── Cached date loaders ───────────────────────────────────────────────────────
+_TABLE = "ORLEN_ENGLISH_DEMO.RFP.UC1_MODS"
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def get_filter_options():
     """Load filter options once — regions, products, date range."""
     regions = session.sql(
@@ -40,9 +38,9 @@ def get_filter_options():
     return regions, products, date_min, date_max
 
 
-@st.cache_data(ttl=300)
-def load_data(regions: tuple, products: tuple, date_from: str, date_to: str):
-    """Main filtered dataset — cached on filter values."""
+@st.cache_date(ttl=300)
+def load_date(regions: tuple, products: tuple, date_from: str, date_to: str):
+    """Main filtered dateset — cached on filter values."""
     r = "','".join(regions)
     p = "','".join(products)
     return session.sql(f"""
@@ -56,7 +54,7 @@ def load_data(regions: tuple, products: tuple, date_from: str, date_to: str):
     """).to_pandas()
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_kpis(regions: tuple, products: tuple, date_from: str, date_to: str):
     """KPI values for latest + previous month — computed in SQL."""
     r = "','".join(regions)
@@ -80,7 +78,7 @@ def load_kpis(regions: tuple, products: tuple, date_from: str, date_to: str):
     """).to_pandas()
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_trend(regions: tuple, products: tuple, date_from: str, date_to: str):
     """Supply vs Demand trend — aggregated in SQL."""
     r = "','".join(regions)
@@ -97,7 +95,7 @@ def load_trend(regions: tuple, products: tuple, date_from: str, date_to: str):
     """).to_pandas()
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_region_pie(regions: tuple, products: tuple, date_from: str, date_to: str):
     """Supply by region for the latest month."""
     r = "','".join(regions)
@@ -115,7 +113,7 @@ def load_region_pie(regions: tuple, products: tuple, date_from: str, date_to: st
     """).to_pandas()
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_product_bars(regions: tuple, products: tuple, date_from: str, date_to: str):
     """Supply vs Demand by product group."""
     r = "','".join(regions)
@@ -131,7 +129,7 @@ def load_product_bars(regions: tuple, products: tuple, date_from: str, date_to: 
     """).to_pandas()
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_forward_cover(regions: tuple, products: tuple, date_from: str, date_to: str):
     """OECD forward cover trend."""
     r = "','".join(regions)
@@ -145,7 +143,7 @@ def load_forward_cover(regions: tuple, products: tuple, date_from: str, date_to:
     """).to_pandas()
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_net_imports(regions: tuple, products: tuple, date_from: str, date_to: str):
     """Net import flows by region over time."""
     r = "','".join(regions)
@@ -159,7 +157,7 @@ def load_net_imports(regions: tuple, products: tuple, date_from: str, date_to: s
     """).to_pandas()
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_stocks(regions: tuple, products: tuple, date_from: str, date_to: str):
     """Stocks by product group over time."""
     r = "','".join(regions)
@@ -178,61 +176,61 @@ regions, products, date_min, date_max = get_filter_options()
 
 with st.sidebar:
     render_sidebar_logo()
-    st.markdown("### Raport MODS")
-    st.caption("Miesięczne dane naftowe — IEA")
+    st.markdown("### MODS Report")
+    st.caption("Monthly oil date — IEA")
     st.markdown("---")
 
     with st.form("filters"):
         sel_region = st.multiselect("Region", regions, default=regions)
-        sel_product = st.multiselect("Grupa produktowa", products, default=products)
-        sel_dates = st.date_input("Zakres dat", value=(date_min, date_max),
+        sel_product = st.multiselect("Grupa productowa", products, default=products)
+        sel_dates = st.date_input("Date range", value=(date_min, date_max),
                                   min_value=date_min, max_value=date_max)
-        st.form_submit_button("Zastosuj filtry", use_container_width=True)
+        st.form_submit_button("Apply filters", use_container_width=True)
 
     st.markdown("---")
-    st.caption("Źródło: pliki IEA MODS (CSV/TXT)")
+    st.caption("Source: pliki IEA MODS (CSV/TXT)")
     st.caption("Głębokość historyczna: 1990 → obecnie")
     st.markdown("---")
     sidebar_manual([
-        {"heading": "Cel dashboardu",
-         "body": "<p>Odpowiada na pytanie: <b>jak wygląda globalny bilans podaży i popytu na produkty naftowe?</b> "
-                 "Wspiera decyzje handlowe i logistyczne Wiceprezesa ds. Downstream.</p>"},
+        {"heading": "Target dashboardu",
+         "body": "<p>Answers the question: <b>What does the global balance of supply and demand for petroleum products look like?</b>"
+                 "Compliance [%]iera decyzje handlowe i logistyczne VPa ds. Downstream.</p>"},
         {"heading": "Metryki (KPI)",
          "body": "<ul>"
-                 "<li><b>Podaż łączna</b> — suma produkcji ze wszystkich regionów (tys. baryłek/dobę)</li>"
-                 "<li><b>Popyt łączny</b> — suma konsumpcji (tys. baryłek/dobę)</li>"
-                 "<li><b>Import netto</b> — import minus eksport; dodatni = kraj jest importerem</li>"
-                 "<li><b>Zapasy</b> — rezerwy strategiczne (mln baryłek)</li>"
-                 "<li><b>Pokrycie terminowe</b> — ile dni zapasy pokrywają popyt; minimum OECD = 90 dni</li>"
+                 "<li><b>Supply łączna</b> — total produkcji ze wszystkich regionów (tys. baryłek/dobę)</li>"
+                 "<li><b>Demand łączny</b> — total konsumpcji (tys. baryłek/dobę)</li>"
+                 "<li><b>Net imports</b> — import minus eksport; dodatni = country jest importerem</li>"
+                 "<li><b>Inventories</b> — rezerwy strategiczne (mln baryłek)</li>"
+                 "<li><b>Pokrycie terminowe</b> — ile dni inventories pokrywają demand; minimum OECD = 90 dni</li>"
                  "</ul>"},
-        {"heading": "Jak czytać wykresy",
+        {"heading": "How to read charts",
          "body": "<ul>"
-                 "<li><b>Podaż vs Popyt</b> — linia ciągła (podaż) vs przerywana (popyt). "
-                 "Wypełnienie = bilans; nad zerem = nadwyżka</li>"
-                 "<li><b>Pie chart</b> — udział regionów w podaży ostatniego miesiąca</li>"
-                 "<li><b>Słupki produktowe</b> — porównanie podaży/popytu wg produktu. "
-                 "Popyt > podaż = szansa importowa</li>"
+                 "<li><b>Supply vs Demand</b> — linia ciągła (supply) vs przerywana (demand). "
+                 "Wypełnienie = balance; nad zerem = surplus</li>"
+                 "<li><b>Pie chart</b> — udział regionów w supplyy ostatniego montha</li>"
+                 "<li><b>Słupki productowe</b> — porównanie supplyy/demandu wg productu. "
+                 "Demand > supply = szansa importowa</li>"
                  "<li><b>Pokrycie terminowe</b> — czerwona linia = próg 90 dni OECD. "
                  "Zejście poniżej = alert regulacyjny</li>"
-                 "<li><b>Przepływy importu</b> — obszar nad 0 = import netto, pod 0 = eksport</li>"
-                 "<li><b>Zapasy wg produktu</b> — trend spadkowy = potencjalne ryzyko podaży</li>"
+                 "<li><b>Przepływy importu</b> — area nad 0 = net imports, pod 0 = eksport</li>"
+                 "<li><b>Inventories wg productu</b> — trend spadkowy = potencjalne ryzyko supplyy</li>"
                  "</ul>"},
         {"heading": "Filtry",
-         "body": "<p>Wybierz <b>region</b>, <b>grupę produktową</b> i <b>zakres dat</b>, "
-                 "a następnie kliknij <b>Zastosuj filtry</b>. "
-                 "Wszystkie wykresy i KPI zaktualizują się po zatwierdzeniu.</p>"},
+         "body": "<p>Select <b>region</b>, <b>product group</b> and <b>date range</b>,"
+                 "and then click <b>Apply Filters</b>."
+                 "All charts and KPIs will update after approval.</p>"},
         {"heading": "Decyzje biznesowe",
          "body": "<ul>"
-                 "<li>Planowanie źródeł importu (bilans podaży/popytu wg regionu)</li>"
+                 "<li>Planowanie źródeł importu (supply balance/demandu wg regionu)</li>"
                  "<li>Monitoring zgodności OECD (pokrycie 90-dniowe)</li>"
-                 "<li>Optymalizacja portfela produktowego (luki podaż vs popyt)</li>"
+                 "<li>Optymalizacja portfolioa productowego (luki supply vs demand)</li>"
                  "<li>Sygnały wczesnego ostrzegania (trendy zapasów)</li>"
                  "</ul>"},
     ])
 
 # ── Resolve filter values ─────────────────────────────────────────────────────
 if not sel_region or not sel_product:
-    st.warning("Wybierz co najmniej jeden region i jedną grupę produktową.")
+    st.warning("Select at least jeden region i jedną grupę productową.")
     st.stop()
 
 date_from = sel_dates[0] if isinstance(sel_dates, tuple) and len(sel_dates) == 2 else date_min
@@ -244,14 +242,14 @@ f_from = str(date_from)
 f_to   = str(date_to)
 
 # ── Header ────────────────────────────────────────────────────────────────────
-page_header("UC1 — Raport MODS", "Miesięczne dane naftowe — Globalna analiza podaży, popytu i handlu")
+page_header("UC1 — MODS Report", "Monthly Oil Date - Global supply, demand and trade analysis")
 
 # Stakeholder badge
 st.markdown(
     "<div style='background:#1a1a1a;border:1px solid #333;border-left:4px solid #E30613;"
     "border-radius:0 8px 8px 0;padding:8px 18px;display:inline-block;margin-bottom:20px;'>"
-    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Główny interesariusz</span><br>"
-    "<span style='color:#888;font-size:12px;'>Wiceprezes ds. Downstream · Decyzje handlowe i logistyczne</span>"
+    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Key stakeholder</span><br>"
+    "<span style='color:#888;font-size:12px;'>VP ds. Downstream · Decyzje handlowe i logistyczne</span>"
     "</div>",
     unsafe_allow_html=True,
 )
@@ -260,7 +258,7 @@ st.markdown(
 kpi = load_kpis(f_regions, f_products, f_from, f_to)
 
 if kpi.empty:
-    st.warning("Brak danych dla wybranych filtrów. Dostosuj filtry w panelu bocznym.")
+    st.warning("No date available for selected filters. Customize filters in the side panel.")
     st.stop()
 
 cur = kpi.iloc[0]
@@ -270,13 +268,13 @@ def _delta(cur_val, prv_val):
     return f"{(cur_val - prv_val):+.1f}" if cur_val != prv_val else ""
 
 metric_row([
-    {"label": "Podaż łączna (kbpd)",       "value": f"{cur['SUPPLY']:,.0f}",
+    {"label": "Total supply (kbpd)",       "value": f"{cur['SUPPLY']:,.0f}",
      "delta": _delta(cur["SUPPLY"], prv["SUPPLY"]), "delta_positive": True},
-    {"label": "Popyt łączny (kbpd)",        "value": f"{cur['DEMAND']:,.0f}",
+    {"label": "Total demand (kbpd)",        "value": f"{cur['DEMAND']:,.0f}",
      "delta": _delta(cur["DEMAND"], prv["DEMAND"]), "delta_positive": True},
-    {"label": "Import netto (kbpd)",        "value": f"{cur['NET_IMPORTS']:,.0f}",
+    {"label": "Net imports (kbpd)",        "value": f"{cur['NET_IMPORTS']:,.0f}",
      "delta": _delta(cur["NET_IMPORTS"], prv["NET_IMPORTS"]), "delta_positive": False},
-    {"label": "Zapasy (mbbls)",             "value": f"{cur['STOCKS']:,.0f}",
+    {"label": "Inventories (mbbls)",             "value": f"{cur['STOCKS']:,.0f}",
      "delta": _delta(cur["STOCKS"], prv["STOCKS"]), "delta_positive": True},
     {"label": "Pokrycie terminowe (dni)",   "value": f"{cur['FWD_COVER']:.1f}",
      "delta": _delta(cur["FWD_COVER"], prv["FWD_COVER"]), "delta_positive": True},
@@ -288,17 +286,17 @@ st.markdown("<br>", unsafe_allow_html=True)
 col1, col2 = st.columns(2, gap="medium")
 
 with col1:
-    section("Podaż vs Popyt — Trend bilansu handlowego")
-    info_tip("Linia czerwona = podaż, niebieska przerywana = popyt. Wypełnienie pokazuje bilans — nad zerem oznacza nadwyżkę podaży.")
+    section("Supply vs Demand — Trend balanceu handlowego")
+    info_tip("Linia czerwona = supply, niebieska przerywana = demand. Wypełnienie pokazuje balance — nad zerem oznacza nadwyżkę supplyy.")
     agg = load_trend(f_regions, f_products, f_from, f_to)
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=agg["REPORT_DATE"], y=agg["SUPPLY_KBPD"],
-                             name="Podaż", line=dict(color="#E30613", width=2.5)))
+                             name="Supply", line=dict(color="#E30613", width=2.5)))
     fig.add_trace(go.Scatter(x=agg["REPORT_DATE"], y=agg["DEMAND_KBPD"],
-                             name="Popyt", line=dict(color="#29B5E8", width=2.5, dash="dash")))
+                             name="Demand", line=dict(color="#29B5E8", width=2.5, dash="dash")))
     fig.add_trace(go.Scatter(x=agg["REPORT_DATE"],
                              y=agg["SUPPLY_KBPD"] - agg["DEMAND_KBPD"],
-                             name="Bilans", fill="tozeroy",
+                             name="Balance", fill="tozeroy",
                              line=dict(color="#71D3DC", width=1),
                              fillcolor="rgba(113,211,220,0.1)"))
     fig.update_layout(template="plotly_dark", paper_bgcolor="#0e1117", plot_bgcolor="#111",
@@ -307,8 +305,8 @@ with col1:
     st.plotly_chart(fig, use_container_width=True)
 
 with col2:
-    section("Podaż wg regionu (ostatni miesiąc)")
-    info_tip("Udział procentowy regionów w globalnej podaży. Wysoka koncentracja = ryzyko dywersyfikacji.")
+    section("Supply wg regionu (ostatni month)")
+    info_tip("Udział procentowy regionów w globalnej supplyy. Wysoka koncentracja = ryzyko dywersyfikacji.")
     reg_agg = load_region_pie(f_regions, f_products, f_from, f_to)
     fig2 = px.pie(reg_agg, names="REGION", values="SUPPLY_KBPD",
                   color_discrete_sequence=["#E30613","#c41e1e","#FF6B6B","#29B5E8","#71D3DC","#F5A623"])
@@ -321,13 +319,13 @@ with col2:
 col3, col4 = st.columns(2, gap="medium")
 
 with col3:
-    section("Grupa produktowa — Podaż vs Popyt")
-    info_tip("Porównanie słupkowe wg grupy produktowej. Popyt przekraczający podaż sygnalizuje szansę importową lub lukę na rynku.")
+    section("Grupa productowa — Supply vs Demand")
+    info_tip("Comparison słupkowe wg grupy productowej. Demand przekraczający supply sygnalizuje szansę importową lub lukę na rynku.")
     prod_agg = load_product_bars(f_regions, f_products, f_from, f_to)
     fig3 = go.Figure()
-    fig3.add_trace(go.Bar(name="Podaż", x=prod_agg["PRODUCT_GROUP"], y=prod_agg["SUPPLY_KBPD"],
+    fig3.add_trace(go.Bar(name="Supply", x=prod_agg["PRODUCT_GROUP"], y=prod_agg["SUPPLY_KBPD"],
                           marker_color="#E30613"))
-    fig3.add_trace(go.Bar(name="Popyt", x=prod_agg["PRODUCT_GROUP"], y=prod_agg["DEMAND_KBPD"],
+    fig3.add_trace(go.Bar(name="Demand", x=prod_agg["PRODUCT_GROUP"], y=prod_agg["DEMAND_KBPD"],
                           marker_color="#29B5E8"))
     fig3.update_layout(template="plotly_dark", paper_bgcolor="#0e1117", plot_bgcolor="#111",
                        barmode="group", xaxis_title="", yaxis_title="kbpd",
@@ -335,8 +333,8 @@ with col3:
     st.plotly_chart(fig3, use_container_width=True)
 
 with col4:
-    section("Pokrycie terminowe OECD — Zgodność 90-dniowa")
-    info_tip("Czerwona linia przerywana = obowiązkowe minimum 90 dni zapasów OECD. Spadek poniżej oznacza potencjalny alert regulacyjny.")
+    section("Pokrycie terminowe OECD — Compatibility 90-dniowa")
+    info_tip("Czerwona linia przerywana = obowiązkowe minimum 90 days of supplies OECD. Spadek poniżej oznacza potencjalny alert regulacyjny.")
     fc_agg = load_forward_cover(f_regions, f_products, f_from, f_to)
     fig4 = go.Figure()
     fig4.add_trace(go.Scatter(x=fc_agg["REPORT_DATE"], y=fc_agg["DAYS_FORWARD_COVER"],
@@ -351,20 +349,20 @@ with col4:
 
 # ── Net Import Flows by Region — Trade & Logistics Focus ──────────────────────
 section("Przepływy importu netto wg regionu — Widok handlu i logistyki")
-info_tip("Wartości nad zerem = import netto (kraj kupuje), pod zerem = eksport netto. Kluczowe dla planowania źródeł zaopatrzenia.")
+info_tip("Wartości nad zerem = net imports (country kupuje), pod zerem = eksport netto. Kluczowe dla planowania źródeł zaopatrzenia.")
 trade_agg = load_net_imports(f_regions, f_products, f_from, f_to)
 fig5 = px.area(trade_agg, x="REPORT_DATE", y="NET_IMPORTS_KBPD", color="REGION",
                color_discrete_sequence=["#E30613","#c41e1e","#FF6B6B","#29B5E8","#71D3DC","#F5A623"],
-               labels={"NET_IMPORTS_KBPD": "Import netto (kbpd)"})
+               labels={"NET_IMPORTS_KBPD": "Net imports (kbpd)"})
 fig5.add_hline(y=0, line_color="#888", line_width=1)
 fig5.update_layout(template="plotly_dark", paper_bgcolor="#0e1117", plot_bgcolor="#111",
-                   xaxis_title="", yaxis_title="Import netto (kbpd)", height=280,
+                   xaxis_title="", yaxis_title="Net imports (kbpd)", height=280,
                    margin=dict(t=20, b=20), legend=dict(orientation="h", y=1.05))
 st.plotly_chart(fig5, use_container_width=True)
 
 # ── Stocks Trend ──────────────────────────────────────────────────────────────
-section("Zapasy OECD wg produktu — Ewolucja miesięczna")
-info_tip("Trend spadkowy zapasów = potencjalne ryzyko podaży. Monitoruj szczególnie przy niskim pokryciu terminowym.")
+section("Inventories OECD wg productu — Ewolucja miesięczna")
+info_tip("Trend spadkowy zapasów = potencjalne ryzyko supplyy. Monitoruj szczególnie przy niskim pokryciu terminowym.")
 stocks_agg = load_stocks(f_regions, f_products, f_from, f_to)
 fig6 = px.area(stocks_agg, x="REPORT_DATE", y="STOCKS_MBBLS", color="PRODUCT_GROUP",
                color_discrete_sequence=["#E30613","#c41e1e","#FF6B6B","#29B5E8","#71D3DC","#F5A623"])
@@ -373,17 +371,17 @@ fig6.update_layout(template="plotly_dark", paper_bgcolor="#0e1117", plot_bgcolor
                    margin=dict(t=20, b=20), legend=dict(orientation="h", y=1.05))
 st.plotly_chart(fig6, use_container_width=True)
 
-# ── Data Source Note ──────────────────────────────────────────────────────────
-with st.expander("Źródło danych i zakres"):
+# ── Date Source Note ──────────────────────────────────────────────────────────
+with st.expander("Data source i zakres"):
     st.markdown("""
-    **Źródło:** IEA Monthly Oil Data Service (MODS) — dostawy plików CSV/TXT  
-    **Głębokość historyczna:** Dane od **1990 do chwili obecnej** (~35 lat)  
-    **Częstotliwość aktualizacji:** Miesięcznie, ~35 dni po końcu miesiąca referencyjnego  
-    **Zakres:** Kraje OECD + kluczowe kraje partnerskie IEA spoza OECD  
-    **Produkty:** Ropa naftowa, benzyna silnikowa, olej napędowy, paliwo lotnicze/nafta, LPG, nafta ciężka, olej opałowy  
-    **Zastosowanie w ORLEN:** Planowanie łańcucha dostaw downstream, decyzje o źródłach importu, monitoring zgodności OECD (obowiązek pokrycia 90-dniowego)
+    **Source:** IEA Monthly Oil Date Service (MODS) - CSV/TXT file deliveries  
+    **Historical depth:** Date from **1990 to present** (~35 years)  
+    **Update frequency:** Monthly, ~35 days after the end of the reference month  
+    **Zakres:** Countrye OECD + kluczowe countrye partnerskie IEA spoza OECD  
+    **Products:** Crude oil, motor gasoline, diesel, jet fuel/kerosene, LPG, naphtha, fuel oil  
+    **Application at ORLEN:** Downstream supply chain planning, decisions on import sources, OECD compliance monitoring (90-day coverage obligation)
     """)
 
-with st.expander("Surowe dane"):
-    df_raw = load_data(f_regions, f_products, f_from, f_to)
-    st.dataframe(df_raw, use_container_width=True)
+with st.expander("Surowe data"):
+    df_raw = load_date(f_regions, f_products, f_from, f_to)
+    st.dateframe(df_raw, use_container_width=True)

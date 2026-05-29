@@ -18,7 +18,7 @@
 SELECT
     JPT_KOD_JE, JPT_SJR_KO, JPT_NAZWA_, JPT_POWIER, JPT_ORGAN_, JPT_WAZNA_, IIP_PRZEST, IIP_IDENTY,
     TO_GEOGRAPHY(ST_TRANSFORM(GEOMETRY, 4326)) AS GEOMETRY
-FROM ORLEN_DEMO.DEV.A00_GRANICE_PANSTWA;"
+FROM ORLEN_ENGLISH_DEMO.DEV.A00_GRANICE_PANSTWA;"
 
 
 -- CARTO_VIEWS.A01_GRANICE_WOJEWODZTW
@@ -44,7 +44,7 @@ SELECT
     IIP_PRZEST,
     IIP_IDENTY,
     TO_GEOGRAPHY(ST_TRANSFORM(GEOMETRY, 4326)) AS GEOMETRY
-FROM ORLEN_DEMO.DEV.A01_GRANICE_WOJEWODZTW;"
+FROM ORLEN_ENGLISH_DEMO.DEV.A01_GRANICE_WOJEWODZTW;"
 
 
 -- CARTO_VIEWS.A02_GRANICE_POWIATOW
@@ -63,7 +63,7 @@ FROM ORLEN_DEMO.DEV.A01_GRANICE_WOJEWODZTW;"
 SELECT
     JPT_KOD_JE, JPT_SJR_KO, JPT_NAZWA_, JPT_POWIER, JPT_ORGAN_, JPT_WAZNA_, IIP_PRZEST, IIP_IDENTY,
     TO_GEOGRAPHY(ST_TRANSFORM(GEOMETRY, 4326)) AS GEOMETRY
-FROM ORLEN_DEMO.DEV.A02_GRANICE_POWIATOW;"
+FROM ORLEN_ENGLISH_DEMO.DEV.A02_GRANICE_POWIATOW;"
 
 
 -- CARTO_VIEWS.A03_GRANICE_GMIN
@@ -82,7 +82,7 @@ FROM ORLEN_DEMO.DEV.A02_GRANICE_POWIATOW;"
 SELECT
     JPT_KOD_JE, JPT_SJR_KO, JPT_NAZWA_, JPT_POWIER, JPT_ORGAN_, JPT_WAZNA_, IIP_PRZEST, IIP_IDENTY,
     TO_GEOGRAPHY(ST_TRANSFORM(GEOMETRY, 4326)) AS GEOMETRY
-FROM ORLEN_DEMO.DEV.A03_GRANICE_GMIN;"
+FROM ORLEN_ENGLISH_DEMO.DEV.A03_GRANICE_GMIN;"
 
 
 -- CARTO_VIEWS.A04_GRANICE_MIAST
@@ -101,7 +101,7 @@ FROM ORLEN_DEMO.DEV.A03_GRANICE_GMIN;"
 SELECT
     JPT_KOD_JE, JPT_SJR_KO, JPT_NAZWA_, JPT_POWIER, JPT_ORGAN_, JPT_WAZNA_, IIP_PRZEST, IIP_IDENTY,
     TO_GEOGRAPHY(ST_TRANSFORM(GEOMETRY, 4326)) AS GEOMETRY
-FROM ORLEN_DEMO.DEV.A04_GRANICE_MIAST;"
+FROM ORLEN_ENGLISH_DEMO.DEV.A04_GRANICE_MIAST;"
 
 
 -- CARTO_VIEWS.A05_GRANICE_JEDNOSTEK_EWIDENCYJNYCH
@@ -120,7 +120,7 @@ FROM ORLEN_DEMO.DEV.A04_GRANICE_MIAST;"
 SELECT
     JPT_KOD_JE, JPT_SJR_KO, JPT_NAZWA_, JPT_POWIER, JPT_ORGAN_, JPT_WAZNA_, IIP_PRZEST, IIP_IDENTY,
     TO_GEOGRAPHY(ST_TRANSFORM(GEOMETRY, 4326)) AS GEOMETRY
-FROM ORLEN_DEMO.DEV.A05_GRANICE_JEDNOSTEK_EWIDENCYJNYCH;"
+FROM ORLEN_ENGLISH_DEMO.DEV.A05_GRANICE_JEDNOSTEK_EWIDENCYJNYCH;"
 
 
 -- CARTO_VIEWS.A06_OBREBY
@@ -139,7 +139,7 @@ FROM ORLEN_DEMO.DEV.A05_GRANICE_JEDNOSTEK_EWIDENCYJNYCH;"
 SELECT
     JPT_KOD_JE, JPT_SJR_KO, JPT_NAZWA_, JPT_POWIER, JPT_ORGAN_, JPT_WAZNA_, IIP_PRZEST, IIP_IDENTY,
     TO_GEOGRAPHY(ST_TRANSFORM(GEOMETRY, 4326)) AS GEOMETRY
-FROM ORLEN_DEMO.DEV.A06_OBREBY;"
+FROM ORLEN_ENGLISH_DEMO.DEV.A06_OBREBY;"
 
 
 -- RFP.SUPPLY_CHAIN_DISRUPTION_V
@@ -159,25 +159,25 @@ FROM ORLEN_DEMO.DEV.A06_OBREBY;"
 	TONE_SCORE,
 	SOURCE_URL
 ) COMMENT='Backward-compatible view on SUPPLY_CHAIN_DISRUPTION_DT. Near-real-time supply chain intelligence.'
- as SELECT * FROM ORLEN_DEMO.RFP.SUPPLY_CHAIN_DISRUPTION_DT;"
+ as SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.SUPPLY_CHAIN_DISRUPTION_DT;"
 
 
 -- RFP.UC2_WHOLESALE
 
 "create or replace view UC2_WHOLESALE(
-	REPORT_DATE COMMENT 'Data raportowania wolumenu sprzedaży hurtowej (reporting date)',
-	PRODUCT_CODE COMMENT 'Kod produktu paliwowego, np. ON, Pb95, JET (fuel product code)',
-	PRODUCT_NAME COMMENT 'Pełna nazwa produktu paliwowego (fuel product name)',
-	CUSTOMER_SEGMENT COMMENT 'Segment klienta hurtowego: Detal, Przemysł, Lotnictwo, Bunkrowanie (wholesale customer segment)',
-	VOLUME_ACTUAL_T COMMENT 'Wolumen sprzedaży faktycznej w tonach (actual sales volume, metric tons)',
-	VOLUME_PLAN_OPS_T COMMENT 'Wolumen planowany operacyjnie w tonach (operational plan volume, metric tons)',
-	VOLUME_PLAN_FIN_T COMMENT 'Wolumen planowany finansowo w tonach — budżet (financial plan volume, metric tons)',
-	PRICE_PLN_T WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_TRADING_AMOUNT COMMENT 'Średnia cena sprzedaży hurtowej w PLN za tonę (avg wholesale price PLN/t)',
-	MARGIN_PLN_T WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_TRADING_AMOUNT COMMENT 'Marża jednostkowa w PLN za tonę (unit margin PLN/t)',
-	REVENUE_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_TRADING_AMOUNT COMMENT 'Przychód ze sprzedaży hurtowej w PLN (wholesale revenue PLN)'
-) WITH ROW ACCESS POLICY ORLEN_DEMO.RFP.RLS_TRADING_DOMAIN ON (REPORT_DATE)
- WITH TAG (ORLEN_DEMO.RFP.COST_CENTER_TAG='DOWNSTREAM', ORLEN_DEMO.RFP.DOMAIN_TAG='DOWNSTREAM', ORLEN_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_DEMO.RFP.REFRESH_CADENCE_TAG='DAILY', ORLEN_DEMO.RFP.UC_TAG='UC2')
- COMMENT='UC2 – View kompatybilności na UC2_WHOLESALE_DT. [SYNTHETIC] Models ORLEN Paliwa SA subsidiary wholesale volumes. Lineage: SAP_LANDING.SAP_VBRP → UC2_WHOLESALE_DT → UC2_WHOLESALE.'
+	REPORT_DATE COMMENT 'Date reportowania volumeu salesy hurtowej (reporting date)',
+	PRODUCT_CODE COMMENT 'Product code fuelwego, np. ON, Pb95, JET (fuel product code)',
+	PRODUCT_NAME COMMENT 'Pełna product name fuelwego (fuel product name)',
+	CUSTOMER_SEGMENT COMMENT 'Customer segment hurtowego: Detal, Przemysł, Lotnictwo, Bunkrowanie (wholesale customer segment)',
+	VOLUME_ACTUAL_T COMMENT 'Sales volume faktycznej w tonach (actual sales volume, metric tons)',
+	VOLUME_PLAN_OPS_T COMMENT 'Volume planowany operacyjnie w tonach (operational plan volume, metric tons)',
+	VOLUME_PLAN_FIN_T COMMENT 'Volume planowany finansowo w tonach — budżet (financial plan volume, metric tons)',
+	PRICE_PLN_T WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_TRADING_AMOUNT COMMENT 'Mediocrea price salesy hurtowej w PLN za tonę (avg wholesale price PLN/t)',
+	MARGIN_PLN_T WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_TRADING_AMOUNT COMMENT 'Margin jednostkowa w PLN za tonę (unit margin PLN/t)',
+	REVENUE_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_TRADING_AMOUNT COMMENT 'Revenue ze salesy hurtowej w PLN (wholesale revenue PLN)'
+) WITH ROW ACCESS POLICY ORLEN_ENGLISH_DEMO.RFP.RLS_TRADING_DOMAIN ON (REPORT_DATE)
+ WITH TAG (ORLEN_ENGLISH_DEMO.RFP.COST_CENTER_TAG='DOWNSTREAM', ORLEN_ENGLISH_DEMO.RFP.DOMAIN_TAG='DOWNSTREAM', ORLEN_ENGLISH_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_ENGLISH_DEMO.RFP.REFRESH_CADENCE_TAG='DAILY', ORLEN_ENGLISH_DEMO.RFP.UC_TAG='UC2')
+ COMMENT='UC2 – Compatibility View on UC2_WHOLESALE_DT. [SYNTHETIC] Models ORLEN Paliwa SA subsidiary wholesale volumes. Lineage: SAP_LANDING.SAP_VBRP → UC2_WHOLESALE_DT → UC2_WHOLESALE.'
  as
 SELECT
     REPORT_DATE,
@@ -190,25 +190,25 @@ SELECT
     PRICE_PLN_T,
     MARGIN_PLN_T,
     REVENUE_PLN
-FROM ORLEN_DEMO.RFP.UC2_WHOLESALE_DT;"
+FROM ORLEN_ENGLISH_DEMO.RFP.UC2_WHOLESALE_DT;"
 
 
 -- RFP.UC3_REVENUE
 
 "create or replace view UC3_REVENUE(
-	PERIOD COMMENT 'Okres sprawozdawczy — pierwszy dzień miesiąca (reporting period, month start)',
-	RBUKRS COMMENT 'Kod spółki SAP FI (SAP company code, Buchungskreis)',
-	LEGAL_ENTITY COMMENT 'Nazwa podmiotu prawnego GK ORLEN (legal entity name within ORLEN Group)',
+	PERIOD COMMENT 'Period sprawozdawczy — pierwszy day montha (reporting period, month start)',
+	RBUKRS COMMENT 'Code companies SAP FI (SAP company code, Buchungskreis)',
+	LEGAL_ENTITY COMMENT 'Name podmiotu prawnego GK ORLEN (legal entity name within ORLEN Group)',
 	SEGMENT COMMENT 'Segment operacyjny wg MSSF 8: Rafineria, Petrochemia, Detal, Energetyka (IFRS 8 operating segment)',
 	SUBSEGMENT COMMENT 'Podsegment przychodowy, np. Paliwa, Oleje, Asfalty (revenue sub-segment)',
-	OBLIGATION_TYPE COMMENT 'Typ zobowiązania do wykonania wg MSSF 15: Point-in-time lub Over-time (IFRS 15 performance obligation type)',
-	REVENUE_RECOGNIZED_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Przychód rozpoznany w danym okresie wg MSSF 15 w PLN (IFRS 15 revenue recognized)',
-	CONTRACT_ASSET_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Aktywo z tytułu umów z klientami w PLN (IFRS 15 contract asset)',
-	CONTRACT_LIABILITY_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Zobowiązanie z tytułu umów z klientami w PLN — zaliczki i przedpłaty (IFRS 15 contract liability)',
-	DEFERRED_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Przychód odroczony w PLN — zobowiązania do wykonania niezrealizowane (deferred revenue PLN)'
-) WITH ROW ACCESS POLICY ORLEN_DEMO.RFP.RLS_FINANCE_DOMAIN ON (PERIOD)
- WITH TAG (ORLEN_DEMO.RFP.COST_CENTER_TAG='FINANCE', ORLEN_DEMO.RFP.DOMAIN_TAG='FINANCE', ORLEN_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_DEMO.RFP.REFRESH_CADENCE_TAG='MONTHLY', ORLEN_DEMO.RFP.UC_TAG='UC3')
- COMMENT='UC3 — View kompatybilnosci. Domyslnie zwraca dane poszczegolnych podmiotow (bez eliminacji). [SYNTHETIC] GK ORLEN Group revenue per IFRS 15. Lineage: SAP_FAGLFLEXA → UC3_REVENUE_DT → UC3_REVENUE.'
+	OBLIGATION_TYPE COMMENT 'Type liabilities do wykonania wg MSSF 15: Point-in-time lub Over-time (IFRS 15 performance obligation type)',
+	REVENUE_RECOGNIZED_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Revenue rozpoznany w danym periodie wg MSSF 15 w PLN (IFRS 15 revenue recognized)',
+	CONTRACT_ASSET_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Aktywo z tytułu umów z klientami w PLN (IFRS 15 contract asset)',
+	CONTRACT_LIABILITY_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Zobowiązanie z tytułu umów z klientami w PLN — zaliczki i przedpłaty (IFRS 15 contract liability)',
+	DEFERRED_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Deferred revenue w PLN — liabilities do wykonania niezrealizowane (deferred revenue PLN)'
+) WITH ROW ACCESS POLICY ORLEN_ENGLISH_DEMO.RFP.RLS_FINANCE_DOMAIN ON (PERIOD)
+ WITH TAG (ORLEN_ENGLISH_DEMO.RFP.COST_CENTER_TAG='FINANCE', ORLEN_ENGLISH_DEMO.RFP.DOMAIN_TAG='FINANCE', ORLEN_ENGLISH_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_ENGLISH_DEMO.RFP.REFRESH_CADENCE_TAG='MONTHLY', ORLEN_ENGLISH_DEMO.RFP.UC_TAG='UC3')
+ COMMENT='UC3 — View kompatybilnosci. Domyslnie zwraca data poszczegolnych podmiotow (bez eliminacji). [SYNTHETIC] GK ORLEN Group revenue per IFRS 15. Lineage: SAP_FAGLFLEXA → UC3_REVENUE_DT → UC3_REVENUE.'
  as
 SELECT
     PERIOD,
@@ -221,23 +221,23 @@ SELECT
     CONTRACT_ASSET_PLN,
     CONTRACT_LIABILITY_PLN,
     DEFERRED_PLN
-FROM ORLEN_DEMO.RFP.UC3_REVENUE_DT
+FROM ORLEN_ENGLISH_DEMO.RFP.UC3_REVENUE_DT
 WHERE IS_ELIMINATION = FALSE;"
 
 
 -- RFP.UC3_REVENUE_CONSOLIDATED
 
 "create or replace view UC3_REVENUE_CONSOLIDATED(
-	PERIOD COMMENT 'Okres sprawozdawczy skonsolidowany — pierwszy dzień miesiąca (consolidated reporting period)',
+	PERIOD COMMENT 'Period sprawozdawczy skonsolidowany — pierwszy day montha (consolidated reporting period)',
 	SEGMENT COMMENT 'Segment operacyjny GK ORLEN wg MSSF 8 (IFRS 8 operating segment, group-level)',
 	SUBSEGMENT COMMENT 'Podsegment przychodowy po eliminacji wewnątrzgrupowej (consolidated revenue sub-segment)',
-	OBLIGATION_TYPE COMMENT 'Typ zobowiązania do wykonania wg MSSF 15 (IFRS 15 performance obligation type)',
+	OBLIGATION_TYPE COMMENT 'Type liabilities do wykonania wg MSSF 15 (IFRS 15 performance obligation type)',
 	REVENUE_RECOGNIZED_PLN COMMENT 'Przychod ujety skonsolidowany PLN (Consolidated recognized revenue PLN)',
-	CONTRACT_ASSET_PLN COMMENT 'Aktywa kontraktowe skonsolidowane PLN (Consolidated contract assets PLN)',
+	CONTRACT_ASSET_PLN COMMENT 'Aktywa contractual skonsolidowane PLN (Consolidated contract assets PLN)',
 	CONTRACT_LIABILITY_PLN COMMENT 'Skonsolidowane zobowiązanie z tytułu umów w PLN (consolidated contract liability)',
-	DEFERRED_PLN COMMENT 'Skonsolidowany przychód odroczony w PLN (consolidated deferred revenue)'
-) WITH TAG (ORLEN_DEMO.RFP.COST_CENTER_TAG='FINANCE', ORLEN_DEMO.RFP.DOMAIN_TAG='FINANCE', ORLEN_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_DEMO.RFP.REFRESH_CADENCE_TAG='MONTHLY', ORLEN_DEMO.RFP.UC_TAG='UC3')
- COMMENT='UC3 — Skonsolidowane przychody GK ORLEN (MSSF 10+15). Suma wszystkich podmiotow z eliminacjami IC. [SYNTHETIC]'
+	DEFERRED_PLN COMMENT 'Skonsolidowany revenue odroczony w PLN (consolidated deferred revenue)'
+) WITH TAG (ORLEN_ENGLISH_DEMO.RFP.COST_CENTER_TAG='FINANCE', ORLEN_ENGLISH_DEMO.RFP.DOMAIN_TAG='FINANCE', ORLEN_ENGLISH_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_ENGLISH_DEMO.RFP.REFRESH_CADENCE_TAG='MONTHLY', ORLEN_ENGLISH_DEMO.RFP.UC_TAG='UC3')
+ COMMENT='UC3 — Skonsolidowane przychody GK ORLEN (MSSF 10+15). Total wszystkich podmiotow z eliminacjami IC. [SYNTHETIC]'
  as
 SELECT
     PERIOD,
@@ -248,32 +248,32 @@ SELECT
     SUM(CONTRACT_ASSET_PLN)      AS CONTRACT_ASSET_PLN,
     SUM(CONTRACT_LIABILITY_PLN)  AS CONTRACT_LIABILITY_PLN,
     SUM(DEFERRED_PLN)            AS DEFERRED_PLN
-FROM ORLEN_DEMO.RFP.UC3_REVENUE_DT
+FROM ORLEN_ENGLISH_DEMO.RFP.UC3_REVENUE_DT
 GROUP BY PERIOD, SEGMENT, SUBSEGMENT, OBLIGATION_TYPE;"
 
 
 -- RFP.UC4_FX
 
 "create or replace view UC4_FX(
-	POSITION_DATE COMMENT 'Data wyceny pozycji walutowej (FX position valuation date)',
+	POSITION_DATE COMMENT 'Date wyprices pozycji walutowej (FX position valuation date)',
 	CLIENT_ID COMMENT 'Identyfikator klienta/kontrahenta w systemie SAP Treasury (counterparty ID)',
-	CLIENT_NAME WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_CLIENT_NAME COMMENT 'Nazwa kontrahenta transakcji walutowej (counterparty name)',
+	CLIENT_NAME WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_CLIENT_NAME COMMENT 'Name kontrahenta transakcji walutowej (counterparty name)',
 	CONTRACT_ID COMMENT 'Numer kontraktu walutowego FX forward/spot (FX contract identifier)',
-	CURRENCY COMMENT 'Waluta ekspozycji: EUR, USD, GBP, CZK, SEK (exposure currency ISO 4217)',
-	POSITION_TYPE COMMENT 'Typ pozycji: SPOT, FORWARD, OPTION (FX position type)',
-	EXPOSURE_FC COMMENT 'Ekspozycja walutowa w walucie obcej (exposure in foreign currency)',
-	NBP_RATE COMMENT 'Kurs średni NBP użyty do wyceny pozycji (NBP mid-rate used for valuation)',
-	EXPOSURE_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Ekspozycja walutowa przeliczona na PLN (exposure converted to PLN)',
-	REALIZED_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Zrealizowane różnice kursowe w PLN — zamknięte pozycje (realized FX gains/losses PLN)',
-	UNREALIZED_PLN WITH MASKING POLICY ORLEN_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Niezrealizowane różnice kursowe w PLN — otwarte pozycje (unrealized FX gains/losses PLN)'
-) WITH ROW ACCESS POLICY ORLEN_DEMO.RFP.RLS_FINANCE_DOMAIN ON (POSITION_DATE)
- WITH TAG (ORLEN_DEMO.RFP.COST_CENTER_TAG='FINANCE', ORLEN_DEMO.RFP.DOMAIN_TAG='FINANCE', ORLEN_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_DEMO.RFP.REFRESH_CADENCE_TAG='DAILY', ORLEN_DEMO.RFP.UC_TAG='UC4')
+	CURRENCY COMMENT 'Currency ekspozycji: EUR, USD, GBP, CZK, SEK (exposure currency ISO 4217)',
+	POSITION_TYPE COMMENT 'Type pozycji: SPOT, FORWARD, OPTION (FX position type)',
+	EXPOSURE_FC COMMENT 'EksFX position w walucie obcej (exposure in foreign currency)',
+	NBP_RATE COMMENT 'Rate średni NBP użyty do wyprices pozycji (NBP mid-rate used for valuation)',
+	EXPOSURE_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'EksFX position przeliczona na PLN (exposure converted to PLN)',
+	REALIZED_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Zrealizowane różnice rateowe w PLN — zamknięte pozycje (realized FX gains/losses PLN)',
+	UNREALIZED_PLN WITH MASKING POLICY ORLEN_ENGLISH_DEMO.RFP.MASK_FINANCIAL_AMOUNT COMMENT 'Niezrealizowane różnice rateowe w PLN — otwarte pozycje (unrealized FX gains/losses PLN)'
+) WITH ROW ACCESS POLICY ORLEN_ENGLISH_DEMO.RFP.RLS_FINANCE_DOMAIN ON (POSITION_DATE)
+ WITH TAG (ORLEN_ENGLISH_DEMO.RFP.COST_CENTER_TAG='FINANCE', ORLEN_ENGLISH_DEMO.RFP.DOMAIN_TAG='FINANCE', ORLEN_ENGLISH_DEMO.RFP.PROVENANCE_TAG='SYNTHETIC', ORLEN_ENGLISH_DEMO.RFP.REFRESH_CADENCE_TAG='DAILY', ORLEN_ENGLISH_DEMO.RFP.UC_TAG='UC4')
  COMMENT='Widok kompatybilnosci na UC4_FX_DT. Lineage: SAP_LANDING.SAP_ACDOCA_FX → UC4_FX_DT → UC4_FX.'
  as
 SELECT POSITION_DATE, CLIENT_ID, CLIENT_NAME, CONTRACT_ID, CURRENCY,
        POSITION_TYPE, EXPOSURE_FC, NBP_RATE, EXPOSURE_PLN,
        REALIZED_PLN, UNREALIZED_PLN
-FROM ORLEN_DEMO.RFP.UC4_FX_DT;"
+FROM ORLEN_ENGLISH_DEMO.RFP.UC4_FX_DT;"
 
 
 -- RFP.UC7_AD_FARM_DETECT_V
@@ -293,10 +293,10 @@ FROM ORLEN_DEMO.RFP.UC4_FX_DT;"
 	WEATHER_WIND_100M_MS,
 	EXPECTED_POWER_FACTOR,
 	POWER_VS_EXPECTED
-) COMMENT='UC7 AD — Farm inference input. Only rows after the fit view cutoff (last 24h of data).'
+) COMMENT='UC7 AD — Farm inference input. Only rows after the fit view cutoff (last 24h of date).'
  as
-SELECT * FROM ORLEN_DEMO.RFP.UC7_AD_FARM_TRAINING_V
-WHERE TS_HOUR > (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC7_AD_FARM_FIT_V);"
+SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_FARM_TRAINING_V
+WHERE TS_HOUR > (SELECT MAX(TS_HOUR) FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_FARM_FIT_V);"
 
 
 -- RFP.UC7_AD_FARM_FIT_V
@@ -318,8 +318,8 @@ WHERE TS_HOUR > (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC7_AD_FARM_FIT_V);"
 	POWER_VS_EXPECTED
 ) COMMENT='UC7 AD — Farm training subset. Excludes the most recent 24h for holdout detection.'
  as
-SELECT * FROM ORLEN_DEMO.RFP.UC7_AD_FARM_TRAINING_V
-WHERE TS_HOUR < DATEADD('HOUR', -24, (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC7_AD_FARM_TRAINING_V));"
+SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_FARM_TRAINING_V
+WHERE TS_HOUR < DATEADD('HOUR', -24, (SELECT MAX(TS_HOUR) FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_FARM_TRAINING_V));"
 
 
 -- RFP.UC7_AD_FARM_TRAINING_V
@@ -339,7 +339,7 @@ WHERE TS_HOUR < DATEADD('HOUR', -24, (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC
 	WEATHER_WIND_100M_MS,
 	EXPECTED_POWER_FACTOR,
 	POWER_VS_EXPECTED
-) COMMENT='UC7 Anomaly Detection — hourly farm-level training features. Aggregates all turbines, compares actual output vs weather forecast expected power.'
+) COMMENT='UC7 Anomaly Detection — hourly farm-level training features. Aggregates all turbinees, compares actual output vs weather forecast expected power.'
  as
 WITH hourly_farm AS (
   SELECT
@@ -354,7 +354,7 @@ WITH hourly_farm AS (
     MAX(WIND_SPEED_MS) - MIN(WIND_SPEED_MS)     AS WIND_SPEED_SPREAD,
     AVG(AIR_TEMP_C)                             AS AVG_TEMP_C,
     COUNT(DISTINCT TURBINE_ID)                  AS TURBINE_COUNT
-  FROM ORLEN_DEMO.RFP.UC7_WIND_SENSOR
+  FROM ORLEN_ENGLISH_DEMO.RFP.UC7_WIND_SENSOR
   GROUP BY TS_HOUR
   HAVING COUNT(*) >= 10
 )
@@ -375,10 +375,10 @@ SELECT
   f.FARM_CAPACITY_FACTOR - COALESCE(wf.EST_POWER_FACTOR, 0)
                                                 AS POWER_VS_EXPECTED
 FROM hourly_farm f
-LEFT JOIN ORLEN_DEMO.RFP.UC7_WEATHER w
+LEFT JOIN ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER w
   ON f.TS_HOUR = w.TS
   AND w.IS_FORECAST = FALSE
-LEFT JOIN ORLEN_DEMO.RFP.UC7_WEATHER_FORECAST wf
+LEFT JOIN ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER_FORECAST wf
   ON f.TS_HOUR = wf.TS
   AND wf.IS_FORECAST = FALSE;"
 
@@ -401,10 +401,10 @@ LEFT JOIN ORLEN_DEMO.RFP.UC7_WEATHER_FORECAST wf
 	WARNING_COUNT,
 	WEATHER_WIND_100M_MS,
 	SENSOR_WEATHER_DELTA
-) COMMENT='UC7 AD — Turbine inference input. Only rows after the fit view cutoff (last 24h of data).'
+) COMMENT='UC7 AD — Turbinee inference input. Only rows after the fit view cutoff (last 24h of date).'
  as
-SELECT * FROM ORLEN_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V
-WHERE TS_HOUR > (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC7_AD_TURBINE_FIT_V);"
+SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V
+WHERE TS_HOUR > (SELECT MAX(TS_HOUR) FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_TURBINE_FIT_V);"
 
 
 -- RFP.UC7_AD_TURBINE_FIT_V
@@ -425,10 +425,10 @@ WHERE TS_HOUR > (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC7_AD_TURBINE_FIT_V);"
 	WARNING_COUNT,
 	WEATHER_WIND_100M_MS,
 	SENSOR_WEATHER_DELTA
-) COMMENT='UC7 AD — Turbine training subset. Excludes the most recent 24h for holdout detection.'
+) COMMENT='UC7 AD — Turbinee training subset. Excludes the most recent 24h for holdout detection.'
  as
-SELECT * FROM ORLEN_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V
-WHERE TS_HOUR < DATEADD('HOUR', -24, (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V));"
+SELECT * FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V
+WHERE TS_HOUR < DATEADD('HOUR', -24, (SELECT MAX(TS_HOUR) FROM ORLEN_ENGLISH_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V));"
 
 
 -- RFP.UC7_AD_TURBINE_TRAINING_V
@@ -449,7 +449,7 @@ WHERE TS_HOUR < DATEADD('HOUR', -24, (SELECT MAX(TS_HOUR) FROM ORLEN_DEMO.RFP.UC
 	WARNING_COUNT,
 	WEATHER_WIND_100M_MS,
 	SENSOR_WEATHER_DELTA
-) COMMENT='UC7 Anomaly Detection — hourly per-turbine training features. Joins sensor data with weather actuals. Features: wind stats, power, capacity factor, power-wind ratio, sensor-weather delta.'
+) COMMENT='UC7 Anomaly Detection — hourly per-turbinee training features. Joins sensor date with weather actuals. Features: wind stats, power, capacity factor, power-wind ratio, sensor-weather delta.'
  as
 WITH hourly_sensor AS (
   SELECT
@@ -466,7 +466,7 @@ WITH hourly_sensor AS (
     COUNT_IF(STATUS = 'FAULT')                  AS FAULT_COUNT,
     COUNT_IF(STATUS = 'WARNING')                AS WARNING_COUNT,
     COUNT(*)                                    AS READING_COUNT
-  FROM ORLEN_DEMO.RFP.UC7_WIND_SENSOR
+  FROM ORLEN_ENGLISH_DEMO.RFP.UC7_WIND_SENSOR
   GROUP BY TS_HOUR, TURBINE_ID
   HAVING COUNT(*) >= 2
 )
@@ -492,7 +492,7 @@ SELECT
   ABS(s.AVG_WIND_SPEED_MS - COALESCE(w.WIND_SPEED_100M_MS, s.AVG_WIND_SPEED_MS))
                                                 AS SENSOR_WEATHER_DELTA
 FROM hourly_sensor s
-LEFT JOIN ORLEN_DEMO.RFP.UC7_WEATHER w
+LEFT JOIN ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER w
   ON s.TS_HOUR = w.TS
   AND w.IS_FORECAST = FALSE;"
 
@@ -517,7 +517,7 @@ LEFT JOIN ORLEN_DEMO.RFP.UC7_WEATHER w
 	FAULT_COUNT,
 	WARNING_COUNT,
 	SENSOR_WEATHER_DELTA
-) COMMENT='UC7 — Human-readable anomaly dashboard. Joins anomaly log with sensor/weather data, classifies severity and anomaly type. Last 7 days.'
+) COMMENT='UC7 — Human-readable anomaly dashboard. Joins anomaly log with sensor/weather date, classifies severity and anomaly type. Last 7 days.'
  as
 SELECT
   a.TS_HOUR,
@@ -547,15 +547,15 @@ SELECT
     WHEN a.MODEL_NAME = 'TURBINE' AND a.ACTUAL_VALUE > a.FORECAST THEN 'POWER_CURVE_DEVIATION_HIGH'
     ELSE 'UNCLASSIFIED'
   END AS ANOMALY_TYPE,
-  -- Enrichment from sensor data
+  -- Enrichment from sensor date
   s.AVG_WIND_SPEED_MS,
   s.AVG_POWER_KW,
   s.CAPACITY_FACTOR,
   s.FAULT_COUNT,
   s.WARNING_COUNT,
   s.SENSOR_WEATHER_DELTA
-FROM ORLEN_DEMO.RFP.UC7_ANOMALY_LOG a
-LEFT JOIN ORLEN_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V s
+FROM ORLEN_ENGLISH_DEMO.RFP.UC7_ANOMALY_LOG a
+LEFT JOIN ORLEN_ENGLISH_DEMO.RFP.UC7_AD_TURBINE_TRAINING_V s
   ON a.TS_HOUR = s.TS_HOUR
   AND a.TURBINE_ID = s.TURBINE_ID
   AND a.MODEL_NAME = 'TURBINE'
@@ -569,7 +569,7 @@ WHERE a.TS_HOUR >= DATEADD('DAY', -7, CURRENT_TIMESTAMP());"
 	POWER_KW
 ) as
                 SELECT DATE_TRUNC('HOUR', TS) AS TS, SUM(POWER_OUTPUT_KW) AS POWER_KW
-                FROM ORLEN_DEMO.RFP.UC7_WIND_SENSOR WHERE STATUS = 'OK'
+                FROM ORLEN_ENGLISH_DEMO.RFP.UC7_WIND_SENSOR WHERE STATUS = 'OK'
                 GROUP BY 1 ORDER BY 1;"
 
 
@@ -582,7 +582,7 @@ WHERE a.TS_HOUR >= DATEADD('DAY', -7, CURRENT_TIMESTAMP());"
 	YEAR,
 	VALUE,
 	UNIT
-) COMMENT='[MARKETPLACE] Climate Watch GHG emissions by sector for Poland + peers. Source: Snowflake Public Data Free (World Resources Institute).'
+) COMMENT='[MARKETPLACE] Climate Watch GHG emissions by sector for Poland + peers. Source: Snowflake Public Date Free (World Resources Institute).'
  as
 SELECT
     geo.GEO_NAME AS COUNTRY,
@@ -606,7 +606,7 @@ WHERE geo.GEO_NAME IN ('Poland', 'Germany', 'Czech Republic', 'Norway', 'Europea
 	INDICATOR_DATE,
 	VALUE,
 	UNIT
-) COMMENT='[MARKETPLACE] ECB consumer price indices and residential property prices for Poland and European peers. Source: Snowflake Public Data Free.'
+) COMMENT='[MARKETPLACE] ECB consumer price indices and residential property prices for Poland and European peers. Source: Snowflake Public Date Free.'
  as
 SELECT
     geo.GEO_NAME AS COUNTRY,
@@ -633,7 +633,7 @@ WHERE geo.GEO_NAME IN ('Poland', 'Germany', 'Czech Republic', 'Norway', 'Lithuan
 	SEASONALLY_ADJUSTED,
 	INDICATOR_DATE,
 	VALUE
-) COMMENT='[MARKETPLACE] FRED economic indicators: CPI, PPI, industrial production, petroleum refinery, employment. Source: Snowflake Public Data Free.'
+) COMMENT='[MARKETPLACE] FRED economic indicators: CPI, PPI, industrial production, petroleum refinery, employment. Source: Snowflake Public Date Free.'
  as
 SELECT
     ts.VARIABLE_NAME,
@@ -668,7 +668,7 @@ WHERE ts.DATE >= '2020-01-01'
 	QUOTE_CURRENCY_ID,
 	VARIABLE_NAME,
 	RATE
-) COMMENT='[MARKETPLACE] Daily FX rates for PLN pairs (USD, EUR, GBP, NOK, CZK, SEK). Source: Snowflake Public Data Free. History since 1984.'
+) COMMENT='[MARKETPLACE] Daily FX rates for PLN pairs (USD, EUR, GBP, NOK, CZK, SEK). Source: Snowflake Public Date Free. History since 1984.'
  as
 SELECT
     DATE::DATE AS RATE_DATE,
@@ -692,7 +692,7 @@ WHERE QUOTE_CURRENCY_ID = 'PLN'
 	YEAR,
 	VALUE,
 	UNIT
-) COMMENT='[MARKETPLACE] OWID energy, emissions & climate indicators for Poland + key peers. Source: Snowflake Public Data Free (OWID). 10 entities, 2000+.'
+) COMMENT='[MARKETPLACE] OWID energy, emissions & climate indicators for Poland + key peers. Source: Snowflake Public Date Free (OWID). 10 entities, 2000+.'
  as
 SELECT
     geo.GEO_NAME AS COUNTRY,

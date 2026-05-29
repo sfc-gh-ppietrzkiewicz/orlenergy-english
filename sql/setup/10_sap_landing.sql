@@ -11,10 +11,10 @@
 
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE ORLEN_DEV;
-USE DATABASE ORLEN_DEMO;
+USE DATABASE ORLEN_ENGLISH_DEMO;
 
 -- ── Schema ──────────────────────────────────────────────────
-CREATE SCHEMA IF NOT EXISTS ORLEN_DEMO.SAP_LANDING
+CREATE SCHEMA IF NOT EXISTS ORLEN_ENGLISH_DEMO.SAP_LANDING
     COMMENT = 'Warstwa ladowania SAP CDC (symulacja Iceberg) | SAP CDC landing layer simulation. Source: SAP ECC/S4HANA FI/CO modules.';
 
 USE SCHEMA SAP_LANDING;
@@ -22,7 +22,7 @@ USE SCHEMA SAP_LANDING;
 -- ── SAP FI: FAGLFLEXA — General Ledger Actual Line Items ────
 -- This is the primary SAP table for UC3 revenue recognition.
 -- In production: Iceberg table with CDC from SAP via Kafka/Fivetran.
-CREATE OR REPLACE TABLE ORLEN_DEMO.SAP_LANDING.SAP_FAGLFLEXA (
+CREATE OR REPLACE TABLE ORLEN_ENGLISH_DEMO.SAP_LANDING.SAP_FAGLFLEXA (
     -- SAP key fields
     RCLNT       VARCHAR(3)      NOT NULL  COMMENT 'Mandant SAP / SAP Client',
     RBUKRS      VARCHAR(4)      NOT NULL  COMMENT 'Kod spolki / Company Code (e.g. 1000=ORLEN SA)',
@@ -56,7 +56,7 @@ CLUSTER BY (BUDAT, SEGMENT)
 COMMENT = 'SAP FI FAGLFLEXA — Pozycje KG (symulacja CDC) | G/L Actual Line Items (CDC simulation). Zrodlo: SAP ECC FI modul. W produkcji: tabela Iceberg z CDC via Kafka.';
 
 -- ── UC3 Mapping: SAP GL Account → IFRS 15 Segment/Obligation ─
-CREATE OR REPLACE TABLE ORLEN_DEMO.SAP_LANDING.SAP_UC3_MAPPING (
+CREATE OR REPLACE TABLE ORLEN_ENGLISH_DEMO.SAP_LANDING.SAP_UC3_MAPPING (
     HKONT           VARCHAR(10)   NOT NULL  COMMENT 'Konto KG / G/L Account',
     PRCTR           VARCHAR(10)   NOT NULL  COMMENT 'Centrum zysku / Profit Center',
     UC3_SEGMENT     VARCHAR(50)   NOT NULL  COMMENT 'Segment UC3 (Downstream/Upstream/Energy/Retail)',

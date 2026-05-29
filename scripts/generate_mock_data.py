@@ -37,7 +37,7 @@ def run_sql_file(path: str, label: str):
 def write_and_run(table: str, cols: list, rows: list, label: str):
     path = f"{SQL_DIR}/{label}.sql"
     with open(path, "w") as f:
-        f.write("USE DATABASE ORLEN_DEMO;\n")
+        f.write("USE DATABASE ORLEN_ENGLISH_DEMO;\n")
         f.write("USE SCHEMA RFP;\n")
         f.write(f"TRUNCATE TABLE {table};\n")
         BATCH = 400
@@ -421,7 +421,7 @@ def gen_sap_faglflexa():
     # ── Write mapping table ──
     map_path = f"{SQL_DIR}/sap_uc3_mapping.sql"
     with open(map_path, "w") as f:
-        f.write("USE DATABASE ORLEN_DEMO;\nUSE SCHEMA SAP_LANDING;\n")
+        f.write("USE DATABASE ORLEN_ENGLISH_DEMO;\nUSE SCHEMA SAP_LANDING;\n")
         f.write("TRUNCATE TABLE SAP_UC3_MAPPING;\n")
         vals = ",\n".join(
             "(" + ",".join(
@@ -510,7 +510,7 @@ def gen_sap_faglflexa():
             "BLART","HKONT","PRCTR","SEGMENT","KOSTL","DMBTR","WRBTR","WAERS",
             "DRCRK","SGTXT","CDC_TIMESTAMP","CDC_OPERATION"]
     with open(path, "w") as f:
-        f.write("USE DATABASE ORLEN_DEMO;\nUSE SCHEMA SAP_LANDING;\n")
+        f.write("USE DATABASE ORLEN_ENGLISH_DEMO;\nUSE SCHEMA SAP_LANDING;\n")
         f.write("TRUNCATE TABLE SAP_FAGLFLEXA;\n")
         BATCH = 400
         for i in range(0, len(rows), BATCH):

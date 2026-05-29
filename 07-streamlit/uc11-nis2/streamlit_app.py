@@ -1,13 +1,13 @@
 """
 UC11 — NIS2 Compliance Command Centre
-Centrum dowodzenia NIS2 — monitorowanie zgodności z dyrektywą (EU) 2022/2555
+NIS2 Command Center - Monitoring compliance with Directive (EU) 2022/2555
 
 Version : 2.0.0
 Created : 2026-04-01
 Updated : 2026-04-12
-Deployed: ORLEN_DEMO.RFP.UC11_NIS2
-Stage   : @ORLEN_DEMO.RFP.RFP_STAGE/uc11_nis2/
-Data    : SNOWFLAKE.ACCOUNT_USAGE (ACCESS_HISTORY, LOGIN_HISTORY, POLICY_REFERENCES)
+Deployed: ORLEN_ENGLISH_DEMO.RFP.UC11_NIS2
+Stage   : @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc11_nis2/
+Date    : SNOWFLAKE.ACCOUNT_USAGE (ACCESS_HISTORY, LOGIN_HISTORY, POLICY_REFERENCES)
 
 Change log
 ----------
@@ -65,8 +65,8 @@ st.markdown("""
   .clock-num { font-size: 2.4rem; font-weight: 800; color: #E30613; line-height: 1; }
   .clock-sub { font-size: 0.74rem; color: #AAAAAA; margin-top: 3px; }
 
-  div[data-testid="stTabs"] button { font-weight: 600; }
-  div[data-testid="stTabs"] button[aria-selected="true"] { color: #E30613 !important; }
+  div[date-testid="stTabs"] button { font-weight: 600; }
+  div[date-testid="stTabs"] button[aria-selected="true"] { color: #E30613 !important; }
   #MainMenu, footer { visibility: hidden; }
 </style>
 """, unsafe_allow_html=True)
@@ -85,16 +85,16 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.markdown("---")
-    st.link_button("← Powrót do Hub", url="https://app.snowflake.com/sfseeurope/me_demo_603/#/streamlit-apps/ORLEN_DEMO.RFP.LANDING", use_container_width=True)
+    st.link_button("← Powrót do Hub", url="https://app.snowflake.com/sfseeurope/me_demo_603/#/streamlit-apps/ORLEN_ENGLISH_DEMO.RFP.LANDING", use_container_width=True)
     sidebar_manual([
-        ("Cel", "Centrum dowodzenia NIS2 — monitorowanie zgodności z dyrektywą (EU) 2022/2555 dla podmiotu kluczowego sektora energetycznego."),
-        ("Zakładki", "Command Centre (postura Art. 21, KPI), 72-Hour Drill (symulacja incydentu CSIRT), Coverage Audit (polityki ochrony danych), Resilience (BC/DR)."),
-        ("Metryki", "Art. 21 Postura (0-100%) — ważony model 10 mandatów, tabele bez ochrony, logowania bez MFA i aktywnych polityk governance, pokrycie schematów."),
-        ("Drill 72h", "5-krokowa symulacja: ACCESS_HISTORY, LOGIN_HISTORY, POLICY_REFERENCES, Time Travel, Cortex AI draft CSIRT — pełna ścieżka Art. 23."),
-        ("Decyzje", "Identyfikacja luk w politykach bezpieczeństwa, gotowość na audyt CERT Polska, priorytetyzacja działań naprawczych Art. 21."),
+        ("Cel", "NIS2 Command Center - Directive (EU) 2022/2555 compliance monitoring for an energy key entity."),
+        ("Bookmarks", "Command Centre (postura Art. 21, KPI), 72-Hour Drill (symulacja incydentu CSIRT), Coverage Audit (polityki ochrony danych), Resilience (BC/DR)."),
+        ("Metryki", "Art. 21 Posture (0-100%) - weighted model of 10 seats, tables without protection, logins without MFA and active governance policies, scheme coverage."),
+        ("Drill 72h", "5-step simulation: ACCESS_HISTORY, LOGIN_HISTORY, POLICY_REFERENCES, Time Travel, Cortex AI draft CSIRT - full path Art. 23."),
+        ("Decyzje", "Identification of gaps in security policies, readiness for CERT Polska audit, prioritization of corrective actions Art. 21."),
     ])
     st.markdown("---")
-    st.warning("Dane ACCOUNT_USAGE pochodzą z konta demo SFSE (GE80144), nie z produkcji ORLEN.")
+    st.warning("Data ACCOUNT_USAGE pochodzą z konta demo SFSE (GE80144), nie z produkcji ORLEN.")
 
 
 # ─── Connection ───────────────────────────────────────────────────────────────
@@ -110,15 +110,15 @@ if not _USE_SNOWPARK:
     _st_conn = st.connection("snowflake")
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
-def q(sql: str, ttl: int = 300, params=None) -> pd.DataFrame:
+def q(sql: str, ttl: int = 300, params=None) -> pd.DateFrame:
     try:
         if _USE_SNOWPARK:
             return _sp_session.sql(sql).to_pandas()
         else:
             return _st_conn.query(sql, ttl=ttl, params=params)
     except Exception as e:
-        st.warning(f"Zapytanie niedostępne: {e}")
-        return pd.DataFrame()
+        st.warning(f"Zapytanie nieaccessne: {e}")
+        return pd.DateFrame()
 
 
 def narrative(html):
@@ -126,7 +126,7 @@ def narrative(html):
 
 
 def step_pill(n, label):
-    st.markdown(f'<span class="step-pill">Krok {n} z 5 — {label}</span>', unsafe_allow_html=True)
+    st.markdown(f'<span class="step-pill">Kyear {n} z 5 — {label}</span>', unsafe_allow_html=True)
 
 
 def sql_expander(title, code):
@@ -134,22 +134,22 @@ def sql_expander(title, code):
         st.code(code.strip(), language="sql")
 
 
-# ─── Cached data loaders (module-level) ───────────────────────────────────────
-@st.cache_data(ttl=300)
+# ─── Cached date loaders (module-level) ───────────────────────────────────────
+@st.cache_date(ttl=300)
 def load_tables():
     return q("""
         SELECT table_schema, table_name, COALESCE(row_count, 0) AS row_count
-        FROM ORLEN_DEMO.INFORMATION_SCHEMA.TABLES
+        FROM ORLEN_ENGLISH_DEMO.INFORMATION_SCHEMA.TABLES
         WHERE table_schema NOT IN ('INFORMATION_SCHEMA')
         ORDER BY table_schema, table_name
     """)
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_unprotected():
     return q("""
         SELECT t.table_schema, t.table_name, COALESCE(t.row_count, 0) AS row_count
-        FROM ORLEN_DEMO.INFORMATION_SCHEMA.TABLES t
+        FROM ORLEN_ENGLISH_DEMO.INFORMATION_SCHEMA.TABLES t
         LEFT JOIN SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES p
           ON UPPER(t.table_name) = UPPER(p.ref_entity_name)
           AND p.policy_status = 'ACTIVE'
@@ -159,7 +159,7 @@ def load_unprotected():
     """)
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_mfa_bypass(days: int = 30):
     df = q(f"""
         SELECT COUNT(*) AS cnt FROM SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY
@@ -169,7 +169,7 @@ def load_mfa_bypass(days: int = 30):
     return int(df["CNT"][0]) if not df.empty else 0
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_policy_count():
     df = q(
         "SELECT COUNT(*) AS cnt FROM SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES "
@@ -178,7 +178,7 @@ def load_policy_count():
     return int(df["CNT"][0]) if not df.empty else 0
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_login_trend():
     return q("""
         SELECT DATE_TRUNC('day', event_timestamp)::DATE AS day,
@@ -191,7 +191,7 @@ def load_login_trend():
     """)
 
 
-@st.cache_data(ttl=300)
+@st.cache_date(ttl=300)
 def load_policy_refs():
     return q("""
         SELECT policy_name, policy_kind, ref_entity_name, ref_column_name, policy_status
@@ -200,7 +200,7 @@ def load_policy_refs():
     """)
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def load_replication():
     try:
         if _USE_SNOWPARK:
@@ -208,10 +208,10 @@ def load_replication():
         else:
             return _st_conn.query("SHOW REPLICATION DATABASES IN ACCOUNT", ttl=60)
     except Exception:
-        return pd.DataFrame()
+        return pd.DateFrame()
 
 
-@st.cache_data(ttl=60)
+@st.cache_date(ttl=60)
 def load_failover():
     try:
         if _USE_SNOWPARK:
@@ -219,39 +219,38 @@ def load_failover():
         else:
             return _st_conn.query("SHOW FAILOVER GROUPS IN ACCOUNT", ttl=60)
     except Exception:
-        return pd.DataFrame()
+        return pd.DateFrame()
 
 
 # ─── Page Header ─────────────────────────────────────────────────────────────
 col_logo, col_title = st.columns([1, 8])
 with col_logo:
     st.markdown(
-        f'<img src="data:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:80px; margin-top:4px;">',
+        f'<img src="date:image/png;base64,{ORLEN_LOGO_B64}" style="max-width:80px; margin-top:4px;">',
         unsafe_allow_html=True,
     )
 with col_title:
     st.markdown("""
 <div class="nis2-header">
-  <h2>NIS2 Centrum Dowodzenia Zgodności</h2>
-  <p>Podmiot kluczowy &nbsp;·&nbsp; Sektor energetyczny Aneks I &nbsp;·&nbsp;
-     Nadzór CERT Polska &nbsp;·&nbsp; Dyrektywa (UE) 2022/2555
-     &nbsp;·&nbsp; Nowelizacja COM(2026) 13 w zakresie</p>
-</div>
-""", unsafe_allow_html=True)
+  <h2>NIS2 Compliance Command Center</h2>
+  <p>Key entity &nbsp;·&nbsp; Energy sector Annex I &nbsp;·&nbsp;
+     Supervision by CERT Polska &nbsp;·&nbsp; Directive (EU) 2022/2555
+     &nbsp;·&nbsp; Amendment of COM(2026) 13 in terms of</p>
+</div>""", unsafe_allow_html=True)
 
 # Stakeholder badge
 st.markdown(
     "<div style='background:#1a1a1a;border:1px solid #333;border-left:4px solid #E30613;"
     "border-radius:0 8px 8px 0;padding:8px 18px;display:inline-block;margin-bottom:20px;'>"
-    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Główny interesariusz</span><br>"
-    "<span style='color:#888;font-size:12px;'>CISO / CIO — Zarząd Grupy ORLEN · Zgodność NIS2 Art. 21</span>"
+    "<span style='color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;'>Key stakeholder</span><br>"
+    "<span style='color:#888;font-size:12px;'>CISO / CIO - Management Board of the ORLEN Group · Compatibility NIS2 Art. 21</span>"
     "</div>",
     unsafe_allow_html=True,
 )
 
 # ─── Tabs ─────────────────────────────────────────────────────────────────────
 tab1, tab2, tab3, tab5 = st.tabs([
-    "Centrum dowodzenia",
+    "Command center",
     "Ćwiczenie 72h",
     "Audyt pokrycia",
     "Odporność",
@@ -278,13 +277,13 @@ with tab1:
         """
         mandates = [
             ("a", "Reagowanie na incydenty", 0.15),
-            ("b", "Ciągłość działania / BC-DR", 0.12),
-            ("c", "Bezpieczeństwo łańcucha dostaw", 0.08),
-            ("d", "Bezpieczeństwo sieci i systemów", 0.10),
-            ("e", "Zarządzanie podatnościami", 0.08),
-            ("f", "Kontrola dostępu i IAM", 0.15),
+            ("b", "Business Continuity / BC-DR", 0.12),
+            ("c", "Supply chain security", 0.08),
+            ("d", "Network and system security", 0.10),
+            ("e", "Vulnerability management", 0.08),
+            ("f", "Access control and IAM", 0.15),
             ("g", "Kryptografia i szyfrowanie", 0.07),
-            ("h", "Bezpieczeństwo zasobów ludzkich", 0.05),
+            ("h", "Human resources security", 0.05),
             ("i", "Klasyfikacja danych PII", 0.10),
             ("j", "MFA i uwierzytelnianie", 0.10),
         ]
@@ -310,10 +309,10 @@ with tab1:
             total_score += raw * weight
             details.append({
                 "Mandat": f"Art. 21(2)({code})",
-                "Opis": name,
+                "Description": name,
                 "Waga": f"{weight*100:.0f}%",
-                "Wynik (0-3)": raw,
-                "Dojrzałość": MATURITY_LABELS[raw],
+                "Result (0-3)": raw,
+                "Maturity": MATURITY_LABELS[raw],
             })
         pct = round(total_score / 3 * 100, 1)
         return pct, details
@@ -321,7 +320,7 @@ with tab1:
     maturity_pct, mandate_details = compute_maturity_score(unprotected, mfa_cnt, pol_cnt)
 
     # ── KPI Row ───────────────────────────────────────────────────────────────
-    info_tip("Ważony model dojrzałości Art. 21 NIS2 — 10 mandatów (wagi 5-15%). Wynik 0-3 per mandat → % łączny. Cel dla Essential Entity: ≥75%.")
+    info_tip("Weighted maturity model Art. 21 NIS2 - 10 seats (weights 5-15%). Result 0-3 per mandate → % total. Goal for Essential Entity: ≥75%.")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         gauge_color = "#E30613" if maturity_pct < 50 else ("#F5A623" if maturity_pct < 75 else "#90EE90")
@@ -349,7 +348,7 @@ with tab1:
                   delta=f"{protected}/{total} chronionych",
                   delta_color="inverse" if unprotected > 0 else "normal")
     with c3:
-        st.metric("Logowania bez MFA (30 dni)", str(mfa_cnt),
+        st.metric("Logins without MFA (30 dni)", str(mfa_cnt),
                   delta="Ryzyko Art. 21(2)(j)" if mfa_cnt > 0 else "Zgodne",
                   delta_color="inverse" if mfa_cnt > 0 else "normal")
     with c4:
@@ -358,14 +357,14 @@ with tab1:
 
     st.divider()
 
-    # ── CSIRE Data Estate + Login Trend ───────────────────────────────────────
+    # ── CSIRE Date Estate + Login Trend ───────────────────────────────────────
     col_l, col_r = st.columns(2)
 
     with col_l:
         with st.container(border=True):
-            st.markdown("**CSIRE — Krytyczne dane rynku energii (NIS2 Aneks I)**")
-            st.caption("Centralny System Informacji Rynku Energii — krajowy hub danych energetycznych")
-            csire = tables_df[tables_df["TABLE_SCHEMA"] == "CSIRE"].copy() if not tables_df.empty else pd.DataFrame()
+            st.markdown("**CSIRE — Krytyczne data rynku energii (NIS2 Aneks I)**")
+            st.caption("Central Energy Market Information System — countryowy hub danych energetycznych")
+            csire = tables_df[tables_df["TABLE_SCHEMA"] == "CSIRE"].copy() if not tables_df.empty else pd.DateFrame()
             if not csire.empty:
                 risk_map = {
                     "BILLING_READINGS":  "WYSOKIE",
@@ -377,7 +376,7 @@ with tab1:
                 }
                 csire = csire.rename(columns={"TABLE_NAME": "Table", "ROW_COUNT": "Records"})
                 csire["Ryzyko NIS2"] = csire["Table"].map(risk_map).fillna("NISKIE")
-                st.dataframe(csire[["Table", "Records", "Ryzyko NIS2"]],
+                st.dateframe(csire[["Table", "Records", "Ryzyko NIS2"]],
                              hide_index=True, use_container_width=True)
                 st.caption(f"Total: **{int(csire['Records'].sum()):,}** records across CSIRE schema")
             else:
@@ -385,7 +384,7 @@ with tab1:
 
     with col_r:
         with st.container(border=True):
-            st.markdown("**Aktywność logowań — ostatnie 7 dni**")
+            st.markdown("**Login activity - last 7 days**")
             trend_df = load_login_trend()
             if not trend_df.empty:
                 trend_df = trend_df.set_index("DAY")
@@ -393,14 +392,14 @@ with tab1:
                               color=["#29B5E8", "#E83A3A"])
                 st.caption("Niebieskie: wszystkie logowania | Czerwone: logowania bez MFA")
             else:
-                st.info("Brak danych o logowaniach.")
+                st.info("No data o logowaniach.")
 
     st.divider()
 
     # ── Art. 21 Mandate Checklist ─────────────────────────────────────────────
-    info_tip("Ważony model dojrzałości Art. 21 NIS2 — 10 mandatów (wagi 5-15%). Wynik 0-3 per mandat → % łączny. Cel dla Essential Entity: ≥75%.")
-    st.markdown("**Wyniki dojrzałości Art. 21 — 10 mandatów NIS2**")
-    df_mandates = pd.DataFrame(mandate_details)
+    info_tip("Weighted maturity model Art. 21 NIS2 - 10 seats (weights 5-15%). Result 0-3 per mandate → % total. Goal for Essential Entity: ≥75%.")
+    st.markdown("**Maturity results Art. 21 - 10 NIS2 seats**")
+    df_mandates = pd.DateFrame(mandate_details)
 
     def color_maturity(val):
         colors = {
@@ -411,11 +410,11 @@ with tab1:
         }
         return colors.get(val, "")
 
-    st.dataframe(
-        df_mandates.style.map(color_maturity, subset=["Dojrzałość"]),
+    st.dateframe(
+        df_mandates.style.map(color_maturity, subset=["Maturity"]),
         use_container_width=True, hide_index=True
     )
-    st.caption(f"Łączny wynik dojrzałości NIS2 Art. 21: **{maturity_pct:.1f}%** (cel: ≥75% dla Essential Entity)")
+    st.caption(f"Łączny result dojrzałości NIS2 Art. 21: **{maturity_pct:.1f}%** (cel: ≥75% dla Essential Entity)")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -423,11 +422,11 @@ with tab1:
 # ══════════════════════════════════════════════════════════════════════════════
 with tab2:
     narrative(
-        "<strong>Scenariusz:</strong> Jest <strong>piątek 21:00</strong>. "
-        "CERT Polska zgłosił anomalny dostęp do <strong>danych rynku energii CSIRE</strong> "
-        "— profile rozliczeniowe, punkty pomiarowe, dane handlowe. "
+        "<strong>Spriceriusz:</strong> Jest <strong>piątek 21:00</strong>. "
+        "CERT Polska zgłosił anomalny access do <strong>danych rynku energii CSIRE</strong> "
+        "— profile rozliczeniowe, punkty pomiarowe, data handlowe. "
         "Zgodnie z NIS2 Art. 23 masz <strong>24 godziny</strong> na zgłoszenie wstępne "
-        "i <strong>72 godziny</strong> na pełny raport incydentu. "
+        "i <strong>72 godziny</strong> na pełny report incydentu. "
         "<span class='risk'>Twoje nazwisko widnieje na obu zgłoszeniach.</span>"
     )
 
@@ -435,7 +434,7 @@ with tab2:
     for col, hrs, label in zip(
         [cl1, cl2, cl3],
         ["24h", "72h", "1 mo"],
-        ["Wczesne ostrzeżenie do CERT Polska", "Pełne zgłoszenie incydentu", "Raport końcowy + przyczyna"],
+        ["Wczesne ostrzeżenie do CERT Polska", "Full incident report", "Final report + reason"],
     ):
         with col:
             st.markdown(
@@ -450,7 +449,7 @@ with tab2:
     dc1, dc2 = st.columns(2)
     with dc1:
         incident_date = st.date_input(
-            "Data wykrycia incydentu",
+            "Date wykrycia incydentu",
             value=datetime.now().date() - timedelta(days=1),
             max_value=datetime.now().date(),
         )
@@ -466,7 +465,7 @@ with tab2:
     if st.button("Uruchom śledztwo 72h", type="primary", use_container_width=True):
 
         # ── Step 1: ACCESS_HISTORY ────────────────────────────────────────────
-        step_pill(1, "Jakie dane zostały udostępnione?")
+        step_pill(1, "Jakie data zostały shared?")
         st.markdown("**`ACCESS_HISTORY`** — forensyka na poziomie kolumn · Art. 21(2)(a)")
         STEP1 = f"""
 SELECT ah.query_start_time,
@@ -485,13 +484,13 @@ LIMIT 100"""
         users_involved  = list(access_df["USER_NAME"].unique())  if not access_df.empty else []
         if not access_df.empty:
             narrative(
-                f"Znaleziono <strong>{len(access_df)}</strong> zdarzeń dostępu. "
+                f"Znaleziono <strong>{len(access_df)}</strong> zdarzeń accessu. "
                 f"Użytkownicy: <strong>{', '.join(str(u) for u in users_involved[:5])}</strong>. "
                 f"Obiekty: <strong>{', '.join(str(t) for t in tables_accessed[:5])}</strong>."
             )
-            st.dataframe(access_df, hide_index=True, use_container_width=True, height=200)
+            st.dateframe(access_df, hide_index=True, use_container_width=True, height=200)
         else:
-            narrative("Brak zdarzeń dostępu w tym oknie. Spróbuj inną datę — ACCESS_HISTORY przechowuje do 90 dni.")
+            narrative("Brak zdarzeń accessu w tym oknie. Spróbuj inną datę — ACCESS_HISTORY przechowuje do 90 dni.")
         sql_expander("ACCESS_HISTORY — forensyka kolumnowa", STEP1)
 
         # ── Step 2: LOGIN_HISTORY ─────────────────────────────────────────────
@@ -502,7 +501,7 @@ SELECT user_name,
        event_timestamp,
        client_ip,
        CASE WHEN second_authentication_factor IS NULL
-            THEN 'BEZ MFA — tylko hasło'
+            THEN 'NO MFA - Password only'
             ELSE 'MFA: ' || second_authentication_factor
        END AS auth_method,
        is_success,
@@ -520,16 +519,16 @@ LIMIT 100"""
             narrative(
                 f"Znaleziono <strong>{len(login_df)}</strong> zdarzeń logowania. "
                 f"<span class='risk'>{mfa_fail} logowań bez MFA</span> — "
-                f"Naruszenie Art. 21(2)(j) jeśli ci użytkownicy mieli dostęp do danych krytycznych."
+                f"Breach Art. 21(2)(j) jeśli ci użytkownicy mieli access do danych krytycznych."
             )
-            st.dataframe(login_df, hide_index=True, use_container_width=True, height=200)
+            st.dateframe(login_df, hide_index=True, use_container_width=True, height=200)
         else:
             narrative("Brak zdarzeń logowania w tym oknie.")
         sql_expander("LOGIN_HISTORY — audyt uwierzytelniania", STEP2)
 
         # ── Step 3: POLICY_REFERENCES ─────────────────────────────────────────
         step_pill(3, "Czy polityki ochrony danych były aktywne?")
-        st.markdown("**`POLICY_REFERENCES`** — kompletność governance · Art. 21(2)(i)")
+        st.markdown("**`POLICY_REFERENCES`** — completeness governance · Art. 21(2)(i)")
         STEP3 = """
 SELECT policy_name, policy_kind, ref_entity_name, ref_column_name, policy_status
 FROM SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES
@@ -543,9 +542,9 @@ ORDER BY ref_entity_name"""
                 f"<strong>{len(policy_df)}</strong> aktywnych polityk governance obejmujących "
                 f"<strong>{protected_objects}</strong> obiektów. "
                 f"To jest Twój dowód nadzorczy Art. 21(i) — "
-                f"dostępny natywnie w jednym zapytaniu SQL."
+                f"accessny natywnie w jednym zapytaniu SQL."
             )
-            st.dataframe(policy_df, hide_index=True, use_container_width=True, height=200)
+            st.dateframe(policy_df, hide_index=True, use_container_width=True, height=200)
         else:
             narrative("<span class='risk'>Brak aktywnych polityk — krytyczna luka NIS2 Art. 21(i).</span>")
         sql_expander("POLICY_REFERENCES — aktywne polityki governance", STEP3)
@@ -558,12 +557,12 @@ ORDER BY ref_entity_name"""
         tt_ts = start_ts
         STEP4 = f"""
 SELECT *
-FROM ORLEN_DEMO.CSIRE.DATA_REQUESTS
+FROM ORLEN_ENGLISH_DEMO.CSIRE.DATA_REQUESTS
 AT (TIMESTAMP => '{tt_ts}'::TIMESTAMP_TZ)
 LIMIT 10"""
         STEP4_FALLBACK = """
 SELECT *
-FROM ORLEN_DEMO.CSIRE.DATA_REQUESTS
+FROM ORLEN_ENGLISH_DEMO.CSIRE.DATA_REQUESTS
 AT (OFFSET => -43200)
 LIMIT 10"""
         with st.spinner(f"Rekonstrukcja CSIRE.DATA_REQUESTS na {tt_ts}…"):
@@ -578,27 +577,27 @@ LIMIT 10"""
                     used_fallback = True
                 except Exception as e2:
                     narrative(
-                        f"Time Travel niedostępne dla tej warstwy konta. "
-                        f"Enterprise: okno 90 dni. Standard: okno 1 dzien. "
+                        f"Time Travel nieaccessne dla tej warstwy konta. "
+                        f"Enterprise: okno 90 dni. Standard: okno 1 day. "
                         f"<br><small style='opacity:.7'>{str(e2)[:120]}</small>"
                     )
             if tt_df is not None and not tt_df.empty:
                 fb_note = " (fallback: −12h offset, żądany znacznik czasu poza retencją)" if used_fallback else ""
                 narrative(
                     f"<strong>Time Travel — rekonstrukcja udana.</strong> "
-                    f"Zrekonstruowano <strong>{len(tt_df)} wierszy</strong> z "
+                    f"Zrekonstruowano <strong>{len(tt_df)} rows</strong> z "
                     f"CSIRE.DATA_REQUESTS{fb_note}. "
                     f"Retencja: DATA_RETENTION_TIME_IN_DAYS=1 (Standard). "
                     f"Warstwa Enterprise rozszerza do 90 dni."
                 )
-                st.dataframe(tt_df, hide_index=True, use_container_width=True)
+                st.dateframe(tt_df, hide_index=True, use_container_width=True)
             elif tt_df is not None:
-                narrative("Zapytanie Time Travel wykonane, ale brak wierszy dla tego znacznika czasu.")
+                narrative("Zapytanie Time Travel wykonane, ale brak rows dla tego znacznika czasu.")
         sql_expander("Time Travel — rekonstrukcja stanu danych", STEP4)
 
         # ── Step 5: Cortex AI CSIRT Draft ─────────────────────────────────────
         step_pill(5, "Generowanie szkicu zgłoszenia CSIRT")
-        st.markdown("**Cortex AI** — automatyczne generowanie raportu Art. 23")
+        st.markdown("**Cortex AI** — automatyczne generowanie reportu Art. 23")
         access_summary = ", ".join(str(t) for t in tables_accessed[:5]) if tables_accessed else "tabele rynku energii CSIRE"
         user_summary   = ", ".join(str(u) for u in users_involved[:3])  if users_involved  else "konto zewnętrzne"
         prompt = (
@@ -626,11 +625,11 @@ LIMIT 10"""
                         params={"prompt": prompt}, ttl=5
                     )
                 if not draft_df.empty:
-                    narrative("Szkic CSIRT wygenerowany. Gotowy do przegladu CISO. Bez udzialu analityka.")
+                    narrative("Szkic CSIRT wygenerowany. Gotowy do przegladu CISO. Bez udzialu analysta.")
                     st.text_area("Szkic zgłoszenia CSIRT (edytuj przed wysłaniem)",
                                  value=draft_df["DRAFT"][0], height=290)
             except Exception as e:
-                narrative(f"Cortex AI niedostępne w tym regionie — używam szablonu zastępczego.")
+                narrative(f"Cortex AI nieaccessne w tym regionie — używam szablonu zastępczego.")
                 fallback = f"""PRELIMINARY INCIDENT NOTIFICATION
 NIS2 Article 23 — Essential Entity Notification to CERT Polska
 
@@ -640,11 +639,11 @@ Detection:    {start_ts}
 Submitted:    {_sp_session.sql("SELECT CONVERT_TIMEZONE('Europe/Warsaw', CURRENT_TIMESTAMP())::VARCHAR AS W").to_pandas()["W"][0][:16] if _sp_session else datetime.now().strftime('%Y-%m-%d %H:%M')}
 
 1. INCIDENT TYPE
-Anomalous data access event within CSIRE energy market systems.
+Anomalous date access event within CSIRE energy market systems.
 
 2. AFFECTED SYSTEMS
-CSIRE (Centralny System Informacji Rynku Energii) — energy billing,
-measurement points, and trading data. Objects accessed: {access_summary}.
+CSIRE (Central Energy Market Information System) — energy billing,
+measurement points, and trading date. Objects accessed: {access_summary}.
 
 3. TIMELINE
 Access detected: {start_ts}
@@ -670,7 +669,7 @@ Submitted by: [CISO NAME], ORLEN S.A.
         sql_expander("Cortex AI — generowanie szkicu CSIRT",
                      "SELECT SNOWFLAKE.CORTEX.COMPLETE('mistral-large', ?) AS draft")
 
-        st.success("Ćwiczenie 72h zakonczone — wszystkie 5 pytan CISO uzyskalo odpowiedz. Czas: sekundy, nie godziny.")
+        st.success("Ćwiczenie 72h zakonczone — wszystkie 5 pytan CISO uprofitalo odpowiedz. Czas: sekundy, nie godziny.")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -681,10 +680,10 @@ with tab3:
     narrative(
         "Jedno zapytanie ujawnia pełną posturę NIS2 Art. 21(i). "
         "<strong>Zapytanie odwrotne</strong> (tabele bez ochrony) — to właśnie uruchomi regulator. "
-        "Wszystkie dane pokrycia dostępne natywnie w jednym SQL JOIN."
+        "Wszystkie data pokrycia accessne natywnie w jednym SQL JOIN."
     )
 
-    @st.cache_data(ttl=300)
+    @st.cache_date(ttl=300)
     def load_coverage():
         return q("""
             SELECT t.table_schema,
@@ -692,7 +691,7 @@ with tab3:
                    COALESCE(t.row_count, 0) AS row_count,
                    p.policy_name,
                    p.policy_kind
-            FROM ORLEN_DEMO.INFORMATION_SCHEMA.TABLES t
+            FROM ORLEN_ENGLISH_DEMO.INFORMATION_SCHEMA.TABLES t
             LEFT JOIN SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES p
               ON UPPER(t.table_name) = UPPER(p.ref_entity_name)
               AND p.policy_status = 'ACTIVE'
@@ -713,12 +712,12 @@ with tab3:
 
         cc1, cc2, cc3 = st.columns(3)
         with cc1:
-            st.metric("Tabele łącznie", str(total_t))
+            st.metric("Tables in total", str(total_t))
         with cc2:
             st.metric("Chronione", f"{protected_t} ({pct}%)")
         with cc3:
             st.metric("Bez ochrony — luka NIS2", str(exposed_t),
-                      delta="Ekspozycja Art. 21(i)" if exposed_t > 0 else "Pełne pokrycie",
+                      delta="Ekspozycja Art. 21(i)" if exposed_t > 0 else "Full coverage",
                       delta_color="inverse" if exposed_t > 0 else "normal")
 
         schemas = sorted(coverage_df["TABLE_SCHEMA"].unique().tolist())
@@ -742,22 +741,22 @@ with tab3:
 
         with col_r:
             with st.container(border=True):
-                st.markdown("**Tabele bez ochrony — natychmiastowe działanie**")
+                st.markdown("**Unprotected tables - immediate action**")
                 exposed_rows = filtered[filtered["STATUS"] == "Bez ochrony"][
                     ["TABLE_SCHEMA", "TABLE_NAME", "ROW_COUNT"]
                 ].sort_values("ROW_COUNT", ascending=False)
                 if not exposed_rows.empty:
-                    st.dataframe(exposed_rows, hide_index=True, use_container_width=True)
-                    st.caption("Zastosuj polityki maskowania lub dostępu wierszowego aby zamknąć lukę.")
+                    st.dateframe(exposed_rows, hide_index=True, use_container_width=True)
+                    st.caption("Apply masking or row access policies to close the gap.")
                 else:
-                    st.success("Wszystkie tabele w wybranych schematach są chronione.")
+                    st.success("All tables in the selected schemas are protected.")
 
-        with st.expander("Pełna tabela pokrycia"):
+        with st.expander("Full coverage table"):
             cols = ["TABLE_SCHEMA", "TABLE_NAME", "ROW_COUNT", "POLICY_NAME", "POLICY_KIND", "STATUS"]
             available = [c for c in cols if c in filtered.columns]
-            st.dataframe(filtered[available], hide_index=True, use_container_width=True)
+            st.dateframe(filtered[available], hide_index=True, use_container_width=True)
 
-        sql_expander("POLICY_REFERENCES JOIN — pełny audyt pokrycia", """
+        sql_expander("POLICY_REFERENCES JOIN - Full coverage audit", """
 SELECT t.table_schema, t.table_name, t.row_count,
        p.policy_name, p.policy_kind,
        CASE WHEN p.policy_name IS NULL THEN 'UNPROTECTED' ELSE 'PROTECTED' END AS status
@@ -768,7 +767,7 @@ LEFT JOIN SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES p
 WHERE t.table_schema NOT IN ('INFORMATION_SCHEMA')
 ORDER BY status DESC, t.table_schema, t.table_name;""")
     else:
-        st.info("Dane pokrycia niedostępne.")
+        st.info("Data pokrycia nieaccessne.")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -783,10 +782,10 @@ with tab5:
     )
 
     rc1, rc2, rc3, rc4 = st.columns(4)
-    with rc1: st.metric("Tryb replikacji", "Ciągły", delta="Multi-cloud, multi-region")
+    with rc1: st.metric("Tryb replikacji", "Continuous", delta="Multi-cloud, multi-region")
     with rc2: st.metric("RPO", "Bliski zeru", delta="Sekundy, nie godziny")
     with rc3: st.metric("Time Travel", "90 dni", delta="Warstwa Enterprise")
-    with rc4: st.metric("Fail-safe", "+7 dni", delta="97 dni łącznie")
+    with rc4: st.metric("Fail-safe", "+7 dni", delta="97 days in total")
 
     st.divider()
 
@@ -798,16 +797,16 @@ with tab5:
             with st.spinner("Sprawdzanie replikacji…"):
                 rep_df = load_replication()
             if rep_df is not None and not rep_df.empty:
-                st.dataframe(rep_df, hide_index=True, use_container_width=True)
+                st.dateframe(rep_df, hide_index=True, use_container_width=True)
             else:
                 # Simulated replication configuration for demo
-                rep_mock = pd.DataFrame([
-                    {"Baza danych": "ORLEN_DEMO", "Region docelowy": "AZURE_WESTEUROPE", "Tryb": "REPLICATION", "Opóźnienie": "12s", "Status": "REPLICATING"},
-                    {"Baza danych": "ORLEN_DEMO", "Region docelowy": "AWS_EU_CENTRAL_1", "Tryb": "REPLICATION", "Opóźnienie": "18s", "Status": "REPLICATING"},
-                    {"Baza danych": "ORLEN_SAP", "Region docelowy": "AZURE_WESTEUROPE", "Tryb": "REPLICATION", "Opóźnienie": "9s", "Status": "REPLICATING"},
+                rep_powerk = pd.DateFrame([
+                    {"Baza danych": "ORLEN_ENGLISH_DEMO", "Region docelowy": "AZURE_WESTEUROPE", "Tryb": "REPLICATION", "Delay": "12s", "Status": "REPLICATING"},
+                    {"Baza danych": "ORLEN_ENGLISH_DEMO", "Region docelowy": "AWS_EU_CENTRAL_1", "Tryb": "REPLICATION", "Delay": "18s", "Status": "REPLICATING"},
+                    {"Baza danych": "ORLEN_SAP", "Region docelowy": "AZURE_WESTEUROPE", "Tryb": "REPLICATION", "Delay": "9s", "Status": "REPLICATING"},
                 ])
-                st.dataframe(rep_mock, hide_index=True, use_container_width=True)
-                st.caption("Dane symulowane — konto demo bez skonfigurowanej replikacji cross-region.")
+                st.dateframe(rep_powerk, hide_index=True, use_container_width=True)
+                st.caption("Data symulowane — konto demo bez skonfigurowanej replikacji cross-region.")
 
     with rr:
         with st.container(border=True):
@@ -816,29 +815,29 @@ with tab5:
             with st.spinner("Sprawdzanie grup failover…"):
                 fo_df = load_failover()
             if fo_df is not None and not fo_df.empty:
-                st.dataframe(fo_df, hide_index=True, use_container_width=True)
+                st.dateframe(fo_df, hide_index=True, use_container_width=True)
             else:
                 # Simulated failover group configuration for demo
-                fo_mock = pd.DataFrame([
-                    {"Grupa": "ORLEN_DR_PRIMARY", "Typ obiektów": "DATABASES, ROLES, WAREHOUSES", "Region docelowy": "AZURE_WESTEUROPE", "Harmonogram": "10 MINUTE", "Status": "ACTIVE", "RPO": "~10 min"},
-                    {"Grupa": "ORLEN_DR_SECONDARY", "Typ obiektów": "DATABASES, ROLES", "Region docelowy": "AWS_EU_CENTRAL_1", "Harmonogram": "30 MINUTE", "Status": "ACTIVE", "RPO": "~30 min"},
+                fo_powerk = pd.DateFrame([
+                    {"Grupa": "ORLEN_DR_PRIMARY", "The type of objects": "DATABASES, ROLES, WAREHOUSES", "Region docelowy": "AZURE_WESTEUROPE", "Harmonogram": "10 MINUTE", "Status": "ACTIVE", "RPO": "~10 min"},
+                    {"Grupa": "ORLEN_DR_SECONDARY", "The type of objects": "DATABASES, ROLES", "Region docelowy": "AWS_EU_CENTRAL_1", "Harmonogram": "30 MINUTE", "Status": "ACTIVE", "RPO": "~30 min"},
                 ])
-                st.dataframe(fo_mock, hide_index=True, use_container_width=True)
-                st.caption("Dane symulowane — konto demo bez skonfigurowanych grup failover.")
+                st.dateframe(fo_powerk, hide_index=True, use_container_width=True)
+                st.caption("Data symulowane — konto demo bez skonfigurowanych grup failover.")
 
     st.divider()
-    st.subheader("Mapowanie zgodności Art. 21(2)(b) i (c)")
+    st.subheader("Compatibility mapping Article 21(2)(b) and (c)")
 
     res_items = [
-        ("Zarządzanie kopiami zapasowymi",        "Time Travel (0–90 dni) + Fail-safe (+7 dni) = 97 dni automatycznej retencji",  "Natywne"),
-        ("Plan odtwarzania po awarii",   "Replication Groups — między regionami, między chmurami, automatycznie",          "Natywne"),
-        ("Zarządzanie kryzysowe",        "Failover Groups — automatyczna promocja, konfigurowalny RPO/RTO",         "Natywne"),
+        ("Backup management",        "Time Travel (0–90 dni) + Fail-safe (+7 dni) = 97 dni automatycznej retencji",  "Natywne"),
+        ("Plan odtwarzania po awarii",   "Replication Groups - cross regions, cross clouds, automatically",          "Natywne"),
+        ("Crisis management",        "Failover Groups — automatyczna propowerja, konfigurowalny RPO/RTO",         "Natywne"),
         ("Odtwarzanie po incydentach",  "UNDROP TABLE / SCHEMA / DATABASE — natychmiastowe, bez przestoju",            "Natywne"),
-        ("Łańcuch dostaw (Art. 21c)",  "Secure Data Sharing — polityki maskowania i RAP obowiązują na danych udostępnionych",  "Natywne"),
-        ("Ścieżka audytu łańcucha dostaw", "COPY_HISTORY — kompletny audyt ładowania/eksportu danych, 365 dni",           "Natywne"),
+        ("Supply chain (Art. 21c)",  "Secure Date Sharing - Masking and RAP policies apply to shared date",  "Natywne"),
+        ("Supply chain audit trail", "COPY_HISTORY - Complete date upload/export audit, 365 days",           "Natywne"),
     ]
-    res_df = pd.DataFrame(res_items, columns=["Obowiązek", "Mechanizm Snowflake", "Status"])
-    st.dataframe(
+    res_df = pd.DateFrame(res_items, columns=["Duty", "Mechanizm Snowflake", "Status"])
+    st.dateframe(
         res_df.style.map(lambda v: "color: #00C08B; font-weight: 700" if "Natywne" in str(v) else "",
                          subset=["Status"]),
         hide_index=True, use_container_width=True,

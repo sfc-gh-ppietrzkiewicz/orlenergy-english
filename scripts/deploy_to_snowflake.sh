@@ -4,7 +4,7 @@
 set -e
 
 CONN="SFSEEUROPE_ME_DEMO_603"
-STAGE="@ORLEN_DEMO.RFP.RFP_STAGE"
+STAGE="@ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE"
 BASE="/tmp/orlenrfp"
 
 echo "============================================================"
@@ -26,7 +26,7 @@ create_app() {
     local title="$4"
     echo "  Creating $app_name..."
     snow sql -c "$CONN" -q "
-CREATE OR REPLACE STREAMLIT ORLEN_DEMO.RFP.${app_name}
+CREATE OR REPLACE STREAMLIT ORLEN_ENGLISH_DEMO.RFP.${app_name}
     ROOT_LOCATION = '${stage_dir}'
     MAIN_FILE = '${root_file}'
     QUERY_WAREHOUSE = 'ORLEN_DEV'
@@ -78,8 +78,8 @@ done
 
 echo ""
 echo "============================================================"
-echo "✅ All 15 apps deployed to ORLEN_DEMO.RFP"
+echo "✅ All 15 apps deployed to ORLEN_ENGLISH_DEMO.RFP"
 echo "============================================================"
 echo ""
 echo "Apps:"
-snow sql -c "$CONN" -q "SHOW STREAMLITS IN SCHEMA ORLEN_DEMO.RFP;" 2>&1
+snow sql -c "$CONN" -q "SHOW STREAMLITS IN SCHEMA ORLEN_ENGLISH_DEMO.RFP;" 2>&1

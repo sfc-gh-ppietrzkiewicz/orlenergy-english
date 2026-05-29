@@ -6,7 +6,7 @@
 -- ============================================================================
 
 USE ROLE ACCOUNTADMIN;
-USE DATABASE ORLEN_DEMO;
+USE DATABASE ORLEN_ENGLISH_DEMO;
 
 -- ── Schema ──────────────────────────────────────────────────────────────────
 CREATE SCHEMA IF NOT EXISTS CSIRE
@@ -133,14 +133,14 @@ CREATE TABLE IF NOT EXISTS DATA_REQUESTS (
 -- ── Streamlit deployment ────────────────────────────────────────────────────
 -- Run these after PUT-ing files to stage:
 
--- PUT 'file://streamlit_app.py'      @ORLEN_DEMO.RFP.RFP_STAGE/uc12_csire/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
--- PUT 'file://environment.yml'       @ORLEN_DEMO.RFP.RFP_STAGE/uc12_csire/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
--- PUT 'file://utils/__init__.py'     @ORLEN_DEMO.RFP.RFP_STAGE/uc12_csire/utils/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
--- PUT 'file://utils/orlen_theme.py'  @ORLEN_DEMO.RFP.RFP_STAGE/uc12_csire/utils/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
--- PUT 'file://utils/orlen_logo.py'   @ORLEN_DEMO.RFP.RFP_STAGE/uc12_csire/utils/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
+-- PUT 'file://streamlit_app.py'      @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc12_csire/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
+-- PUT 'file://environment.yml'       @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc12_csire/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
+-- PUT 'file://utils/__init__.py'     @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc12_csire/utils/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
+-- PUT 'file://utils/orlen_theme.py'  @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc12_csire/utils/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
+-- PUT 'file://utils/orlen_logo.py'   @ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc12_csire/utils/ AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
 
-CREATE OR REPLACE STREAMLIT ORLEN_DEMO.RFP.UC12_CSIRE
-  ROOT_LOCATION = '@ORLEN_DEMO.RFP.RFP_STAGE/uc12_csire'
+CREATE OR REPLACE STREAMLIT ORLEN_ENGLISH_DEMO.RFP.UC12_CSIRE
+  ROOT_LOCATION = '@ORLEN_ENGLISH_DEMO.RFP.RFP_STAGE/uc12_csire'
   MAIN_FILE = '/streamlit_app.py'
   QUERY_WAREHOUSE = 'ORLEN_DEV'
   COMMENT = 'UC12 — CSIRE Monitor';

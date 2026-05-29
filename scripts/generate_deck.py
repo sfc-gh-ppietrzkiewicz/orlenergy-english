@@ -359,7 +359,7 @@ def build_deck(output_path: str):
     layers = [
         ("SOURCE LAYER",       "SAP_PL · SAP_CZ · SAP_DE · Oracle EBS · EPS · PSE · TGE · IMGW · IEA MODS · NBP API",  RGBColor(0xDD, 0xDD, 0xDD)),
         ("ZASP / CDC",         "Enterprise Integration Bus — SAP BTP — 15-minute SLA from source commit",                RGBColor(0xEE, 0xEE, 0xEE)),
-        ("RAW LAYER",          "Snowpipe auto-ingest  ·  ORLEN_DEMO.RFP schema  ·  Time Travel 90 days",                 RGBColor(0xE8, 0xF4, 0xFD)),
+        ("RAW LAYER",          "Snowpipe auto-ingest  ·  ORLEN_ENGLISH_DEMO.RFP schema  ·  Time Travel 90 days",                 RGBColor(0xE8, 0xF4, 0xFD)),
         ("REFINED MARTS",      "UC1–UC8 tables (92k rows UC2 daily · 12,960 UC7 sensor) · Feature Store (UC7 weather)",  RGBColor(0xE8, 0xF4, 0xFD)),
         ("CORTEX AI LAYER",    "ML FORECAST (UC7) · Cortex Analyst · Cortex Search · Dynamic Data Masking",              RGBColor(0xFD, 0xF3, 0xE8)),
         ("STREAMLIT IN SNOW.", "9 apps: Landing + UC1–UC8  ·  SPCS horizontal scaling  ·  OAuth 2.0 + 2FA/MFA",         RGBColor(0xE8, 0xFD, 0xEA)),

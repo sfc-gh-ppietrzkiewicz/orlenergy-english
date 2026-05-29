@@ -1,19 +1,19 @@
 -- ══════════════════════════════════════════════════════════════
 -- ORLEN Data Platform — Commodity Spot Prices (hourly refresh)
--- Account: SFSEEUROPE-ME_DEMO_603 | Schema: ORLEN_DEMO.RFP
+-- Account: SFSEEUROPE-ME_DEMO_603 | Schema: ORLEN_ENGLISH_DEMO.RFP
 --
 -- Loads: Brent Crude, WTI Crude, Natural Gas, Jet Fuel
 -- Source: Yahoo Finance API (v8 chart endpoint)
 -- Task: TASK_COMMODITY_SPOT_HOURLY (every hour, Europe/Warsaw)
 -- ══════════════════════════════════════════════════════════════
 
-USE DATABASE ORLEN_DEMO;
+USE DATABASE ORLEN_ENGLISH_DEMO;
 USE SCHEMA RFP;
 USE WAREHOUSE ORLEN_DEV;
 USE ROLE ACCOUNTADMIN;
 
 -- Table
-CREATE TABLE IF NOT EXISTS ORLEN_DEMO.RFP.COMMODITY_SPOT_PRICES (
+CREATE TABLE IF NOT EXISTS ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_PRICES (
     PRICE_DATE   DATE,
     COMMODITY    VARCHAR NOT NULL,
     COMMODITY_LABEL VARCHAR,
@@ -26,13 +26,13 @@ CREATE TABLE IF NOT EXISTS ORLEN_DEMO.RFP.COMMODITY_SPOT_PRICES (
 );
 
 -- Procedure
-CREATE OR REPLACE PROCEDURE ORLEN_DEMO.RFP.LOAD_COMMODITY_SPOT_PRICES()
+CREATE OR REPLACE PROCEDURE ORLEN_ENGLISH_DEMO.RFP.LOAD_COMMODITY_SPOT_PRICES()
 RETURNS VARCHAR
 LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
 PACKAGES = ('snowflake-snowpark-python','requests')
 HANDLER = 'run'
-EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_DEMO_LIVEDATA_EAI)
+EXTERNAL_ACCESS_INTEGRATIONS = (ORLEN_ENGLISH_DEMO_LIVEDATA_EAI)
 COMMENT='Load commodity spot prices (Brent, WTI, Natural Gas, Jet Fuel) from Yahoo Finance. Hourly refresh.'
 EXECUTE AS OWNER
 AS $$
@@ -49,7 +49,7 @@ TICKERS = {
 def run(session):
     try:
         nbp_row = session.sql(
-            "SELECT MID_RATE FROM ORLEN_DEMO.RFP.NBP_FX_RATES "
+            "SELECT MID_RATE FROM ORLEN_ENGLISH_DEMO.RFP.NBP_FX_RATES "
             "WHERE CURRENCY='USD' ORDER BY RATE_DATE DESC LIMIT 1"
         ).collect()
         usd_pln = float(nbp_row[0]["MID_RATE"]) if nbp_row else 4.0
@@ -95,11 +95,11 @@ def run(session):
         StructField("UNIT", StringType()), StructField("SOURCE", StringType()),
     ])
     df = session.create_dataframe([Row(*r) for r in rows], schema=schema)
-    df.write.mode("overwrite").save_as_table("ORLEN_DEMO.RFP.COMMODITY_SPOT_STAGING")
+    df.write.mode("overwrite").save_as_table("ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_STAGING")
 
     result = session.sql("""
-        MERGE INTO ORLEN_DEMO.RFP.COMMODITY_SPOT_PRICES tgt
-        USING ORLEN_DEMO.RFP.COMMODITY_SPOT_STAGING src
+        MERGE INTO ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_PRICES tgt
+        USING ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_STAGING src
         ON tgt.COMMODITY = src.COMMODITY AND tgt.PRICE_DATE = src.PRICE_DATE::DATE
         WHEN MATCHED THEN UPDATE SET
             COMMODITY_LABEL = src.COMMODITY_LABEL, PRICE_USD = src.PRICE_USD,
@@ -113,7 +113,7 @@ def run(session):
             src.PRICE_USD, src.PRICE_PLN, src.CHANGE_PCT, src.UNIT, src.SOURCE
         )
     """).collect()
-    session.sql("DROP TABLE IF EXISTS ORLEN_DEMO.RFP.COMMODITY_SPOT_STAGING").collect()
+    session.sql("DROP TABLE IF EXISTS ORLEN_ENGLISH_DEMO.RFP.COMMODITY_SPOT_STAGING").collect()
 
     inserted = result[0]["number of rows inserted"] if result else 0
     updated = result[0]["number of rows updated"] if result else 0
@@ -122,17 +122,17 @@ def run(session):
 $$;
 
 -- Hourly task
-CREATE TASK IF NOT EXISTS ORLEN_DEMO.RFP.TASK_COMMODITY_SPOT_HOURLY
+CREATE TASK IF NOT EXISTS ORLEN_ENGLISH_DEMO.RFP.TASK_COMMODITY_SPOT_HOURLY
   WAREHOUSE = ORLEN_DEV
   SCHEDULE = 'USING CRON 0 * * * * Europe/Warsaw'
   COMMENT = 'Hourly commodity spot prices refresh (Brent, WTI, Natural Gas, Jet Fuel) from Yahoo Finance'
 AS
-  CALL ORLEN_DEMO.RFP.LOAD_COMMODITY_SPOT_PRICES();
+  CALL ORLEN_ENGLISH_DEMO.RFP.LOAD_COMMODITY_SPOT_PRICES();
 
-ALTER TASK ORLEN_DEMO.RFP.TASK_COMMODITY_SPOT_HOURLY RESUME;
+ALTER TASK ORLEN_ENGLISH_DEMO.RFP.TASK_COMMODITY_SPOT_HOURLY RESUME;
 
 -- IATA Fuel Monitor article for Cortex Search knowledge base
-INSERT INTO ORLEN_DEMO.RFP.RFP_KNOWLEDGE_BASE (DOC_ID, TITLE, CATEGORY, SOURCE_URL, UC_TAGS, CONTENT_TEXT)
+INSERT INTO ORLEN_ENGLISH_DEMO.RFP.RFP_KNOWLEDGE_BASE (DOC_ID, TITLE, CATEGORY, SOURCE_URL, UC_TAGS, CONTENT_TEXT)
 SELECT 'IATA_FUEL_MONITOR',
        'IATA Jet Fuel Price Monitor — Platts Global Index',
        'energy_market',
@@ -145,4 +145,4 @@ SELECT 'IATA_FUEL_MONITOR',
        'wazonych popytem na paliwo lotnicze. Wartosc 200 = podwojenie ceny od roku 2000. '
        'Terminologia: $/bbl (dolary/barylka), cts/gal (centy/galon), $/mt (dolary/tona metryczna). '
        'Zrodlo: S&P Global Energy Platts na licencji IATA.'
-WHERE NOT EXISTS (SELECT 1 FROM ORLEN_DEMO.RFP.RFP_KNOWLEDGE_BASE WHERE DOC_ID = 'IATA_FUEL_MONITOR');
+WHERE NOT EXISTS (SELECT 1 FROM ORLEN_ENGLISH_DEMO.RFP.RFP_KNOWLEDGE_BASE WHERE DOC_ID = 'IATA_FUEL_MONITOR');

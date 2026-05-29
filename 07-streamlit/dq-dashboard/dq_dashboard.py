@@ -52,7 +52,7 @@ st.markdown('<div class="gov-banner">🏛️ ORLEN GOVERNANCE — Data Quality M
 # ── Load DMF configuration ──
 @st.cache_data(ttl=300)
 def load_dmf_config():
-    return session.sql("SELECT * FROM ORLEN_GOVERNANCE.QUALITY.DQ_MONITORING_SUMMARY").to_pandas()
+    return session.sql("SELECT * FROM ORLEN_ENGLISH_GOVERNANCE.QUALITY.DQ_MONITORING_SUMMARY").to_pandas()
 
 @st.cache_data(ttl=300)
 def load_dmf_results():
@@ -66,9 +66,9 @@ def load_dmf_results():
 
 @st.cache_data(ttl=300)
 def load_governance_stats():
-    tags = session.sql("SELECT COUNT(*) AS CNT FROM ORLEN_GOVERNANCE.TAGS.INFORMATION_SCHEMA.TAGS").to_pandas()["CNT"][0]
-    policies = session.sql("SELECT COUNT(*) AS CNT FROM ORLEN_GOVERNANCE.POLICIES.INFORMATION_SCHEMA.MASKING_POLICIES").to_pandas()["CNT"][0]
-    raps = session.sql("SELECT COUNT(*) AS CNT FROM ORLEN_GOVERNANCE.POLICIES.INFORMATION_SCHEMA.ROW_ACCESS_POLICIES").to_pandas()["CNT"][0]
+    tags = session.sql("SELECT COUNT(*) AS CNT FROM ORLEN_ENGLISH_GOVERNANCE.TAGS.INFORMATION_SCHEMA.TAGS").to_pandas()["CNT"][0]
+    policies = session.sql("SELECT COUNT(*) AS CNT FROM ORLEN_ENGLISH_GOVERNANCE.POLICIES.INFORMATION_SCHEMA.MASKING_POLICIES").to_pandas()["CNT"][0]
+    raps = session.sql("SELECT COUNT(*) AS CNT FROM ORLEN_ENGLISH_GOVERNANCE.POLICIES.INFORMATION_SCHEMA.ROW_ACCESS_POLICIES").to_pandas()["CNT"][0]
     return int(tags), int(policies), int(raps)
 
 dmf_df = load_dmf_config()
@@ -119,11 +119,11 @@ st.markdown("---")
 st.subheader("DMF Coverage per Domain")
 
 domains = [
-    ("Upstream (E&P)", "ORLEN_UPSTREAM", "🛢️", ["FIELD_OVERVIEW_V1", "WELL_PRODUCTION_DAILY_V1"]),
-    ("Rafineria", "ORLEN_REFINING", "🏭", ["REFINERY_THROUGHPUT_V1", "PRODUCT_YIELD_MONTHLY_V1"]),
-    ("Detal", "ORLEN_RETAIL", "⛽", ["STATION_NETWORK_V1", "STATION_SALES_DAILY_V1"]),
-    ("Trading", "ORLEN_TRADING", "📊", ["COMMODITY_PRICES_V1", "HEDGING_OVERVIEW_V1"]),
-    ("Korporacja", "ORLEN_CORPORATE", "🏢", ["ESG_SCORECARD_V1", "GROUP_FINANCIAL_KPI_V1", "SUBSIDIARY_MAP_V1"]),
+    ("Upstream (E&P)", "ORLEN_ENGLISH_UPSTREAM", "🛢️", ["FIELD_OVERVIEW_V1", "WELL_PRODUCTION_DAILY_V1"]),
+    ("Rafineria", "ORLEN_ENGLISH_REFINING", "🏭", ["REFINERY_THROUGHPUT_V1", "PRODUCT_YIELD_MONTHLY_V1"]),
+    ("Detal", "ORLEN_ENGLISH_RETAIL", "⛽", ["STATION_NETWORK_V1", "STATION_SALES_DAILY_V1"]),
+    ("Trading", "ORLEN_ENGLISH_TRADING", "📊", ["COMMODITY_PRICES_V1", "HEDGING_OVERVIEW_V1"]),
+    ("Korporacja", "ORLEN_ENGLISH_CORPORATE", "🏢", ["ESG_SCORECARD_V1", "GROUP_FINANCIAL_KPI_V1", "SUBSIDIARY_MAP_V1"]),
 ]
 
 for domain_name, db_name, icon, tables in domains:
@@ -195,7 +195,7 @@ else:
     - ✅ 33 DMF attachments skonfigurowanych i aktywnych (STARTED)
     - ✅ Harmonogram: TRIGGER_ON_CHANGES — automatyczne uruchomienie po kazdej zmianie danych
     - ⏳ Czeka na zaladowanie danych do tabel PRESENTATION
-    - ℹ️ Aktywne pomiary: ORLEN_DEMO.DEV.ORLEN_STATIONS (ROW_COUNT + NULL_COUNT)
+    - ℹ️ Aktywne pomiary: ORLEN_ENGLISH_DEMO.DEV.ORLEN_STATIONS (ROW_COUNT + NULL_COUNT)
     """)
 
 st.markdown("---")
@@ -238,7 +238,7 @@ with g3:
     **🚧 Row Access Policies ({rap_count})**
     - RAP_TRADING_ZONE_B
       - Tabela: HEDGING_OVERVIEW_V1
-      - Dozwolone role: ORLEN_TRADING_CONSUMER
+      - Dozwolone role: ORLEN_ENGLISH_TRADING_CONSUMER
       - Zablokowane: ORLEN_DATA_CONSUMER
     """)
 

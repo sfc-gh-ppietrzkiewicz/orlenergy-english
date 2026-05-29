@@ -1,4 +1,4 @@
--- UC7 ML/Sensor Procedures (ORLEN_DEMO.RFP)
+-- UC7 ML/Sensor Procedures (ORLEN_ENGLISH_DEMO.RFP)
 
 
 -- UC7_DETECT_ANOMALIES()
@@ -9,7 +9,7 @@ LANGUAGE SQL
 EXECUTE AS CALLER
 AS 'BEGIN
   -- Turbine-level detection using inference view
-  MERGE INTO ORLEN_DEMO.RFP.UC7_ANOMALY_LOG tgt
+  MERGE INTO ORLEN_ENGLISH_DEMO.RFP.UC7_ANOMALY_LOG tgt
   USING (
     SELECT
       CURRENT_TIMESTAMP()   AS DETECTED_AT,
@@ -21,8 +21,8 @@ AS 'BEGIN
       FORECAST,
       Y                     AS ACTUAL_VALUE,
       Y - FORECAST          AS RESIDUAL
-    FROM TABLE(ORLEN_DEMO.RFP.UC7_AD_TURBINE_MODEL!DETECT_ANOMALIES(
-      INPUT_DATA => SYSTEM$REFERENCE(''VIEW'', ''ORLEN_DEMO.RFP.UC7_AD_TURBINE_DETECT_V''),
+    FROM TABLE(ORLEN_ENGLISH_DEMO.RFP.UC7_AD_TURBINE_MODEL!DETECT_ANOMALIES(
+      INPUT_DATA => SYSTEM$REFERENCE(''VIEW'', ''ORLEN_ENGLISH_DEMO.RFP.UC7_AD_TURBINE_DETECT_V''),
       SERIES_COLNAME => ''TURBINE_ID'',
       TIMESTAMP_COLNAME => ''TS_HOUR'',
       TARGET_COLNAME => ''POWER_WIND_RATIO'',
@@ -38,7 +38,7 @@ AS 'BEGIN
     (src.DETECTED_AT, src.TS_HOUR, src.TURBINE_ID, src.MODEL_NAME, src.IS_ANOMALY, src.ANOMALY_SCORE, src.FORECAST, src.ACTUAL_VALUE, src.RESIDUAL);
 
   -- Farm-level detection using inference view
-  MERGE INTO ORLEN_DEMO.RFP.UC7_ANOMALY_LOG tgt
+  MERGE INTO ORLEN_ENGLISH_DEMO.RFP.UC7_ANOMALY_LOG tgt
   USING (
     SELECT
       CURRENT_TIMESTAMP()   AS DETECTED_AT,
@@ -50,8 +50,8 @@ AS 'BEGIN
       FORECAST,
       Y                     AS ACTUAL_VALUE,
       Y - FORECAST          AS RESIDUAL
-    FROM TABLE(ORLEN_DEMO.RFP.UC7_AD_FARM_MODEL!DETECT_ANOMALIES(
-      INPUT_DATA => SYSTEM$REFERENCE(''VIEW'', ''ORLEN_DEMO.RFP.UC7_AD_FARM_DETECT_V''),
+    FROM TABLE(ORLEN_ENGLISH_DEMO.RFP.UC7_AD_FARM_MODEL!DETECT_ANOMALIES(
+      INPUT_DATA => SYSTEM$REFERENCE(''VIEW'', ''ORLEN_ENGLISH_DEMO.RFP.UC7_AD_FARM_DETECT_V''),
       TIMESTAMP_COLNAME => ''TS_HOUR'',
       TARGET_COLNAME => ''POWER_VS_EXPECTED'',
       CONFIG_OBJECT => {''prediction_interval'': 0.95}
@@ -69,7 +69,7 @@ AS 'BEGIN
   LET farm_anomalies INT;
   SELECT COUNT_IF(IS_ANOMALY AND MODEL_NAME = ''TURBINE''), COUNT_IF(IS_ANOMALY AND MODEL_NAME = ''FARM'')
     INTO :turbine_anomalies, :farm_anomalies
-  FROM ORLEN_DEMO.RFP.UC7_ANOMALY_LOG
+  FROM ORLEN_ENGLISH_DEMO.RFP.UC7_ANOMALY_LOG
   WHERE DETECTED_AT >= DATEADD(''MINUTE'', -5, CURRENT_TIMESTAMP());
 
   RETURN ''Detection complete. Turbine anomalies: '' || :turbine_anomalies || '', Farm anomalies: '' || :farm_anomalies;
@@ -90,7 +90,7 @@ import math, random
 from datetime import datetime, timezone, timedelta
 
 def run(session):
-    session.sql(""USE SCHEMA ORLEN_DEMO.RFP"").collect()
+    session.sql(""USE SCHEMA ORLEN_ENGLISH_DEMO.RFP"").collect()
     # Use Warsaw time (CET/CEST) so dashboard freshness is always correct
     # Poland is UTC+2 (CET) or UTC+1 in winter — get from Snowflake to be precise
     row = session.sql(""SELECT CONVERT_TIMEZONE(''UTC'',''Europe/Warsaw'', SYSDATE())::TIMESTAMP_NTZ AS NOW_WARSAW"").collect()
@@ -192,7 +192,7 @@ def run(session):
         StructField(""ALARM_CODE"", StringType()),
     ])
     df = session.create_dataframe(rows, schema=schema)
-    df.write.mode(""append"").save_as_table(""ORLEN_DEMO.RFP.UC7_REALTIME_SENSOR"")
+    df.write.mode(""append"").save_as_table(""ORLEN_ENGLISH_DEMO.RFP.UC7_REALTIME_SENSOR"")
     return f""18 readings inserted at {now.isoformat()} (Europe/Warsaw)""
 ';"
 
@@ -211,7 +211,7 @@ import math, random
 from datetime import datetime, timedelta
 
 def run(session):
-    session.sql(""USE SCHEMA ORLEN_DEMO.RFP"").collect()
+    session.sql(""USE SCHEMA ORLEN_ENGLISH_DEMO.RFP"").collect()
     row = session.sql(""SELECT CONVERT_TIMEZONE(''UTC'',''Europe/Warsaw'', SYSDATE())::TIMESTAMP_NTZ AS NOW_WARSAW"").collect()
     now = row[0][""NOW_WARSAW""]
     hour = now.hour
@@ -265,8 +265,8 @@ def run(session):
         StructField(""FORECAST_HORIZON_H"", IntegerType()),
     ])
 
-    session.sql(""DELETE FROM ORLEN_DEMO.RFP.UC7_WEATHER_FORECAST WHERE IS_FORECAST = TRUE"").collect()
+    session.sql(""DELETE FROM ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER_FORECAST WHERE IS_FORECAST = TRUE"").collect()
     df = session.create_dataframe(rows, schema=schema)
-    df.write.mode(""append"").save_as_table(""ORLEN_DEMO.RFP.UC7_WEATHER_FORECAST"")
+    df.write.mode(""append"").save_as_table(""ORLEN_ENGLISH_DEMO.RFP.UC7_WEATHER_FORECAST"")
     return f""50 weather records inserted/refreshed at {now.isoformat()} (Europe/Warsaw)""
 ';"
